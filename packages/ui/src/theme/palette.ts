@@ -15,6 +15,7 @@ export const palette = {
   sumi900: '#1C1B19',
   shu100: '#FBE7E2',
   shu200: '#F2A090',
+  shu300: '#E66A52',
   shu400: '#E0624A',
   shu600: '#B83A26',
   shu800: '#8E2A1A',
@@ -25,4 +26,9 @@ export const palette = {
   matcha400: '#7FB287',
   matcha700: '#24502A',
   white: '#FFFFFF',
+  washiLine: '#E0D9CB',
+  stone300: '#C9C2B4',
+  ai200: '#9FB3DA',
+  ai250: '#B9C6E0',
+  ai800: '#22365C',
 } as const;

@@ -29,5 +29,5 @@ os cards e exercícios são o apoio. Mobile primeiro, também web e desktop. Fal
 
 ## Fluxo
 
-- Trabalhe etapa por etapa seguindo `docs/plans/`; ao terminar uma, marque em `STATUS.md` com uma linha do que foi feito.
+- Cada etapa de `docs/plans/` roda numa sessão própria: faça só a etapa pedida, marque em `STATUS.md` com uma linha do que foi feito e pare (não comece a próxima).
 - Commit só com aprovação do usuário (um commit por etapa).

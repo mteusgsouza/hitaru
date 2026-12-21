@@ -14,6 +14,12 @@ const PAIRS: [keyof ThemeColors, keyof ThemeColors][] = [
   ['onPrimarySoft', 'primarySoft'],
   ['onInverse', 'inverse'],
   ['success', 'successSoft'],
+  ['link', 'background'],
+  ['link', 'surface'],
+  ['accent', 'surface'],
+  ['text', 'surfaceMuted'],
+  ['inverseMuted', 'inverse'],
+  ['inverseAccent', 'inverse'],
 ];
 
 describe.each(Object.entries(themes))('tema %s', (_, theme) => {

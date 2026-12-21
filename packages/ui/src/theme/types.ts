@@ -21,9 +21,17 @@ export interface ThemeColors {
   onAccentSoft: string;
   success: string;
   successSoft: string;
+  /** Links e ícones de ação (azul ai). */
+  link: string;
+  /** Texto, destaque e trilho sobre a superfície `inverse`. */
+  inverseMuted: string;
+  inverseAccent: string;
+  inverseTrack: string;
+  /** Barras de gráfico que não são o destaque. */
+  chartBar: string;
 }
 
-export type TypographyVariant = 'display' | 'title' | 'heading' | 'body' | 'label' | 'caption' | 'kanji';
+export type TypographyVariant = 'display' | 'title' | 'heading' | 'body' | 'label' | 'caption' | 'glyph' | 'kanji';
 
 export interface Theme {
   name: string;

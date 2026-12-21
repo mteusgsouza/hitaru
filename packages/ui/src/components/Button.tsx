@@ -50,7 +50,8 @@ export function Button({
       ) : (
         <View style={styles.content}>
           {icon}
-          <Text variant="label" color={colors.foreground} style={size === 'lg' ? styles.large : undefined}>
+          <Text variant="label" color={colors.foreground} weight={size === 'lg' ? 'bold' : undefined}
+            style={size === 'lg' ? styles.large : undefined}>
             {title}
           </Text>
         </View>
@@ -62,5 +63,5 @@ export function Button({
 const styles = StyleSheet.create({
   base: { borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
   content: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  large: { fontSize: 16, fontWeight: '700' },
+  large: { fontSize: 16 },
 });

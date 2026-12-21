@@ -25,6 +25,11 @@ export const lightTheme: Theme = createTheme({
     onAccentSoft: p.shu800,
     success: p.matcha700,
     successSoft: p.matcha100,
+    link: p.ai600,
+    inverseMuted: p.stone300,
+    inverseAccent: p.shu400,
+    inverseTrack: p.sumi700,
+    chartBar: p.ai250,
   },
 });
 
@@ -45,12 +50,17 @@ export const darkTheme: Theme = createTheme({
     onPrimary: p.sumi900,
     primarySoft: p.sumi700,
     onPrimarySoft: p.ai300,
-    accent: p.shu400,
+    accent: p.shu300,
     onAccent: p.sumi900,
     accentSoft: p.sumi700,
     onAccentSoft: p.shu200,
     success: p.matcha400,
     successSoft: p.sumi700,
+    link: p.ai300,
+    inverseMuted: p.sumi500,
+    inverseAccent: p.shu600,
+    inverseTrack: p.washi300,
+    chartBar: p.ai600,
   },
 });
 

@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createDevAdapters } from '@/di/devAdapters';
 import { ServicesProvider } from '@/di/ServicesProvider';
+import { FontGate } from '@/theme/FontGate';
 
 function ThemedStack() {
   const theme = useTheme();
@@ -24,9 +25,11 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <ServicesProvider createAdapters={createDevAdapters}>
-          <ThemedStack />
-        </ServicesProvider>
+        <FontGate>
+          <ServicesProvider createAdapters={createDevAdapters}>
+            <ThemedStack />
+          </ServicesProvider>
+        </FontGate>
       </ThemeProvider>
     </SafeAreaProvider>
   );

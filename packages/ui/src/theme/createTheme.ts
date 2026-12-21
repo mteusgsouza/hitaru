@@ -1,20 +1,21 @@
 import type { TextStyle } from 'react-native';
+import { fontFamilies } from './fonts';
 import type { Theme, ThemeColors, TypographyVariant } from './types';
 
 const SPACING_UNIT = 4;
 
-/**
- * Sem fontFamily: usa a fonte do sistema até as fontes do design (Inter / Noto Serif JP)
- * serem carregadas pelo app. Aí basta passar `overrides.typography`.
- */
+const f = fontFamilies;
+
+/** O peso vem da família (não de fontWeight): é assim que fontes carregadas funcionam no Android. */
 const typography: Record<TypographyVariant, TextStyle> = {
-  display: { fontSize: 30, lineHeight: 36, fontWeight: '700', letterSpacing: -0.6 },
-  title: { fontSize: 26, lineHeight: 32, fontWeight: '700', letterSpacing: -0.5 },
-  heading: { fontSize: 17, lineHeight: 22, fontWeight: '700' },
-  body: { fontSize: 15, lineHeight: 21, fontWeight: '400' },
-  label: { fontSize: 14, lineHeight: 18, fontWeight: '600' },
-  caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' },
-  kanji: { fontSize: 64, lineHeight: 84, fontWeight: '700' },
+  display: { fontFamily: f.bold, fontSize: 30, lineHeight: 36, letterSpacing: -0.6 },
+  title: { fontFamily: f.bold, fontSize: 26, lineHeight: 32, letterSpacing: -0.5 },
+  heading: { fontFamily: f.bold, fontSize: 17, lineHeight: 22 },
+  body: { fontFamily: f.regular, fontSize: 15, lineHeight: 21 },
+  label: { fontFamily: f.semibold, fontSize: 14, lineHeight: 18 },
+  caption: { fontFamily: f.regular, fontSize: 12, lineHeight: 16 },
+  glyph: { fontFamily: f.serifBold, fontSize: 20, lineHeight: 28 },
+  kanji: { fontFamily: f.serifBold, fontSize: 64, lineHeight: 84 },
 };
 
 export interface ThemeInput {

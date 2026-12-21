@@ -31,7 +31,7 @@ export function Chip({ label, selected = false, ...rest }: ChipProps) {
       style={[styles.base, selected ? styles.selected : styles.idle]}
       {...rest}
     >
-      <Text variant="caption" color={selected ? 'onPrimary' : 'text'} style={{ fontWeight: '600' }}>
+      <Text variant="caption" color={selected ? 'onPrimary' : 'text'} weight="semibold">
         {label}
       </Text>
     </Pressable>
