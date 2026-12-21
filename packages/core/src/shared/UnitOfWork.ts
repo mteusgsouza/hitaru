@@ -1,5 +1,6 @@
 import type { CardRepository, NoteRepository } from '../cards/CardRepository';
 import type { DeckRepository } from '../decks/DeckRepository';
+import type { PhraseRepository } from '../immersion/repositories';
 import type { ReviewLogRepository } from '../review/ReviewLog';
 
 /** Repositórios que gravam dentro de uma unidade de trabalho. */
@@ -8,6 +9,7 @@ export interface TransactionalRepositories {
   notes: NoteRepository;
   cards: CardRepository;
   reviewLogs: ReviewLogRepository;
+  phrases: PhraseRepository;
 }
 
 /**

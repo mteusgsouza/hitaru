@@ -1,4 +1,5 @@
 import type { TransactionalRepositories, UnitOfWork } from '../shared/UnitOfWork';
+import { InMemoryPhraseRepository } from './inMemoryImmersion';
 import {
   InMemoryCardRepository,
   InMemoryDeckRepository,
@@ -12,6 +13,7 @@ export interface InMemoryTransactionalRepositories {
   notes: InMemoryNoteRepository;
   cards: InMemoryCardRepository;
   reviewLogs: InMemoryReviewLogRepository;
+  phrases: InMemoryPhraseRepository;
 }
 
 /** Cópia de um repositório: devolve a cópia e o que aplica as mudanças dela no original. */
@@ -48,14 +50,16 @@ export class InMemoryUnitOfWork implements UnitOfWork {
     const notes = fork(this.real.notes, new InMemoryNoteRepository());
     const cards = fork(this.real.cards, new InMemoryCardRepository());
     const reviewLogs = forkLogs(this.real.reviewLogs);
+    const phrases = fork(this.real.phrases, new InMemoryPhraseRepository());
 
     const value = await work({
       decks: decks.copy,
       notes: notes.copy,
       cards: cards.copy,
       reviewLogs: reviewLogs.copy,
+      phrases: phrases.copy,
     });
-    [decks, notes, cards, reviewLogs].forEach((f) => f.commit());
+    [decks, notes, cards, reviewLogs, phrases].forEach((f) => f.commit());
     return value;
   }
 }

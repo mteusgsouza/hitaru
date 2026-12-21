@@ -23,13 +23,13 @@ export function makeTestContext(catalogPackages: DeckPackage[] = []) {
     notes: new InMemoryNoteRepository(),
     cards: new InMemoryCardRepository(),
     reviewLogs: new InMemoryReviewLogRepository(),
+    phrases: new InMemoryPhraseRepository(),
   };
   return {
     ...stored,
     unitOfWork: new InMemoryUnitOfWork(stored),
     plans: new InMemoryTrainingPlanRepository(),
     immersion: new InMemoryImmersionRepository(),
-    phrases: new InMemoryPhraseRepository(),
     challenges: new InMemoryChallengeRepository(),
     settings: new InMemoryImmersionSettingsRepository(),
     dictionary: new FakeDictionary(),

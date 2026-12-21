@@ -1,5 +1,5 @@
 import type { CardTemplate } from '../cards/Card';
-import type { CardRepository, NoteRepository } from '../cards/CardRepository';
+import type { CardRepository } from '../cards/CardRepository';
 import type { Note } from '../cards/Note';
 import { canEdit, type Deck } from '../decks/Deck';
 import { createOriginalDeck } from '../decks/deckFactory';
@@ -10,6 +10,7 @@ import { templatesOf } from '../progress/DeckOverview';
 import type { Clock } from '../shared/clock';
 import { DomainError, ForbiddenError, NotFoundError } from '../shared/errors';
 import type { CapturedPhraseId, CardId, DeckId, IdGenerator, ImmersionEntryId, NoteId, UserId } from '../shared/ids';
+import type { UnitOfWork } from '../shared/UnitOfWork';
 import { buildCards } from './buildCards';
 
 export interface CreateDeckFromEntryInput {
@@ -24,10 +25,10 @@ export interface CreateDeckFromEntryDeps {
   immersion: ImmersionRepository;
   phrases: PhraseRepository;
   decks: DeckRepository;
-  notes: NoteRepository;
   cards: CardRepository;
   ids: IdGenerator;
   clock: Clock;
+  unitOfWork: UnitOfWork;
 }
 
 const NEW_DECK_TEMPLATES: CardTemplate[] = ['recognition', 'recall'];
@@ -44,10 +45,14 @@ export class CreateDeckFromEntry {
     const notes = phrases.map((p) => this.noteOf(p, deck.id));
     const cards = buildCards(notes, target.templates, now, () => this.deps.ids.next() as CardId);
 
-    await this.deps.decks.save(deck);
-    await this.deps.notes.saveMany(notes);
-    await this.deps.cards.saveMany(cards);
-    await this.deps.phrases.saveMany(phrases.map((p, i) => ({ ...p, noteId: notes[i]?.id ?? null })));
+    const linked = phrases.map((p, i) => ({ ...p, noteId: notes[i]?.id ?? null }));
+
+    await this.deps.unitOfWork.run(async (tx) => {
+      await tx.decks.save(deck);
+      await tx.notes.saveMany(notes);
+      await tx.cards.saveMany(cards);
+      await tx.phrases.saveMany(linked);
+    });
     return deck;
   }
 

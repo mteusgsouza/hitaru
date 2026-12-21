@@ -18,6 +18,7 @@ const transactional = (db: SqlDatabase) => ({
   notes: new SqliteNoteRepository(db),
   cards: new SqliteCardRepository(db),
   reviewLogs: new SqliteReviewLogRepository(db),
+  phrases: new SqlitePhraseRepository(db),
 });
 
 /** Atualiza o schema e devolve todos os repositórios sobre o banco. */
@@ -32,7 +33,6 @@ export async function createSqliteRepositories(connection: SqlDatabase) {
     unitOfWork,
     plans: new SqliteTrainingPlanRepository(db),
     immersion: new SqliteImmersionRepository(db),
-    phrases: new SqlitePhraseRepository(db),
     challenges: new SqliteChallengeRepository(db),
     settings: new SqliteImmersionSettingsRepository(db),
   };
