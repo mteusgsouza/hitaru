@@ -1,0 +1,29 @@
+import { FakeCatalog, FakeReminderScheduler } from '@hitaru/core/testing';
+import { createSqliteRepositories } from '@hitaru/db';
+import { openExpoDatabase } from '@hitaru/db/expo';
+import { FsrsScheduler } from '@hitaru/srs-fsrs';
+import { randomUUID } from 'expo-crypto';
+import type { Adapters } from './container';
+import { seedCatalog } from './seed/catalog';
+
+async function build(): Promise<Adapters> {
+  return {
+    ...(await createSqliteRepositories(await openExpoDatabase())),
+    // Provisórios, em memória, até o catálogo remoto (etapa 08) e as notificações existirem.
+    catalog: new FakeCatalog(seedCatalog()),
+    reminders: new FakeReminderScheduler(),
+    scheduler: await FsrsScheduler.create(),
+    ids: { next: randomUUID },
+  };
+}
+
+let adapters: Promise<Adapters> | null = null;
+
+/** Adaptadores do app. O banco é aberto uma única vez, mesmo que o efeito rode de novo. */
+export function createAppAdapters(): Promise<Adapters> {
+  adapters ??= build().catch((error: unknown) => {
+    adapters = null;
+    throw error;
+  });
+  return adapters;
+}

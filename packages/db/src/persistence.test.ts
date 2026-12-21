@@ -1,0 +1,47 @@
+import { aNote, anOfficialDeck } from '@hitaru/core/testing';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { createSqliteRepositories } from './createRepositories';
+import { migrate } from './migrate';
+import { MIGRATIONS } from './migrations';
+import { openNodeDatabase } from './testing/nodeDatabase';
+
+let dir: string;
+beforeEach(() => void (dir = mkdtempSync(join(tmpdir(), 'hitaru-db-'))));
+afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+const userVersion = async (db: ReturnType<typeof openNodeDatabase>) =>
+  (await db.all<{ user_version: number }>('PRAGMA user_version'))[0]?.user_version;
+
+it('mantém os dados depois de fechar e reabrir o banco', async () => {
+  const path = join(dir, 'hitaru.db');
+  const deck = anOfficialDeck();
+
+  const first = openNodeDatabase(path);
+  const before = await createSqliteRepositories(first);
+  await before.decks.save(deck);
+  await before.notes.saveMany([aNote(deck.id, 1)]);
+  first.close();
+
+  const second = openNodeDatabase(path);
+  const after = await createSqliteRepositories(second);
+  expect(await after.decks.findAll()).toEqual([deck]);
+  expect(await after.notes.findByDeck(deck.id)).toEqual([aNote(deck.id, 1)]);
+  expect(await userVersion(second)).toBe(MIGRATIONS.length);
+  second.close();
+});
+
+it('aplica só as migrações pendentes e desfaz a que falha', async () => {
+  const db = openNodeDatabase();
+  await migrate(db, ['CREATE TABLE a (x)']);
+  await migrate(db, ['CREATE TABLE a (x)', 'CREATE TABLE b (x)']);
+  expect(await userVersion(db)).toBe(2);
+
+  const broken = ['CREATE TABLE a (x)', 'CREATE TABLE b (x)', 'CREATE TABLE c (x); SELECT nada'];
+  await expect(migrate(db, broken)).rejects.toThrow();
+  expect(await userVersion(db)).toBe(2);
+  expect(await db.all("SELECT name FROM sqlite_master WHERE name = 'c'")).toEqual([]);
+  db.close();
+});

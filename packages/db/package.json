@@ -1,0 +1,26 @@
+{
+  "name": "@hitaru/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Persistência local: adaptadores SQLite das portas de repositório do core.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./expo": "./src/expo.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hitaru/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "expo-sqlite": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

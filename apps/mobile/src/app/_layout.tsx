@@ -2,7 +2,7 @@ import { ThemeProvider, useTheme } from '@hitaru/ui';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { createDevAdapters } from '@/di/devAdapters';
+import { createAppAdapters } from '@/di/appAdapters';
 import { ServicesProvider } from '@/di/ServicesProvider';
 import { FontGate } from '@/theme/FontGate';
 
@@ -26,7 +26,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <FontGate>
-          <ServicesProvider createAdapters={createDevAdapters}>
+          <ServicesProvider createAdapters={createAppAdapters}>
             <ThemedStack />
           </ServicesProvider>
         </FontGate>

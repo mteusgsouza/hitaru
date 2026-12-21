@@ -18,6 +18,7 @@ packages/
     src/usecases/    AddCatalogDeck, ForkDeck, GetStudyQueue, AnswerCard, PublishDeck, ScheduleTrainingReminders
     src/testing/     Repositórios em memória, fakes e fixtures (import "@hitaru/core/testing")
   srs-fsrs/          Adaptador da porta SrsScheduler com FSRS-6 (mesmo modelo do Anki)
+  db/                Repositórios SQLite (expo-sqlite) e migrações versionadas
   ui/                Design system: paleta → tokens semânticos → temas → componentes
 ```
 
@@ -60,7 +61,7 @@ const useStyles = makeStyles((t) => ({
 ```bash
 pnpm install
 pnpm dev          # Expo (a = Android, w = web)
-pnpm test         # vitest (core, srs-fsrs) + jest (ui)
+pnpm test         # vitest (core, srs-fsrs, db) + jest (ui)
 pnpm typecheck
 pnpm lint
 ```

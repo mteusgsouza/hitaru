@@ -19,7 +19,15 @@ export function ServicesProvider({ createAdapters, fallback = null, clock, child
 
   useEffect(() => {
     let active = true;
-    createAdapters().then((adapters) => active && setServices(createServices(adapters, clock)));
+    createAdapters().then(
+      (adapters) => active && setServices(createServices(adapters, clock)),
+      // Sem banco não há app: entrega o erro ao error boundary em vez de ficar carregando.
+      (error: unknown) =>
+        active &&
+        setServices(() => {
+          throw error;
+        }),
+    );
     return () => {
       active = false;
     };
