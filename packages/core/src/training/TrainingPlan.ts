@@ -37,3 +37,15 @@ export function nextOccurrences(plan: TrainingPlan, from: Date, count: number): 
   }
   return result;
 }
+
+export function occursOn(plan: TrainingPlan, day: Date): boolean {
+  return plan.weekdays.includes(day.getDay() as Weekday);
+}
+
+/** Data e hora de início do plano num dia específico. */
+export function startOn(plan: TrainingPlan, day: Date): Date {
+  const { hours, minutes } = parseTime(plan.time);
+  const start = new Date(day);
+  start.setHours(hours, minutes, 0, 0);
+  return start;
+}

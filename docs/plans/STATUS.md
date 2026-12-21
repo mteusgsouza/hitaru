@@ -8,7 +8,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ pendente
 | Mock | `docs/mock/` | ✅ | 18 telas aprovadas + marca Hitaru. |
 | 00 Renomear para Hitaru | 00-renomear.md | ✅ | Pacotes `@hitaru/*`, app Hitaru, README com foco em imersão. 48 testes, typecheck e lint limpos. |
 | 01 Fundação visual | 01-fundacao-visual.md | ✅ | Fontes Inter/Noto Serif JP, novos tokens, 9 componentes, `HitaruLogo`, `HitaruLoader` e vitrine em `/_dev` (conferida na web; falta ver em aparelho). |
-| 02 Navegação e telas principais | 02-telas-principais.md | ⏳ | |
+| 02 Navegação e telas principais | 02-telas-principais.md | ✅ | 5 abas, Explorar, detalhe do deck, estudo por modo, Meus decks e Agenda sobre seed em memória; hooks testados. Limite de novos por modo (padrão) ou por deck, escolhido no detalhe do deck. Fluxo conferido na web; falta Android. Temas/JLPT, card rápido, novo deck e importação ficaram fora. |
 | 03 Persistência SQLite | 03-persistencia.md | ⏳ | |
 | 04 Diário de imersão | 04-diario.md | ⏳ | |
 | 05 Perfil e métricas | 05-perfil-metricas.md | ⏳ | |

@@ -10,8 +10,12 @@ export type DeckOrigin =
 
 export type DeckCategory = 'kana' | 'kanji' | 'vocabulary' | 'grammar' | 'other';
 
+/** Se o limite de novos vale para cada modo de estudo ou é dividido entre os modos do deck. */
+export type NewCardScope = 'mode' | 'deck';
+
 export interface DeckLimits {
   newPerDay: number;
+  newScope: NewCardScope;
   reviewsPerDay: number;
 }
 
@@ -32,7 +36,7 @@ export interface Deck {
   updatedAt: Date;
 }
 
-export const DEFAULT_LIMITS: DeckLimits = { newPerDay: 10, reviewsPerDay: 200 };
+export const DEFAULT_LIMITS: DeckLimits = { newPerDay: 10, newScope: 'mode', reviewsPerDay: 200 };
 
 export function canEdit(deck: Deck, userId: UserId): boolean {
   return deck.ownerId === userId;

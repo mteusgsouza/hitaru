@@ -1,0 +1,46 @@
+import type { DeckId } from '@hitaru/core';
+import { act, waitFor } from '@testing-library/react-native';
+import { newContext, renderServiceHook } from '@/testing/renderServiceHook';
+import { useDeckDetail } from './useDeckDetail';
+
+const DECK = 'deck-n5' as DeckId;
+
+async function open() {
+  const ctx = newContext();
+  const view = await renderServiceHook(() => useDeckDetail(DECK), ctx);
+  await waitFor(() => expect(view.result.current?.detail).toBeTruthy());
+  return { ctx, ...view };
+}
+
+describe('useDeckDetail', () => {
+  it('oferece só os modos com tela e adiciona os escolhidos', async () => {
+    const { ctx, result } = await open();
+    expect(result.current.offered).toEqual(['recognition']);
+    await act(async () => void (await result.current.add()));
+    expect((await ctx.cards.findByDeck(DECK)).map((c) => c.template)).toEqual(Array(3).fill('recognition'));
+    expect(result.current.detail?.overview?.noteCount).toBe(3);
+  });
+
+  it('não permite adicionar sem modo', async () => {
+    const { ctx, result } = await open();
+    await act(async () => result.current.toggleMode('recognition', false));
+    await act(async () => void (await result.current.add()));
+    expect(result.current.error).toContain('modo');
+    expect(await ctx.decks.findAll()).toEqual([]);
+  });
+
+  it('cria minha versão', async () => {
+    const { ctx, result } = await open();
+    await act(async () => void (await result.current.createMyVersion()));
+    expect((await ctx.decks.findAll()).map((d) => d.ownerId)).toEqual(['local']);
+  });
+
+  it('muda como o limite de novos é contado', async () => {
+    const { ctx, result } = await open();
+    await act(async () => void (await result.current.add()));
+    expect(result.current.detail?.deck.limits.newScope).toBe('mode');
+    await act(async () => void (await result.current.setNewScope('deck')));
+    expect(result.current.detail?.deck.limits.newScope).toBe('deck');
+    expect((await ctx.decks.findById(DECK))?.limits.newScope).toBe('deck');
+  });
+});

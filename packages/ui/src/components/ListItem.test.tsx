@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { renderWithTheme } from '../testing/renderWithTheme';
 import { Badge } from './Badge';
+import { IconButton } from './IconButton';
 import { ListItem } from './ListItem';
 
 describe('ListItem', () => {
@@ -15,5 +16,17 @@ describe('ListItem', () => {
     expect(screen.getByText('24')).toBeOnTheScreen();
     await fireEvent.press(screen.getByText('Kanji N5'));
     expect(onPress).toHaveBeenCalled();
+  });
+
+  it('a ação à direita não dispara o toque da linha', async () => {
+    const onPress = jest.fn();
+    const onAdd = jest.fn();
+    await renderWithTheme(
+      <ListItem title="Kanji N5" onPress={onPress} action={<IconButton icon="plus" label="Adicionar" onPress={onAdd} />} />,
+    );
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Adicionar' }));
+    expect(onAdd).toHaveBeenCalled();
+    expect(onPress).not.toHaveBeenCalled();
   });
 });

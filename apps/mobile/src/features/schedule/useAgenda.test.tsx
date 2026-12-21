@@ -1,0 +1,39 @@
+import { act, waitFor } from '@testing-library/react-native';
+import { newContext, renderServiceHook } from '@/testing/renderServiceHook';
+import { emptyDraft } from './planDraft';
+import { useAgenda, weekOf } from './useAgenda';
+
+const draft = { ...emptyDraft, name: 'Kanji N5', weekdays: [0 as const] };
+
+async function open() {
+  const ctx = newContext();
+  const view = await renderServiceHook(useAgenda, ctx);
+  await waitFor(() => expect(view.result.current?.sessions).toEqual([]));
+  return { ctx, ...view };
+}
+
+describe('useAgenda', () => {
+  it('a semana vai de segunda a domingo', () => {
+    const week = weekOf(new Date(2026, 11, 20));
+    expect([week[0]?.getDate(), week[6]?.getDate()]).toEqual([14, 20]);
+  });
+
+  it('salva o treino, agenda lembretes e permite desligá-los', async () => {
+    const { ctx, result } = await open();
+    await act(async () => void (await result.current.addPlan(draft)));
+    expect(result.current.sessions).toMatchObject([{ status: 'upcoming' }]);
+    expect(ctx.reminders.scheduled.length).toBeGreaterThan(0);
+
+    await act(async () => result.current.setRemind(false));
+    expect(result.current.remind).toBe(false);
+    expect(ctx.reminders.scheduled).toEqual([]);
+  });
+
+  it('explica o que falta no formulário', async () => {
+    const { result } = await open();
+    await act(async () => void (await result.current.addPlan({ ...draft, weekdays: [] })));
+    expect(result.current.error).toContain('dia');
+    await act(async () => void (await result.current.addPlan({ ...draft, time: '99:00' })));
+    expect(result.current.error).toContain('Horário');
+  });
+});

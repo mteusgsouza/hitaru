@@ -1,4 +1,5 @@
-import type { CatalogDeckSummary, CatalogGateway, DeckPackage } from '../catalog/CatalogGateway';
+import type { CatalogDeckSummary, CatalogGateway, CatalogQuery, DeckPackage } from '../catalog/CatalogGateway';
+import type { Deck } from '../decks/Deck';
 import type { Rating } from '../review/Rating';
 import type { SrsScheduler } from '../review/SrsScheduler';
 import type { SrsState } from '../review/SrsState';
@@ -42,12 +43,21 @@ export class FakeScheduler implements SrsScheduler {
   }
 }
 
+function matchesQuery(deck: Deck, { text, category, officialOnly }: CatalogQuery): boolean {
+  const haystack = [deck.title, deck.description, ...deck.tags].join(' ').toLowerCase();
+  return (
+    haystack.includes(text?.trim().toLowerCase() ?? '') &&
+    (!category || deck.category === category) &&
+    (!officialOnly || deck.origin.kind === 'official')
+  );
+}
+
 export class FakeCatalog implements CatalogGateway {
   readonly published: DeckPackage[] = [];
   constructor(private readonly packages: DeckPackage[] = []) {}
 
-  search = async (): Promise<CatalogDeckSummary[]> =>
-    this.packages.map(({ deck, notes }) => ({
+  search = async (query: CatalogQuery = {}): Promise<CatalogDeckSummary[]> =>
+    this.packages.filter((p) => matchesQuery(p.deck, query)).map(({ deck, notes }) => ({
       id: deck.id,
       title: deck.title,
       description: deck.description,

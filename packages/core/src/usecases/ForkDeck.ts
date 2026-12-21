@@ -1,15 +1,17 @@
-import type { Card } from '../cards/Card';
+import type { Card, CardTemplate } from '../cards/Card';
 import type { CardRepository, NoteRepository } from '../cards/CardRepository';
 import type { Note } from '../cards/Note';
+import type { CatalogGateway } from '../catalog/CatalogGateway';
 import type { Deck } from '../decks/Deck';
 import { forkOf } from '../decks/deckFactory';
 import type { DeckRepository } from '../decks/DeckRepository';
 import type { Clock } from '../shared/clock';
-import { NotFoundError } from '../shared/errors';
 import type { CardId, DeckId, IdGenerator, NoteId, UserId } from '../shared/ids';
 import { newSrsState } from '../review/SrsState';
+import { buildCards } from './buildCards';
 
 export interface ForkDeckDeps {
+  catalog: CatalogGateway;
   decks: DeckRepository;
   notes: NoteRepository;
   cards: CardRepository;
@@ -22,22 +24,22 @@ export interface ForkDeckInput {
   userId: UserId;
   /** Mantém o progresso já feito no deck original (padrão: sim). */
   keepProgress?: boolean;
+  /** Modos de estudo, quando o deck vem direto do catálogo. */
+  templates?: CardTemplate[];
 }
 
 /** "Criar minha versão": copia um deck para o usuário editar livremente. */
 export class ForkDeck {
   constructor(private readonly deps: ForkDeckDeps) {}
 
-  async execute({ sourceDeckId, userId, keepProgress = true }: ForkDeckInput): Promise<Deck> {
-    const source = await this.deps.decks.findById(sourceDeckId);
-    if (!source) throw new NotFoundError('Deck', sourceDeckId);
-
+  async execute({ sourceDeckId, userId, keepProgress = true, templates }: ForkDeckInput): Promise<Deck> {
     const now = this.deps.clock.now();
+    const { deck: source, ...content } = await this.load(sourceDeckId, now, templates);
     const fork = forkOf(source, this.nextId<DeckId>(), userId, now);
     const noteIdMap = new Map<NoteId, NoteId>();
 
-    const notes = (await this.deps.notes.findByDeck(source.id)).map((n) => this.copyNote(n, fork.id, noteIdMap));
-    const cards = (await this.deps.cards.findByDeck(source.id)).map((c): Card => ({
+    const notes = content.notes.map((n) => this.copyNote(n, fork.id, noteIdMap));
+    const cards = content.cards.map((c): Card => ({
       ...c,
       id: this.nextId<CardId>(),
       deckId: fork.id,
@@ -49,6 +51,18 @@ export class ForkDeck {
     await this.deps.notes.saveMany(notes);
     await this.deps.cards.saveMany(cards);
     return fork;
+  }
+
+  /** Deck do dispositivo ou, se ainda não foi adicionado, direto do catálogo (sem duplicar o original). */
+  private async load(id: DeckId, now: Date, templates?: CardTemplate[]) {
+    const deck = await this.deps.decks.findById(id);
+    if (deck) {
+      const [notes, cards] = await Promise.all([this.deps.notes.findByDeck(id), this.deps.cards.findByDeck(id)]);
+      return { deck, notes, cards };
+    }
+    const pkg = await this.deps.catalog.download(id);
+    const cards = buildCards(pkg.notes, templates ?? pkg.templates, now, () => this.nextId<CardId>());
+    return { deck: pkg.deck, notes: pkg.notes, cards };
   }
 
   private copyNote(note: Note, deckId: DeckId, idMap: Map<NoteId, NoteId>): Note {

@@ -11,7 +11,7 @@ describe('GetStudyQueue', () => {
     const pkg = aDeckPackage(5); // 10 cards novos
     const ctx = makeTestContext([pkg]);
     const deck = await new AddCatalogDeck(ctx).execute(pkg.deck.id);
-    const limits = { newPerDay: 4, reviewsPerDay: 100 };
+    const limits = { newPerDay: 4, newScope: 'mode' as const, reviewsPerDay: 100 };
     const queue = new GetStudyQueue(ctx);
 
     const first = await queue.execute([deck.id], limits);

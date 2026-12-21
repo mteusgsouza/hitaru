@@ -1,4 +1,4 @@
-import type { Card } from '../cards/Card';
+import type { Card, CardTemplate } from '../cards/Card';
 import { isDue, isNew } from '../cards/Card';
 import type { CardRepository, NoteRepository } from '../cards/CardRepository';
 import type { Note } from '../cards/Note';
@@ -20,6 +20,9 @@ class Store<T extends { id: string }> {
   where = (fn: (item: T) => boolean) => [...this.items.values()].filter(fn);
 }
 
+const matches = (card: { deckId: DeckId; template: CardTemplate }, deckIds: DeckId[], template?: CardTemplate) =>
+  deckIds.includes(card.deckId) && (!template || card.template === template);
+
 export class InMemoryDeckRepository extends Store<Deck> implements DeckRepository {
   findById = (id: DeckId) => this.get(id);
   findAll = () => this.all();
@@ -37,21 +40,22 @@ export class InMemoryCardRepository extends Store<Card> implements CardRepositor
   findByDeck = async (deckId: DeckId) => this.where((c) => c.deckId === deckId);
   saveMany = (cards: Card[]) => this.putMany(cards);
 
-  findDue = async (deckIds: DeckId[], now: Date, limit: number) =>
-    this.where((c) => deckIds.includes(c.deckId) && isDue(c, now))
+  findDue = async (deckIds: DeckId[], now: Date, limit: number, template?: CardTemplate) =>
+    this.where((c) => matches(c, deckIds, template) && isDue(c, now))
       .sort((a, b) => a.srs.due.getTime() - b.srs.due.getTime())
       .slice(0, limit);
 
-  findNew = async (deckIds: DeckId[], limit: number) =>
-    this.where((c) => deckIds.includes(c.deckId) && isNew(c) && !c.suspended).slice(0, limit);
+  findNew = async (deckIds: DeckId[], limit: number, template?: CardTemplate) =>
+    this.where((c) => matches(c, deckIds, template) && isNew(c) && !c.suspended).slice(0, limit);
 }
 
 export class InMemoryReviewLogRepository implements ReviewLogRepository {
   readonly logs: ReviewLog[] = [];
   append = async (log: ReviewLog) => void this.logs.push(log);
-  countNewIntroduced = async (deckIds: DeckId[], since: Date) =>
+  listSince = async (since: Date) => this.logs.filter((l) => l.reviewedAt >= since);
+  countNewIntroduced = async (deckIds: DeckId[], since: Date, template?: CardTemplate) =>
     this.logs.filter(
-      (l) => deckIds.includes(l.deckId) && l.phaseBefore === 'new' && l.reviewedAt >= since,
+      (l) => matches(l, deckIds, template) && l.phaseBefore === 'new' && l.reviewedAt >= since,
     ).length;
 }
 

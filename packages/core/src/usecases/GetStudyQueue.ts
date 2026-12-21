@@ -1,4 +1,4 @@
-import type { Card } from '../cards/Card';
+import type { Card, CardTemplate } from '../cards/Card';
 import type { CardRepository } from '../cards/CardRepository';
 import { DEFAULT_LIMITS, type DeckLimits } from '../decks/Deck';
 import type { ReviewLogRepository } from '../review/ReviewLog';
@@ -20,14 +20,18 @@ export interface StudyQueue {
 export class GetStudyQueue {
   constructor(private readonly deps: GetStudyQueueDeps) {}
 
-  async execute(deckIds: DeckId[], limits: DeckLimits = DEFAULT_LIMITS): Promise<StudyQueue> {
+  async execute(deckIds: DeckId[], limits: DeckLimits = DEFAULT_LIMITS, template?: CardTemplate): Promise<StudyQueue> {
     const now = this.deps.clock.now();
-    const introducedToday = await this.deps.reviewLogs.countNewIntroduced(deckIds, startOfDay(now));
+    const introducedToday = await this.deps.reviewLogs.countNewIntroduced(
+      deckIds,
+      startOfDay(now),
+      limits.newScope === 'mode' ? template : undefined,
+    );
     const newBudget = Math.max(0, limits.newPerDay - introducedToday);
 
     const [reviews, newCards] = await Promise.all([
-      this.deps.cards.findDue(deckIds, now, limits.reviewsPerDay),
-      newBudget > 0 ? this.deps.cards.findNew(deckIds, newBudget) : Promise.resolve([]),
+      this.deps.cards.findDue(deckIds, now, limits.reviewsPerDay, template),
+      newBudget > 0 ? this.deps.cards.findNew(deckIds, newBudget, template) : Promise.resolve([]),
     ]);
     return { reviews, newCards };
   }

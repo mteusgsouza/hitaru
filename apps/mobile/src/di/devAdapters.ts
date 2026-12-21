@@ -9,6 +9,7 @@ import {
 } from '@hitaru/core/testing';
 import { FsrsScheduler } from '@hitaru/srs-fsrs';
 import { randomUUID } from 'expo-crypto';
+import { seedCatalog } from './seed/catalog';
 import type { Adapters } from './container';
 
 /**
@@ -22,7 +23,7 @@ export async function createDevAdapters(): Promise<Adapters> {
     cards: new InMemoryCardRepository(),
     reviewLogs: new InMemoryReviewLogRepository(),
     plans: new InMemoryTrainingPlanRepository(),
-    catalog: new FakeCatalog(),
+    catalog: new FakeCatalog(seedCatalog()),
     reminders: new FakeReminderScheduler(),
     scheduler: await FsrsScheduler.create(),
     ids: { next: randomUUID },

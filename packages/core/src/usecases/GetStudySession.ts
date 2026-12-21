@@ -1,0 +1,56 @@
+import type { Card, CardTemplate } from '../cards/Card';
+import type { CardRepository, NoteRepository } from '../cards/CardRepository';
+import type { Note } from '../cards/Note';
+import type { Deck } from '../decks/Deck';
+import type { DeckRepository } from '../decks/DeckRepository';
+import type { ReviewLogRepository } from '../review/ReviewLog';
+import type { Clock } from '../shared/clock';
+import type { DeckId } from '../shared/ids';
+import { GetStudyQueue } from './GetStudyQueue';
+
+export interface StudyItem {
+  card: Card;
+  note: Note;
+  deckTitle: string;
+}
+
+export interface GetStudySessionDeps {
+  decks: DeckRepository;
+  notes: NoteRepository;
+  cards: CardRepository;
+  reviewLogs: ReviewLogRepository;
+  clock: Clock;
+}
+
+export interface StudySessionInput {
+  /** Sem deck = todos os decks do dispositivo. */
+  deckId?: DeckId;
+  /** O modo é escolhido antes e fica fixo na sessão. */
+  template: CardTemplate;
+}
+
+/** Fila de uma sessão: revisões de todos os decks primeiro, depois os novos (limites por deck). */
+export class GetStudySession {
+  private readonly queue: GetStudyQueue;
+
+  constructor(private readonly deps: GetStudySessionDeps) {
+    this.queue = new GetStudyQueue(deps);
+  }
+
+  async execute({ deckId, template }: StudySessionInput): Promise<StudyItem[]> {
+    const decks = (await this.deps.decks.findAll()).filter((d) => !deckId || d.id === deckId);
+    const perDeck = await Promise.all(decks.map((deck) => this.deckQueue(deck, template)));
+    return [...perDeck.flatMap((q) => q.reviews), ...perDeck.flatMap((q) => q.newCards)];
+  }
+
+  private async deckQueue(deck: Deck, template: CardTemplate) {
+    const { reviews, newCards } = await this.queue.execute([deck.id], deck.limits, template);
+    const notes = new Map((await this.deps.notes.findByDeck(deck.id)).map((n) => [n.id, n]));
+    const toItems = (cards: Card[]) =>
+      cards.flatMap((card): StudyItem[] => {
+        const note = notes.get(card.noteId);
+        return note ? [{ card, note, deckTitle: deck.title }] : [];
+      });
+    return { reviews: toItems(reviews), newCards: toItems(newCards) };
+  }
+}

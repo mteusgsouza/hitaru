@@ -1,3 +1,4 @@
+import type { Clock } from '@hitaru/core';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { createServices, type Adapters, type Services } from './container';
 
@@ -8,19 +9,21 @@ interface ServicesProviderProps {
   createAdapters: () => Promise<Adapters>;
   /** Exibido enquanto os adaptadores inicializam (ex.: abrir o banco). */
   fallback?: ReactNode;
+  /** Em testes, um relógio fixo. */
+  clock?: Clock;
   children: ReactNode;
 }
 
-export function ServicesProvider({ createAdapters, fallback = null, children }: ServicesProviderProps) {
+export function ServicesProvider({ createAdapters, fallback = null, clock, children }: ServicesProviderProps) {
   const [services, setServices] = useState<Services | null>(null);
 
   useEffect(() => {
     let active = true;
-    createAdapters().then((adapters) => active && setServices(createServices(adapters)));
+    createAdapters().then((adapters) => active && setServices(createServices(adapters, clock)));
     return () => {
       active = false;
     };
-  }, [createAdapters]);
+  }, [createAdapters, clock]);
 
   if (!services) return <>{fallback}</>;
   return <ServicesContext.Provider value={services}>{children}</ServicesContext.Provider>;

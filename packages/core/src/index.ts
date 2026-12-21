@@ -18,7 +18,18 @@ export type * from './catalog/CatalogGateway';
 export * from './training/TrainingPlan';
 export type * from './training/ReminderScheduler';
 
+export * from './review/session';
+export * from './progress/DeckOverview';
+export * from './progress/streak';
+
 // Casos de uso
+export * from './usecases/GetAgenda';
+export * from './usecases/GetDeckDetail';
+export * from './usecases/GetDeckOverviews';
+export * from './usecases/GetStudySession';
+export * from './usecases/GetTodaySummary';
+export * from './usecases/SearchCatalog';
+export * from './usecases/SetNewCardScope';
 export * from './usecases/AddCatalogDeck';
 export * from './usecases/AnswerCard';
 export * from './usecases/ForkDeck';

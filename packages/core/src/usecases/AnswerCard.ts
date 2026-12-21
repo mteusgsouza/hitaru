@@ -36,6 +36,7 @@ export class AnswerCard {
       cardId,
       deckId: card.deckId,
       rating,
+      template: card.template,
       phaseBefore: card.srs.phase,
       reviewedAt: now,
       durationMs,

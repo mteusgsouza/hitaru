@@ -14,6 +14,7 @@ const PAIRS: [keyof ThemeColors, keyof ThemeColors][] = [
   ['onPrimarySoft', 'primarySoft'],
   ['onInverse', 'inverse'],
   ['success', 'successSoft'],
+  ['onLink', 'link'],
   ['link', 'background'],
   ['link', 'surface'],
   ['accent', 'surface'],

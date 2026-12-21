@@ -23,6 +23,7 @@ export interface ThemeColors {
   successSoft: string;
   /** Links e ícones de ação (azul ai). */
   link: string;
+  onLink: string;
   /** Texto, destaque e trilho sobre a superfície `inverse`. */
   inverseMuted: string;
   inverseAccent: string;

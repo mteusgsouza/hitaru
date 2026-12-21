@@ -1,0 +1,56 @@
+import type { NextTraining } from '@hitaru/core';
+import { Card, Icon, Text, makeStyles, type IconName } from '@hitaru/ui';
+import { router } from 'expo-router';
+import { View } from 'react-native';
+import { formatDay } from '@/shared/format';
+
+export function Shortcuts() {
+  const styles = useStyles();
+  return (
+    <View style={styles.row}>
+      <Shortcut icon="pencil" title="Escrever kanji" />
+      <Shortcut icon="immersion" title="Registrar imersão" onPress={() => router.push('/diary')} />
+    </View>
+  );
+}
+
+function Shortcut({ icon, title, onPress }: { icon: IconName; title: string; onPress?: () => void }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.cell}>
+      <Card onPress={onPress} padding={14} style={styles.shortcut}>
+        <Icon name={icon} color="link" />
+        <Text weight="semibold">{title}</Text>
+        <Text variant="caption" color="textMuted">
+          Em breve
+        </Text>
+      </Card>
+    </View>
+  );
+}
+
+function whenLabel(at: Date, now: Date): string {
+  const time = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  const sameDay = at.toDateString() === now.toDateString();
+  return `${sameDay ? 'hoje' : formatDay(at).toLowerCase()}, ${time}`;
+}
+
+export function NextTrainingCard({ next, now }: { next: NextTraining | null; now: Date }) {
+  const styles = useStyles();
+  return (
+    <Card onPress={() => router.push('/schedule')} padding={14} style={styles.next}>
+      <Icon name="bell" size={20} color="textMuted" />
+      <Text style={styles.nextText}>
+        {next ? `Próximo treino: ${whenLabel(next.at, now)} · ${next.plan.name}` : 'Planeje seus treinos na agenda'}
+      </Text>
+    </Card>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  row: { flexDirection: 'row', gap: t.spacing(3) },
+  cell: { flex: 1 },
+  shortcut: { gap: t.spacing(2), minHeight: 92 },
+  next: { flexDirection: 'row', alignItems: 'center', gap: t.spacing(3), borderStyle: 'dashed', borderColor: t.colors.borderStrong },
+  nextText: { flex: 1 },
+}));

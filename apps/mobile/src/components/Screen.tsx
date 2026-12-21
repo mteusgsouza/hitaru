@@ -1,0 +1,37 @@
+import { makeStyles } from '@hitaru/ui';
+import type { ReactNode } from 'react';
+import { ScrollView, View } from 'react-native';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+
+export interface ScreenProps {
+  children: ReactNode;
+  /** Área fixa embaixo (botões de ação). */
+  footer?: ReactNode;
+  /** Telas fora das abas precisam também da borda inferior. */
+  edges?: Edge[];
+}
+
+/** Moldura das telas: área segura, rolagem e largura de leitura na web. */
+export function Screen({ children, footer, edges = ['top'] }: ScreenProps) {
+  const styles = useStyles();
+  return (
+    <SafeAreaView edges={edges} style={styles.root}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <View style={styles.column}>{children}</View>
+      </ScrollView>
+      {footer ? (
+        <View style={styles.footer}>
+          <View style={styles.footerColumn}>{footer}</View>
+        </View>
+      ) : null}
+    </SafeAreaView>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  root: { flex: 1, backgroundColor: t.colors.background },
+  scroll: { flexGrow: 1, alignItems: 'center', padding: t.spacing(5) },
+  column: { width: '100%', maxWidth: 560, gap: t.spacing(4), flexGrow: 1 },
+  footer: { alignItems: 'center', padding: t.spacing(5), paddingTop: t.spacing(3), borderTopWidth: 1, borderTopColor: t.colors.border },
+  footerColumn: { width: '100%', maxWidth: 560, gap: t.spacing(2.5) },
+}));
