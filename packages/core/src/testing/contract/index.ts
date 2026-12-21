@@ -1,8 +1,10 @@
 import { describe } from 'vitest';
 import { cardContract } from './cards';
 import { contentContract } from './content';
+import { immersionContract } from './immersion';
 import { reviewLogContract } from './reviewLogs';
 import type { MakeRepositories } from './types';
+import { unitOfWorkContract } from './unitOfWork';
 
 export type { MakeRepositories, Repositories } from './types';
 
@@ -12,5 +14,7 @@ export function describeRepositoryContract(name: string, make: MakeRepositories)
     contentContract(make);
     cardContract(make);
     reviewLogContract(make);
+    immersionContract(make);
+    unitOfWorkContract(make);
   });
 }

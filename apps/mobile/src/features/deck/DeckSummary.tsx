@@ -4,10 +4,13 @@ import { View } from 'react-native';
 import { percent, plural } from '@/shared/format';
 import { CATEGORY_GLYPHS, CATEGORY_LABELS } from '@/shared/labels';
 
+/** "Minha versão" é só para cópias de outro deck. */
+const ORIGIN_LABELS = { official: 'OFICIAL', original: 'MEU DECK', fork: 'MINHA VERSÃO' };
+
 export function DeckTitle({ detail }: { detail: DeckDetail }) {
   const styles = useStyles();
   const { deck, noteCount } = detail;
-  const origin = deck.origin.kind === 'official' ? 'OFICIAL' : 'MINHA VERSÃO';
+  const origin = ORIGIN_LABELS[deck.origin.kind];
   return (
     <View style={styles.title}>
       <KanjiTile glyph={CATEGORY_GLYPHS[deck.category]} size={84} />

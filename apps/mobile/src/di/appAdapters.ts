@@ -1,4 +1,4 @@
-import { FakeCatalog, FakeReminderScheduler } from '@hitaru/core/testing';
+import { FakeCatalog, FakeDictionary, FakeReminderScheduler, FakeSentenceCorrector } from '@hitaru/core/testing';
 import { createSqliteRepositories } from '@hitaru/db';
 import { openExpoDatabase } from '@hitaru/db/expo';
 import { FsrsScheduler } from '@hitaru/srs-fsrs';
@@ -10,6 +10,9 @@ async function build(): Promise<Adapters> {
   return {
     ...(await createSqliteRepositories(await openExpoDatabase())),
     // Provisórios, em memória, até o catálogo remoto (etapa 08) e as notificações existirem.
+    // Dicionário (JMdict) e correção de frases (IA) ainda não têm adaptador real.
+    dictionary: new FakeDictionary(),
+    corrector: new FakeSentenceCorrector(),
     catalog: new FakeCatalog(seedCatalog()),
     reminders: new FakeReminderScheduler(),
     scheduler: await FsrsScheduler.create(),

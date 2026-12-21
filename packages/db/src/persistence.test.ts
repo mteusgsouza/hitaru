@@ -45,3 +45,25 @@ it('aplica só as migrações pendentes e desfaz a que falha', async () => {
   expect(await db.all("SELECT name FROM sqlite_master WHERE name = 'c'")).toEqual([]);
   db.close();
 });
+
+it('quem já tinha o schema 001 ganha o diário sem perder dados', async () => {
+  const db = openNodeDatabase();
+  await migrate(db, MIGRATIONS.slice(0, 1));
+  await db.run("INSERT INTO training_plans VALUES ('p', 'Kanji', '[]', '[1]', '19:00', 20, NULL)", []);
+
+  const repositories = await createSqliteRepositories(db);
+  expect(await repositories.plans.findAll()).toHaveLength(1);
+  expect(await repositories.immersion.findAll()).toEqual([]);
+  db.close();
+});
+
+it('preferências salvas no schema 002 ganham os desafios ligados', async () => {
+  const db = openNodeDatabase();
+  await migrate(db, MIGRATIONS.slice(0, 2));
+  await db.run("INSERT INTO immersion_settings VALUES ('local', 120, 'advanced')", []);
+
+  const { settings } = await createSqliteRepositories(db);
+  const expected = { weeklyGoalMinutes: 120, level: 'advanced', challengesEnabled: true, challengeCount: null };
+  expect(await settings.load()).toEqual(expected);
+  db.close();
+});

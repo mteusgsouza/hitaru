@@ -8,6 +8,7 @@ import type { DeckRepository } from '../decks/DeckRepository';
 import type { Clock } from '../shared/clock';
 import type { CardId, DeckId, IdGenerator, NoteId, UserId } from '../shared/ids';
 import { newSrsState } from '../review/SrsState';
+import type { UnitOfWork } from '../shared/UnitOfWork';
 import { buildCards } from './buildCards';
 
 export interface ForkDeckDeps {
@@ -15,6 +16,7 @@ export interface ForkDeckDeps {
   decks: DeckRepository;
   notes: NoteRepository;
   cards: CardRepository;
+  unitOfWork: UnitOfWork;
   ids: IdGenerator;
   clock: Clock;
 }
@@ -47,9 +49,11 @@ export class ForkDeck {
       srs: keepProgress ? c.srs : newSrsState(now),
     }));
 
-    await this.deps.decks.save(fork);
-    await this.deps.notes.saveMany(notes);
-    await this.deps.cards.saveMany(cards);
+    await this.deps.unitOfWork.run(async (repositories) => {
+      await repositories.decks.save(fork);
+      await repositories.notes.saveMany(notes);
+      await repositories.cards.saveMany(cards);
+    });
     return fork;
   }
 

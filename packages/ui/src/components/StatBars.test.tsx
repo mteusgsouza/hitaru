@@ -16,4 +16,16 @@ describe('StatBars', () => {
     expect(last).toHaveStyle({ height: 60, backgroundColor: lightTheme.colors.accent });
     expect(screen.getByLabelText('Cards dominados. jul: 0, ago: 100')).toBeOnTheScreen();
   });
+
+  it('destaca a barra pedida com as cores de superfície escura', async () => {
+    const data = [
+      { label: 'S', value: 10 },
+      { label: 'T', value: 10 },
+    ];
+    await renderWithTheme(<StatBars data={data} label="Minutos" highlight={0} onInverse />);
+
+    const [first, last] = screen.getAllByTestId('stat-bar');
+    expect(first).toHaveStyle({ backgroundColor: lightTheme.colors.inverseAccent });
+    expect(last).toHaveStyle({ backgroundColor: lightTheme.colors.chartBar });
+  });
 });

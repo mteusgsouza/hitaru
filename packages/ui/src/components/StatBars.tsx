@@ -12,6 +12,10 @@ export interface StatBarsProps {
   /** Descrição do gráfico para leitores de tela. */
   label: string;
   height?: number;
+  /** Barra destacada; padrão: a última. */
+  highlight?: number;
+  /** Use dentro de uma superfície `inverse`. */
+  onInverse?: boolean;
 }
 
 const MIN_BAR = 4;
@@ -22,11 +26,13 @@ const useStyles = makeStyles((t) => ({
   column: { flex: 1, alignItems: 'center', gap: t.spacing(1) },
   bar: { alignSelf: 'stretch', borderRadius: 4, backgroundColor: t.colors.chartBar },
   current: { backgroundColor: t.colors.accent },
+  currentOnInverse: { backgroundColor: t.colors.inverseAccent },
 }));
 
 /** Barras simples; a última (período atual) vem destacada. */
-export function StatBars({ data, label, height = 80 }: StatBarsProps) {
+export function StatBars({ data, label, height = 80, highlight, onInverse }: StatBarsProps) {
   const styles = useStyles();
+  const current = highlight ?? data.length - 1;
   const max = Math.max(1, ...data.map((d) => d.value));
   const summary = data.map((d) => `${d.label}: ${d.value}`).join(', ');
 
@@ -38,11 +44,11 @@ export function StatBars({ data, label, height = 80 }: StatBarsProps) {
             testID="stat-bar"
             style={[
               styles.bar,
-              index === data.length - 1 && styles.current,
+              index === current && (onInverse ? styles.currentOnInverse : styles.current),
               { height: Math.max(MIN_BAR, Math.round((item.value / max) * (height - LABEL_SPACE))) },
             ]}
           />
-          <Text variant="caption" color="textMuted">
+          <Text variant="caption" color={onInverse ? 'inverseMuted' : 'textMuted'}>
             {item.label}
           </Text>
         </View>

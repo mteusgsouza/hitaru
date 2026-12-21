@@ -1,6 +1,13 @@
 import type { CardRepository, NoteRepository } from '../../cards/CardRepository';
 import type { DeckRepository } from '../../decks/DeckRepository';
+import type {
+  ChallengeRepository,
+  ImmersionRepository,
+  ImmersionSettingsRepository,
+  PhraseRepository,
+} from '../../immersion/repositories';
 import type { ReviewLogRepository } from '../../review/ReviewLog';
+import type { UnitOfWork } from '../../shared/UnitOfWork';
 import type { TrainingPlanRepository } from '../../training/ReminderScheduler';
 
 export interface Repositories {
@@ -9,6 +16,11 @@ export interface Repositories {
   cards: CardRepository;
   reviewLogs: ReviewLogRepository;
   plans: TrainingPlanRepository;
+  immersion: ImmersionRepository;
+  phrases: PhraseRepository;
+  challenges: ChallengeRepository;
+  settings: ImmersionSettingsRepository;
+  unitOfWork: UnitOfWork;
 }
 
 /** Cria repositórios vazios; é chamada uma vez por teste. */

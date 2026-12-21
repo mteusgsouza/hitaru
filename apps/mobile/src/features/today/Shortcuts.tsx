@@ -8,13 +8,20 @@ export function Shortcuts() {
   const styles = useStyles();
   return (
     <View style={styles.row}>
-      <Shortcut icon="pencil" title="Escrever kanji" />
-      <Shortcut icon="immersion" title="Registrar imersão" onPress={() => router.push('/diary')} />
+      <Shortcut icon="pencil" title="Escrever kanji" hint="Em breve" />
+      <Shortcut icon="immersion" title="Registrar imersão" hint="O que você viu hoje" onPress={() => router.push('/entry/form')} />
     </View>
   );
 }
 
-function Shortcut({ icon, title, onPress }: { icon: IconName; title: string; onPress?: () => void }) {
+interface ShortcutProps {
+  icon: IconName;
+  title: string;
+  hint: string;
+  onPress?: () => void;
+}
+
+function Shortcut({ icon, title, hint, onPress }: ShortcutProps) {
   const styles = useStyles();
   return (
     <View style={styles.cell}>
@@ -22,7 +29,7 @@ function Shortcut({ icon, title, onPress }: { icon: IconName; title: string; onP
         <Icon name={icon} color="link" />
         <Text weight="semibold">{title}</Text>
         <Text variant="caption" color="textMuted">
-          Em breve
+          {hint}
         </Text>
       </Card>
     </View>

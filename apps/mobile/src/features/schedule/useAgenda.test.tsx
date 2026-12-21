@@ -1,7 +1,8 @@
+import { weekOf } from '@hitaru/core';
 import { act, waitFor } from '@testing-library/react-native';
 import { newContext, renderServiceHook } from '@/testing/renderServiceHook';
 import { emptyDraft } from './planDraft';
-import { useAgenda, weekOf } from './useAgenda';
+import { useAgenda } from './useAgenda';
 
 const draft = { ...emptyDraft, name: 'Kanji N5', weekdays: [0 as const] };
 

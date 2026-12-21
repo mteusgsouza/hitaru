@@ -4,6 +4,9 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createAppAdapters } from '@/di/appAdapters';
 import { ServicesProvider } from '@/di/ServicesProvider';
+import { holdDatabaseTab } from '@/di/tabLock';
+import { OpenError } from '@/features/boot/OpenError';
+import { TabGate } from '@/features/boot/TabGate';
 import { FontGate } from '@/theme/FontGate';
 
 function ThemedStack() {
@@ -26,9 +29,11 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <FontGate>
-          <ServicesProvider createAdapters={createAppAdapters}>
-            <ThemedStack />
-          </ServicesProvider>
+          <TabGate hold={holdDatabaseTab}>
+            <ServicesProvider createAdapters={createAppAdapters} errorFallback={<OpenError />}>
+              <ThemedStack />
+            </ServicesProvider>
+          </TabGate>
         </FontGate>
       </ThemeProvider>
     </SafeAreaProvider>

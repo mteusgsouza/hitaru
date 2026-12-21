@@ -1,0 +1,61 @@
+import type { TransactionalRepositories, UnitOfWork } from '../shared/UnitOfWork';
+import {
+  InMemoryCardRepository,
+  InMemoryDeckRepository,
+  InMemoryNoteRepository,
+  InMemoryReviewLogRepository,
+} from './inMemoryRepositories';
+import type { Store } from './Store';
+
+export interface InMemoryTransactionalRepositories {
+  decks: InMemoryDeckRepository;
+  notes: InMemoryNoteRepository;
+  cards: InMemoryCardRepository;
+  reviewLogs: InMemoryReviewLogRepository;
+}
+
+/** Cópia de um repositório: devolve a cópia e o que aplica as mudanças dela no original. */
+function fork<T extends { id: string }, S extends Store<T>>(real: Store<T>, copy: S) {
+  const base = new Map(real.items);
+  base.forEach((item, id) => copy.items.set(id, item));
+  return { copy, commit: () => real.apply(base, copy.items) };
+}
+
+function forkLogs(real: InMemoryReviewLogRepository) {
+  const copy = new InMemoryReviewLogRepository();
+  copy.logs.push(...real.logs);
+  const start = copy.logs.length;
+  return { copy, commit: () => void real.logs.push(...copy.logs.slice(start)) };
+}
+
+/**
+ * Escreve em cópias e só aplica no fim: uma falha não deixa rastro, e o que foi gravado
+ * por fora nesse meio tempo não se perde. As unidades rodam uma de cada vez.
+ */
+export class InMemoryUnitOfWork implements UnitOfWork {
+  private queue: Promise<unknown> = Promise.resolve();
+
+  constructor(private readonly real: InMemoryTransactionalRepositories) {}
+
+  run<T>(work: (repositories: TransactionalRepositories) => Promise<T>): Promise<T> {
+    const result = this.queue.then(() => this.attempt(work));
+    this.queue = result.catch(() => undefined);
+    return result;
+  }
+
+  private async attempt<T>(work: (repositories: TransactionalRepositories) => Promise<T>): Promise<T> {
+    const decks = fork(this.real.decks, new InMemoryDeckRepository());
+    const notes = fork(this.real.notes, new InMemoryNoteRepository());
+    const cards = fork(this.real.cards, new InMemoryCardRepository());
+    const reviewLogs = forkLogs(this.real.reviewLogs);
+
+    const value = await work({
+      decks: decks.copy,
+      notes: notes.copy,
+      cards: cards.copy,
+      reviewLogs: reviewLogs.copy,
+    });
+    [decks, notes, cards, reviewLogs].forEach((f) => f.commit());
+    return value;
+  }
+}

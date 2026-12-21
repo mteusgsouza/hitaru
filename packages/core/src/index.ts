@@ -1,7 +1,9 @@
 // Shared
 export * from './shared/ids';
 export * from './shared/clock';
+export * from './shared/week';
 export * from './shared/errors';
+export type * from './shared/UnitOfWork';
 
 // Domínio
 export * from './decks/Deck';
@@ -17,6 +19,14 @@ export type * from './review/SrsScheduler';
 export type * from './catalog/CatalogGateway';
 export * from './training/TrainingPlan';
 export type * from './training/ReminderScheduler';
+
+export * from './immersion/ImmersionEntry';
+export * from './immersion/settings';
+export * from './immersion/WeeklyChallenge';
+export type * from './immersion/CapturedPhrase';
+export type * from './immersion/repositories';
+export type * from './immersion/Dictionary';
+export type * from './immersion/SentenceCorrector';
 
 export * from './review/session';
 export * from './progress/DeckOverview';
@@ -36,3 +46,11 @@ export * from './usecases/ForkDeck';
 export * from './usecases/GetStudyQueue';
 export * from './usecases/PublishDeck';
 export * from './usecases/ScheduleTrainingReminders';
+export * from './usecases/LogImmersion';
+export * from './usecases/CapturePhrase';
+export * from './usecases/CreateDeckFromEntry';
+export * from './usecases/GetEntryDetail';
+export * from './usecases/GetWeeklyImmersion';
+export * from './usecases/GetWeeklyChallenge';
+export * from './usecases/SubmitChallengeSentence';
+export * from './usecases/SetImmersionSettings';

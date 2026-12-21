@@ -1,18 +1,8 @@
+import { weekOf } from '@hitaru/core';
 import { useCallback, useState } from 'react';
 import { useServices } from '@/di/ServicesProvider';
 import { errorMessage, useAsyncData } from '@/shared/useAsyncData';
 import { planFromDraft, REMIND_BEFORE_MINUTES, type PlanDraft } from './planDraft';
-
-/** Segunda a domingo da semana de `today`. */
-export function weekOf(today: Date): Date[] {
-  const monday = new Date(today);
-  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-  return Array.from({ length: 7 }, (_, i) => {
-    const day = new Date(monday);
-    day.setDate(monday.getDate() + i);
-    return day;
-  });
-}
 
 export function useAgenda() {
   const { getAgenda, getDeckOverviews, scheduleTraining, ids, clock } = useServices();

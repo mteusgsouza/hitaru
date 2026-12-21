@@ -1,15 +1,13 @@
 import type { Card } from '../cards/Card';
-import type { CardRepository } from '../cards/CardRepository';
 import type { Rating } from '../review/Rating';
-import type { ReviewLogRepository } from '../review/ReviewLog';
 import type { SrsScheduler } from '../review/SrsScheduler';
 import type { Clock } from '../shared/clock';
 import { NotFoundError } from '../shared/errors';
 import type { CardId } from '../shared/ids';
+import type { TransactionalRepositories, UnitOfWork } from '../shared/UnitOfWork';
 
 export interface AnswerCardDeps {
-  cards: CardRepository;
-  reviewLogs: ReviewLogRepository;
+  unitOfWork: UnitOfWork;
   scheduler: SrsScheduler;
   clock: Clock;
 }
@@ -24,15 +22,22 @@ export interface AnswerCardInput {
 export class AnswerCard {
   constructor(private readonly deps: AnswerCardDeps) {}
 
-  async execute({ cardId, rating, durationMs }: AnswerCardInput): Promise<Card> {
-    const card = await this.deps.cards.findById(cardId);
+  execute(input: AnswerCardInput): Promise<Card> {
+    return this.deps.unitOfWork.run((repositories) => this.answer(repositories, input));
+  }
+
+  private async answer(
+    { cards, reviewLogs }: TransactionalRepositories,
+    { cardId, rating, durationMs }: AnswerCardInput,
+  ): Promise<Card> {
+    const card = await cards.findById(cardId);
     if (!card) throw new NotFoundError('Card', cardId);
 
     const now = this.deps.clock.now();
     const updated: Card = { ...card, srs: this.deps.scheduler.next(card.srs, rating, now) };
 
-    await this.deps.cards.saveMany([updated]);
-    await this.deps.reviewLogs.append({
+    await cards.saveMany([updated]);
+    await reviewLogs.append({
       cardId,
       deckId: card.deckId,
       rating,

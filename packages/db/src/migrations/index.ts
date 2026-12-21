@@ -1,7 +1,9 @@
 import { initialSchema } from './001_initial';
+import { immersionSchema } from './002_immersion';
+import { challengesSchema } from './003_challenges';
 
 /**
  * Um arquivo por versão: a posição na lista é a versão do schema.
  * Nunca edite uma migração já publicada; acrescente a próxima.
  */
-export const MIGRATIONS: readonly string[] = [initialSchema];
+export const MIGRATIONS: readonly string[] = [initialSchema, immersionSchema, challengesSchema];

@@ -1,19 +1,39 @@
+import type { UnitOfWork } from '@hitaru/core';
 import type { SqlDatabase } from './database';
 import { migrate } from './migrate';
 import { SqliteCardRepository } from './repositories/SqliteCardRepository';
+import { SqliteChallengeRepository } from './repositories/SqliteChallengeRepository';
+import { SqliteImmersionRepository } from './repositories/SqliteImmersionRepository';
+import { SqliteImmersionSettingsRepository } from './repositories/SqliteImmersionSettingsRepository';
+import { SqlitePhraseRepository } from './repositories/SqlitePhraseRepository';
 import { SqliteDeckRepository } from './repositories/SqliteDeckRepository';
 import { SqliteNoteRepository } from './repositories/SqliteNoteRepository';
 import { SqliteReviewLogRepository } from './repositories/SqliteReviewLogRepository';
 import { SqliteTrainingPlanRepository } from './repositories/SqliteTrainingPlanRepository';
+import { serialize } from './serializedDatabase';
+
+/** Os repositórios que também participam da unidade de trabalho. */
+const transactional = (db: SqlDatabase) => ({
+  decks: new SqliteDeckRepository(db),
+  notes: new SqliteNoteRepository(db),
+  cards: new SqliteCardRepository(db),
+  reviewLogs: new SqliteReviewLogRepository(db),
+});
 
 /** Atualiza o schema e devolve todos os repositórios sobre o banco. */
-export async function createSqliteRepositories(db: SqlDatabase) {
-  await migrate(db);
+export async function createSqliteRepositories(connection: SqlDatabase) {
+  await migrate(connection);
+  const db = serialize(connection);
+  const unitOfWork: UnitOfWork = {
+    run: (work) => db.transaction((tx) => work(transactional(tx))),
+  };
   return {
-    decks: new SqliteDeckRepository(db),
-    notes: new SqliteNoteRepository(db),
-    cards: new SqliteCardRepository(db),
-    reviewLogs: new SqliteReviewLogRepository(db),
+    ...transactional(db),
+    unitOfWork,
     plans: new SqliteTrainingPlanRepository(db),
+    immersion: new SqliteImmersionRepository(db),
+    phrases: new SqlitePhraseRepository(db),
+    challenges: new SqliteChallengeRepository(db),
+    settings: new SqliteImmersionSettingsRepository(db),
   };
 }

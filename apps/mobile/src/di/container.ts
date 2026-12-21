@@ -1,6 +1,14 @@
 import {
   AddCatalogDeck,
   AnswerCard,
+  CapturePhrase,
+  CreateDeckFromEntry,
+  GetEntryDetail,
+  GetWeeklyChallenge,
+  GetWeeklyImmersion,
+  LogImmersion,
+  SetImmersionSettings,
+  SubmitChallengeSentence,
   ForkDeck,
   GetAgenda,
   GetDeckDetail,
@@ -15,6 +23,12 @@ import {
   systemClock,
   type CardRepository,
   type CatalogGateway,
+  type ChallengeRepository,
+  type Dictionary,
+  type ImmersionRepository,
+  type ImmersionSettingsRepository,
+  type PhraseRepository,
+  type SentenceCorrector,
   type Clock,
   type DeckRepository,
   type IdGenerator,
@@ -23,6 +37,7 @@ import {
   type ReviewLogRepository,
   type SrsScheduler,
   type TrainingPlanRepository,
+  type UnitOfWork,
 } from '@hitaru/core';
 
 /** Implementações concretas (adaptadores) que o app injeta no domínio. */
@@ -32,10 +47,17 @@ export interface Adapters {
   cards: CardRepository;
   reviewLogs: ReviewLogRepository;
   plans: TrainingPlanRepository;
+  immersion: ImmersionRepository;
+  phrases: PhraseRepository;
+  challenges: ChallengeRepository;
+  settings: ImmersionSettingsRepository;
+  dictionary: Dictionary;
+  corrector: SentenceCorrector;
   catalog: CatalogGateway;
   reminders: ReminderScheduler;
   scheduler: SrsScheduler;
   ids: IdGenerator;
+  unitOfWork: UnitOfWork;
 }
 
 /**
@@ -45,7 +67,11 @@ export interface Adapters {
 export function createServices(adapters: Adapters, clock: Clock = systemClock) {
   const deps = { ...adapters, clock };
   const overviews = new GetDeckOverviews(deps);
+  const getWeeklyChallenge = new GetWeeklyChallenge(deps);
   return {
+    ...immersionServices(deps),
+    getWeeklyChallenge,
+    submitChallengeSentence: new SubmitChallengeSentence({ ...deps, challenge: getWeeklyChallenge }),
     addCatalogDeck: new AddCatalogDeck(deps),
     forkDeck: new ForkDeck(deps),
     getStudyQueue: new GetStudyQueue(deps),
@@ -62,6 +88,17 @@ export function createServices(adapters: Adapters, clock: Clock = systemClock) {
     scheduler: adapters.scheduler,
     ids: adapters.ids,
     clock,
+  };
+}
+
+function immersionServices(deps: Adapters & { clock: Clock }) {
+  return {
+    logImmersion: new LogImmersion(deps),
+    capturePhrase: new CapturePhrase(deps),
+    createDeckFromEntry: new CreateDeckFromEntry(deps),
+    getEntryDetail: new GetEntryDetail(deps),
+    getWeeklyImmersion: new GetWeeklyImmersion(deps),
+    setImmersionSettings: new SetImmersionSettings(deps),
   };
 }
 

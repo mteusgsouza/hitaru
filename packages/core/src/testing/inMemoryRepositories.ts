@@ -8,17 +8,7 @@ import type { ReviewLog, ReviewLogRepository } from '../review/ReviewLog';
 import type { CardId, DeckId } from '../shared/ids';
 import type { TrainingPlanRepository } from '../training/ReminderScheduler';
 import type { TrainingPlan } from '../training/TrainingPlan';
-
-/** Mapa genérico por id: base comum de todos os repositórios em memória. */
-class Store<T extends { id: string }> {
-  readonly items = new Map<string, T>();
-  get = async (id: string) => this.items.get(id) ?? null;
-  all = async () => [...this.items.values()];
-  put = async (item: T) => void this.items.set(item.id, item);
-  putMany = async (items: T[]) => items.forEach((i) => this.items.set(i.id, i));
-  remove = async (id: string) => void this.items.delete(id);
-  where = (fn: (item: T) => boolean) => [...this.items.values()].filter(fn);
-}
+import { Store } from './Store';
 
 const matches = (card: { deckId: DeckId; template: CardTemplate }, deckIds: DeckId[], template?: CardTemplate) =>
   deckIds.includes(card.deckId) && (!template || card.template === template);

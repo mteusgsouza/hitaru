@@ -1,18 +1,17 @@
 import type { CatalogGateway } from '../catalog/CatalogGateway';
-import type { CardRepository, NoteRepository } from '../cards/CardRepository';
 import type { CardTemplate } from '../cards/Card';
 import type { Deck } from '../decks/Deck';
 import type { DeckRepository } from '../decks/DeckRepository';
 import type { Clock } from '../shared/clock';
 import { DomainError } from '../shared/errors';
 import type { CardId, DeckId, IdGenerator } from '../shared/ids';
+import type { UnitOfWork } from '../shared/UnitOfWork';
 import { buildCards } from './buildCards';
 
 export interface AddCatalogDeckDeps {
   catalog: CatalogGateway;
   decks: DeckRepository;
-  notes: NoteRepository;
-  cards: CardRepository;
+  unitOfWork: UnitOfWork;
   ids: IdGenerator;
   clock: Clock;
 }
@@ -34,9 +33,12 @@ export class AddCatalogDeck {
     const now = this.deps.clock.now();
     const cards = buildCards(pkg.notes, templates ?? pkg.templates, now, () => this.deps.ids.next() as CardId);
 
-    await this.deps.decks.save(pkg.deck);
-    await this.deps.notes.saveMany(pkg.notes);
-    await this.deps.cards.saveMany(cards);
+    // Tudo ou nada: um deck salvo sem os cards nunca seria completado (retorno cedo acima).
+    await this.deps.unitOfWork.run(async ({ decks, notes, cards: cardRepository }) => {
+      await decks.save(pkg.deck);
+      await notes.saveMany(pkg.notes);
+      await cardRepository.saveMany(cards);
+    });
     return pkg.deck;
   }
 }
