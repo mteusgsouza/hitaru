@@ -28,6 +28,12 @@ export type * from './immersion/repositories';
 export type * from './immersion/Dictionary';
 export type * from './immersion/SentenceCorrector';
 
+export * from './profile/Goal';
+export * from './profile/LearnerProfile';
+export * from './profile/SkillEstimate';
+export type * from './profile/repositories';
+export type { EvolutionPeriod } from './profile/evolution';
+
 export * from './review/session';
 export * from './progress/DeckOverview';
 export * from './progress/streak';
@@ -54,3 +60,8 @@ export * from './usecases/GetWeeklyImmersion';
 export * from './usecases/GetWeeklyChallenge';
 export * from './usecases/SubmitChallengeSentence';
 export * from './usecases/SetImmersionSettings';
+export * from './usecases/CompleteOnboarding';
+export * from './usecases/EstimateJlptReadiness';
+export * from './usecases/GetEvolution';
+export * from './usecases/GetProfileSummary';
+export * from './usecases/SetGoals';

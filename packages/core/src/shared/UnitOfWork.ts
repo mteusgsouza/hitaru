@@ -1,6 +1,7 @@
 import type { CardRepository, NoteRepository } from '../cards/CardRepository';
 import type { DeckRepository } from '../decks/DeckRepository';
-import type { PhraseRepository } from '../immersion/repositories';
+import type { ImmersionSettingsRepository, PhraseRepository } from '../immersion/repositories';
+import type { GoalRepository, LearnerProfileRepository } from '../profile/repositories';
 import type { ReviewLogRepository } from '../review/ReviewLog';
 
 /** Repositórios que gravam dentro de uma unidade de trabalho. */
@@ -10,6 +11,9 @@ export interface TransactionalRepositories {
   cards: CardRepository;
   reviewLogs: ReviewLogRepository;
   phrases: PhraseRepository;
+  settings: ImmersionSettingsRepository;
+  goals: GoalRepository;
+  learner: LearnerProfileRepository;
 }
 
 /**

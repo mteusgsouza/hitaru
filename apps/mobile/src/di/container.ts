@@ -20,6 +20,12 @@ import {
   ScheduleTrainingReminders,
   SearchCatalog,
   SetNewCardScope,
+  CompleteOnboarding,
+  EstimateJlptReadiness,
+  GetEvolution,
+  GetLearnerProfile,
+  GetProfileSummary,
+  SetGoals,
   systemClock,
   type CardRepository,
   type CatalogGateway,
@@ -30,6 +36,8 @@ import {
   type PhraseRepository,
   type SentenceCorrector,
   type Clock,
+  type GoalRepository,
+  type LearnerProfileRepository,
   type DeckRepository,
   type IdGenerator,
   type NoteRepository,
@@ -51,6 +59,8 @@ export interface Adapters {
   phrases: PhraseRepository;
   challenges: ChallengeRepository;
   settings: ImmersionSettingsRepository;
+  goals: GoalRepository;
+  learner: LearnerProfileRepository;
   dictionary: Dictionary;
   corrector: SentenceCorrector;
   catalog: CatalogGateway;
@@ -70,6 +80,7 @@ export function createServices(adapters: Adapters, clock: Clock = systemClock) {
   const getWeeklyChallenge = new GetWeeklyChallenge(deps);
   return {
     ...immersionServices(deps),
+    ...profileServices(deps),
     getWeeklyChallenge,
     submitChallengeSentence: new SubmitChallengeSentence({ ...deps, challenge: getWeeklyChallenge }),
     addCatalogDeck: new AddCatalogDeck(deps),
@@ -99,6 +110,18 @@ function immersionServices(deps: Adapters & { clock: Clock }) {
     getEntryDetail: new GetEntryDetail(deps),
     getWeeklyImmersion: new GetWeeklyImmersion(deps),
     setImmersionSettings: new SetImmersionSettings(deps),
+  };
+}
+
+function profileServices(deps: Adapters & { clock: Clock }) {
+  const estimate = new EstimateJlptReadiness(deps);
+  const weekly = new GetWeeklyImmersion(deps);
+  return {
+    completeOnboarding: new CompleteOnboarding(deps),
+    getLearnerProfile: new GetLearnerProfile(deps),
+    getProfileSummary: new GetProfileSummary({ ...deps, estimate, weekly }),
+    getEvolution: new GetEvolution(deps),
+    setGoals: new SetGoals(deps),
   };
 }
 

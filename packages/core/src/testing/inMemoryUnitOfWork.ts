@@ -1,5 +1,6 @@
 import type { TransactionalRepositories, UnitOfWork } from '../shared/UnitOfWork';
-import { InMemoryPhraseRepository } from './inMemoryImmersion';
+import { InMemoryImmersionSettingsRepository, InMemoryPhraseRepository } from './inMemoryImmersion';
+import { InMemoryGoalRepository, InMemoryLearnerProfileRepository } from './inMemoryProfile';
 import {
   InMemoryCardRepository,
   InMemoryDeckRepository,
@@ -14,6 +15,9 @@ export interface InMemoryTransactionalRepositories {
   cards: InMemoryCardRepository;
   reviewLogs: InMemoryReviewLogRepository;
   phrases: InMemoryPhraseRepository;
+  settings: InMemoryImmersionSettingsRepository;
+  goals: InMemoryGoalRepository;
+  learner: InMemoryLearnerProfileRepository;
 }
 
 /** Cópia de um repositório: devolve a cópia e o que aplica as mudanças dela no original. */
@@ -28,6 +32,22 @@ function forkLogs(real: InMemoryReviewLogRepository) {
   copy.logs.push(...real.logs);
   const start = copy.logs.length;
   return { copy, commit: () => void real.logs.push(...copy.logs.slice(start)) };
+}
+
+/** Repositório de um campo só: aplica apenas se a unidade o trocou. */
+function forkValue<R extends object, K extends keyof R>(real: R, copy: R, key: K) {
+  const base = real[key];
+  copy[key] = base;
+  return { copy, commit: () => void (copy[key] !== base && (real[key] = copy[key])) };
+}
+
+/** Os de um campo só. */
+function forkProfile(real: InMemoryTransactionalRepositories) {
+  return [
+    forkValue(real.settings, new InMemoryImmersionSettingsRepository(), 'settings'),
+    forkValue(real.goals, new InMemoryGoalRepository(), 'items'),
+    forkValue(real.learner, new InMemoryLearnerProfileRepository(), 'profile'),
+  ] as const;
 }
 
 /**
@@ -52,14 +72,19 @@ export class InMemoryUnitOfWork implements UnitOfWork {
     const reviewLogs = forkLogs(this.real.reviewLogs);
     const phrases = fork(this.real.phrases, new InMemoryPhraseRepository());
 
+    const [settings, goals, learner] = forkProfile(this.real);
+
     const value = await work({
       decks: decks.copy,
       notes: notes.copy,
       cards: cards.copy,
       reviewLogs: reviewLogs.copy,
       phrases: phrases.copy,
+      settings: settings.copy,
+      goals: goals.copy,
+      learner: learner.copy,
     });
-    [decks, notes, cards, reviewLogs, phrases].forEach((f) => f.commit());
+    [decks, notes, cards, reviewLogs, phrases, settings, goals, learner].forEach((f) => f.commit());
     return value;
   }
 }

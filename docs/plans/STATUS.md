@@ -11,7 +11,7 @@ Legenda: ✅ feito · 🔄 em andamento · ⏳ pendente
 | 02 Navegação e telas principais | 02-telas-principais.md | ✅ | 5 abas, Explorar, detalhe do deck, estudo por modo, Meus decks e Agenda sobre seed em memória; hooks testados. Limite de novos por modo (padrão) ou por deck, escolhido no detalhe do deck. Fluxo conferido na web; falta Android. Temas/JLPT, card rápido, novo deck e importação ficaram fora. |
 | 03 Persistência SQLite | 03-persistencia.md | ✅ | `@hitaru/db` (expo-sqlite, migrações versionadas) no lugar do in-memory; contrato dos repositórios em memória e SQLite (`node:sqlite`). Progresso sobrevive ao recarregar na web; falta ver em Android/iOS. Catálogo e lembretes seguem provisórios em memória. |
 | 04 Diário de imersão | 04-diario.md | ✅ | Registrar → capturar frases → criar deck → estudar; meta semanal de minutos (padrão 1h, editável) e, à parte, desafios extras sorteados pela atividade (1/2/3 por nível, ajustável até 7 ou desligável); migrações `002` e `003`; web em uma aba por vez, com aviso. Conferido na web; falta Android/iOS. Dicionário e correção são fakes; ditado por voz, "Pular" e apagar registro/frase ficaram fora. |
-| 05 Perfil e métricas | 05-perfil-metricas.md | ⏳ | |
+| 05 Perfil e métricas | 05-perfil-metricas.md | ✅ | Onboarding local, perfil (estimativas por modo, evolução, objetivos) e editor de objetivos; migração `004`. Testes, typecheck e lint limpos. Onboarding e perfil conferidos na web; falta Android/iOS. Ficaram fora: nome/avatar, estimativa de fala e conta. |
 | 06 Modos de estudo | 06-modos.md | ⏳ | |
 | 07 Integração Anki | 07-anki.md | ⏳ | |
 | 08 Conta, sync e catálogo | 08-conta-sync.md | ⏳ | Precisa decidir backend com o usuário. |

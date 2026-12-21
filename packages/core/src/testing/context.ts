@@ -14,6 +14,7 @@ import {
   InMemoryImmersionSettingsRepository,
   InMemoryPhraseRepository,
 } from './inMemoryImmersion';
+import { InMemoryGoalRepository, InMemoryLearnerProfileRepository } from './inMemoryProfile';
 import { InMemoryUnitOfWork } from './inMemoryUnitOfWork';
 
 /** Todas as dependências dos casos de uso, prontas para teste. */
@@ -24,6 +25,9 @@ export function makeTestContext(catalogPackages: DeckPackage[] = []) {
     cards: new InMemoryCardRepository(),
     reviewLogs: new InMemoryReviewLogRepository(),
     phrases: new InMemoryPhraseRepository(),
+    settings: new InMemoryImmersionSettingsRepository(),
+    goals: new InMemoryGoalRepository(),
+    learner: new InMemoryLearnerProfileRepository(),
   };
   return {
     ...stored,
@@ -31,7 +35,6 @@ export function makeTestContext(catalogPackages: DeckPackage[] = []) {
     plans: new InMemoryTrainingPlanRepository(),
     immersion: new InMemoryImmersionRepository(),
     challenges: new InMemoryChallengeRepository(),
-    settings: new InMemoryImmersionSettingsRepository(),
     dictionary: new FakeDictionary(),
     corrector: new FakeSentenceCorrector(),
     reminders: new FakeReminderScheduler(),

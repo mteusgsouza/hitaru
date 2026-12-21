@@ -33,7 +33,7 @@ export class InMemoryChallengeRepository implements ChallengeRepository {
 }
 
 export class InMemoryImmersionSettingsRepository implements ImmersionSettingsRepository {
-  private settings: ImmersionSettings | null = null;
+  settings: ImmersionSettings | null = null;
   load = async () => this.settings;
   save = async (settings: ImmersionSettings) => void (this.settings = settings);
 }

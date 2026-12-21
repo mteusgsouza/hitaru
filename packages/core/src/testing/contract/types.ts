@@ -6,6 +6,7 @@ import type {
   ImmersionSettingsRepository,
   PhraseRepository,
 } from '../../immersion/repositories';
+import type { GoalRepository, LearnerProfileRepository } from '../../profile/repositories';
 import type { ReviewLogRepository } from '../../review/ReviewLog';
 import type { UnitOfWork } from '../../shared/UnitOfWork';
 import type { TrainingPlanRepository } from '../../training/ReminderScheduler';
@@ -20,6 +21,8 @@ export interface Repositories {
   phrases: PhraseRepository;
   challenges: ChallengeRepository;
   settings: ImmersionSettingsRepository;
+  goals: GoalRepository;
+  learner: LearnerProfileRepository;
   unitOfWork: UnitOfWork;
 }
 

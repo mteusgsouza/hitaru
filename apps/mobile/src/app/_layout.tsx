@@ -7,6 +7,7 @@ import { ServicesProvider } from '@/di/ServicesProvider';
 import { holdDatabaseTab } from '@/di/tabLock';
 import { OpenError } from '@/features/boot/OpenError';
 import { TabGate } from '@/features/boot/TabGate';
+import { OnboardingGate } from '@/features/onboarding/OnboardingGate';
 import { FontGate } from '@/theme/FontGate';
 
 function ThemedStack() {
@@ -31,7 +32,9 @@ export default function RootLayout() {
         <FontGate>
           <TabGate hold={holdDatabaseTab}>
             <ServicesProvider createAdapters={createAppAdapters} errorFallback={<OpenError />}>
-              <ThemedStack />
+              <OnboardingGate>
+                <ThemedStack />
+              </OnboardingGate>
             </ServicesProvider>
           </TabGate>
         </FontGate>

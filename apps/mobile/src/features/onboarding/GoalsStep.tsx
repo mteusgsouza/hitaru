@@ -1,0 +1,72 @@
+import type { GoalChoice } from '@hitaru/core';
+import { Chip, Text, makeStyles } from '@hitaru/ui';
+import { Pressable, View } from 'react-native';
+import { DAILY_MINUTES, GOAL_CHOICES } from '@/shared/profileLabels';
+
+interface GoalsStepProps {
+  choices: GoalChoice[];
+  onToggle: (choice: GoalChoice) => void;
+  dailyMinutes: number | null;
+  onMinutes: (minutes: number | null) => void;
+}
+
+export function GoalsStep({ choices, onToggle, dailyMinutes, onMinutes }: GoalsStepProps) {
+  const styles = useStyles();
+  return (
+    <>
+      <View style={styles.group}>
+        <Text variant="title" accessibilityRole="header">
+          Qual é o seu objetivo?
+        </Text>
+        <Text color="textMuted">Pode escolher mais de um. Eles aparecem no seu perfil.</Text>
+      </View>
+      <View style={styles.grid}>
+        {GOAL_CHOICES.map((goal) => {
+          const selected = choices.includes(goal.value);
+          return (
+            <Pressable key={goal.value} accessibilityRole="button" accessibilityState={{ selected }}
+              onPress={() => onToggle(goal.value)} style={[styles.tile, selected && styles.selected]}>
+              <Text variant="glyph" color={selected ? 'onAccentSoft' : 'accent'}>
+                {goal.glyph}
+              </Text>
+              <Text variant="label" color={selected ? 'onAccentSoft' : 'text'}>
+                {goal.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <View style={styles.group}>
+        <Text variant="label">Meta diária de imersão</Text>
+        <View style={styles.minutes}>
+          {DAILY_MINUTES.map((minutes) => (
+            <Chip key={minutes} label={`${minutes} min`} selected={dailyMinutes === minutes}
+              onPress={() => onMinutes(dailyMinutes === minutes ? null : minutes)} />
+          ))}
+        </View>
+        <Text variant="caption" color="textMuted">
+          Vira sua meta semanal (7 dias), que você ajusta no Diário.
+        </Text>
+      </View>
+    </>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  group: { gap: t.spacing(1.5) },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing(2) },
+  tile: {
+    flexBasis: '47%',
+    flexGrow: 1,
+    minHeight: 76,
+    justifyContent: 'center',
+    gap: t.spacing(1),
+    paddingHorizontal: t.spacing(3.5),
+    borderRadius: t.radii.lg,
+    borderWidth: 2,
+    borderColor: t.colors.border,
+    backgroundColor: t.colors.surface,
+  },
+  selected: { borderColor: t.colors.accent, backgroundColor: t.colors.accentSoft },
+  minutes: { flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing(2) },
+}));

@@ -31,3 +31,11 @@ export function formatInterval(from: Date, to: Date): string {
 export const percent = (fraction: number) => `${Math.round(fraction * 100)}%`;
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** "mar 2026". */
+export const formatMonthYear = (d: Date) => `${(MONTHS[d.getMonth()] ?? '').slice(0, 3)} ${d.getFullYear()}`;
+
+export const monthShort = (d: Date) => (MONTHS[d.getMonth()] ?? '').slice(0, 3);
+
+/** Número com no máximo uma casa decimal, truncado: 3,54 → "3,5". */
+export const decimal = (n: number) => String(Math.floor(n * 10) / 10).replace('.', ',');

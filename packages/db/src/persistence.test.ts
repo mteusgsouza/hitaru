@@ -67,3 +67,15 @@ it('preferências salvas no schema 002 ganham os desafios ligados', async () => 
   expect(await settings.load()).toEqual(expected);
   db.close();
 });
+
+it('quem já tinha o schema 003 ganha o perfil sem perder dados', async () => {
+  const db = openNodeDatabase();
+  await migrate(db, MIGRATIONS.slice(0, 3));
+  await db.run("INSERT INTO immersion_settings VALUES ('local', 120, 'advanced', 1, NULL)", []);
+
+  const { settings, goals, learner } = await createSqliteRepositories(db);
+  expect((await settings.load())?.weeklyGoalMinutes).toBe(120);
+  expect(await goals.findAll()).toEqual([]);
+  expect(await learner.load()).toBeNull();
+  db.close();
+});
