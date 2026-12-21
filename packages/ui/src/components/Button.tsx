@@ -1,0 +1,66 @@
+import type { ReactNode } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps } from 'react-native';
+import { useTheme } from '../theme/ThemeProvider';
+import { BUTTON_HEIGHTS, buttonColors, type ButtonSize, type ButtonVariant } from './buttonVariants';
+import { Text } from './Text';
+
+export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
+  title: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  loading?: boolean;
+  icon?: ReactNode;
+  fullWidth?: boolean;
+}
+
+export function Button({
+  title,
+  variant = 'primary',
+  size = 'md',
+  loading = false,
+  disabled,
+  icon,
+  fullWidth = true,
+  ...rest
+}: ButtonProps) {
+  const theme = useTheme();
+  const colors = buttonColors(theme, variant);
+  const inactive = disabled || loading;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!inactive, busy: loading }}
+      disabled={inactive}
+      style={({ pressed }) => [
+        styles.base,
+        {
+          height: BUTTON_HEIGHTS[size],
+          borderRadius: theme.radii.md,
+          backgroundColor: colors.backgroundColor,
+          borderColor: colors.borderColor,
+          alignSelf: fullWidth ? 'stretch' : 'flex-start',
+          opacity: inactive ? 0.5 : pressed ? 0.85 : 1,
+        },
+      ]}
+      {...rest}
+    >
+      {loading ? (
+        <ActivityIndicator color={theme.colors[colors.foreground]} />
+      ) : (
+        <View style={styles.content}>
+          {icon}
+          <Text variant="label" color={colors.foreground} style={size === 'lg' ? styles.large : undefined}>
+            {title}
+          </Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  base: { borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  content: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  large: { fontSize: 16, fontWeight: '700' },
+});

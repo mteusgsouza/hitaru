@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Desafio da semana</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F3EC; font-family: Inter, system-ui, sans-serif; color: #1C1B19; display: flex; flex-direction: column; padding: 44px 20px 30px; gap: 14px">
+
+<div style="display: flex; align-items: center; gap: 8px">
+<a href="Diary.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C1B19" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 20px; font-weight: 700; letter-spacing: -0.01em">Desafio da semana</span>
+<span style="font-size: 13px; color: #6A655C">Termina domingo · frase 2 de 3</span>
+</div>
+</div>
+
+<div style="background: #1C1B19; color: #F6F3EC; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 16px; font-weight: 700">Escreva 3 frases sobre algo que você viu esta semana.</span>
+<span style="font-size: 13px; color: #C9C2B4">Use pelo menos 2 palavras que você capturou no diário:</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{words}}" as="w" hint-placeholder-count="5">
+<span style="font-family: 'Noto Serif JP', serif; font-size: 14px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: {{w.bg}}; color: {{w.fg}}">{{w.jp}}</span>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; background: #E7F0E6; border-radius: 14px; padding: 10px 14px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#24502A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+<span style="flex: 1; font-family: 'Noto Serif JP', serif; font-size: 15px; color: #24502A">昨日、フリーレンを見ました。</span>
+</div>
+
+<div style="background: #FFFFFF; border: 2px solid #2D4778; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-height: 110px; box-sizing: border-box">
+<span style="font-size: 12px; font-weight: 600; color: #2D4778">Frase 2</span>
+<span style="font-family: 'Noto Serif JP', serif; font-size: 20px; line-height: 1.6">魔法はとてもきれい<span style="{{wrongStyle}}">だ</span>でした。</span>
+<span style="font-size: 12px; color: #6A655C">Escrevendo com o teclado japonês ou à mão</span>
+</div>
+
+<sc-if value="{{checked}}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #8E2A1A">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 16H3z"></path><path d="M12 10v4M12 17h.01"></path></svg>
+Quase lá
+</span>
+<span style="font-family: 'Noto Serif JP', serif; font-size: 18px; color: #24502A">魔法はとてもきれいでした。</span>
+<span style="font-size: 13px; line-height: 1.5; color: #3F3B35">Adjetivos com な no passado usam <strong>でした</strong> direto: きれい<strong>でした</strong>, sem だ. Usou 魔法 ✓</span>
+</div>
+</sc-if>
+
+<div style="flex: 1"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button type="button" onClick="{{toggle}}" style="height: 52px; border-radius: 14px; border: 1px solid #CFC6B5; background: transparent; font-size: 15px; font-weight: 600; color: #1C1B19">{{secondary}}</button>
+<button type="button" onClick="{{toggle}}" style="height: 52px; border-radius: 14px; border: 0; background: #B83A26; color: #FFFFFF; font-size: 15px; font-weight: 700">{{primary}}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { checked: true }; }
+renderVals() {
+const { checked } = this.state;
+const used = ['魔法'];
+return {
+checked,
+words: ['魔法', '気をつけて', 'また明日', '食堂', '旅'].map((jp) => {
+const on = used.includes(jp);
+return { jp, bg: on ? '#E0624A' : '#3A3833', fg: on ? '#1C1B19' : '#F6F3EC' };
+}),
+wrongStyle: checked ? 'color: #B83A26; text-decoration: line-through' : '',
+toggle: () => this.setState({ checked: !checked }),
+secondary: checked ? 'Editar' : 'Pular',
+primary: checked ? 'Aceitar correção' : 'Verificar'
+};
+}
+}
+</script>
+</body>
+</html>

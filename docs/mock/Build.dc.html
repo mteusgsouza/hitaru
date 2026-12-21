@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Montar frases</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F3EC; font-family: Inter, system-ui, sans-serif; color: #1C1B19; display: flex; flex-direction: column; padding: 44px 20px 30px; gap: 18px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Main.dc.html" aria-label="Sair" style="width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C1B19" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</a>
+<div style="flex: 1; height: 6px; background: #E6E0D4; border-radius: 3px; overflow: hidden"><div style="width: 60%; height: 100%; background: #2D4778"></div></div>
+<span style="font-size: 13px; font-weight: 600; color: #6A655C">6/10</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #6A655C">Monte a frase em japonês</span>
+<div style="display: flex; align-items: center; gap: 12px">
+<button type="button" aria-label="Ouvir a frase" style="width: 44px; height: 44px; flex: none; border-radius: 999px; border: 1px solid #B9C6E0; background: #E4EAF5; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2D4778" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 9a4 4 0 0 1 0 6"></path></svg>
+</button>
+<span style="font-size: 22px; font-weight: 700; line-height: 1.3">Eu como pão de manhã.</span>
+</div>
+</div>
+
+<div style="min-height: 124px; box-sizing: border-box; padding: 10px 0; border-top: 1px solid #E6E0D4; border-bottom: 1px solid #E6E0D4; background: repeating-linear-gradient(to bottom, transparent 0, transparent 61px, #E6E0D4 61px, #E6E0D4 62px); display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 8px">
+<sc-for list="{{answer}}" as="t" hint-placeholder-count="3">
+<button type="button" onClick="{{t.tap}}" aria-label="Remover {{t.text}}" style="height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid {{t.border}}; border-bottom-width: 3px; background: {{t.bg}}; color: #1C1B19; font-family: 'Noto Serif JP', serif; font-size: 20px; font-weight: 700">{{t.text}}</button>
+</sc-for>
+<span style="font-family: 'Noto Serif JP', serif; font-size: 20px; font-weight: 700; color: #6A655C">。</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px">
+<sc-for list="{{bank}}" as="t" hint-placeholder-count="7">
+<button type="button" onClick="{{t.tap}}" disabled="{{t.used}}" aria-label="{{t.text}}" style="height: 48px; min-width: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid {{t.border}}; border-bottom-width: 3px; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Noto Serif JP', serif; font-size: 20px; font-weight: 700">{{t.text}}</button>
+</sc-for>
+</div>
+
+<div style="flex: 1"></div>
+
+<sc-if value="{{isRight}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px; background: #E7F0E6; color: #24502A; border-radius: 16px; padding: 12px 14px">
+<span style="font-size: 15px; font-weight: 700">Correto!</span>
+<span style="font-size: 13px">Também vale: パンを朝食べます。</span>
+</div>
+</sc-if>
+<sc-if value="{{isWrong}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px; background: #FBE7E2; color: #8E2A1A; border-radius: 16px; padding: 12px 14px">
+<span style="font-size: 15px; font-weight: 700">Quase</span>
+<span style="font-size: 13px">{{hint}}</span>
+</div>
+</sc-if>
+
+<button type="button" onClick="{{primary}}" disabled="{{primaryDisabled}}" style="height: 56px; border-radius: 16px; border: 0; background: {{primaryBg}}; color: #F6F3EC; font-size: 16px; font-weight: 700">{{primaryLabel}}</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { picked: [3, 0, 4, 5], checked: true }; }
+renderVals() {
+const tiles = ['パン', 'は', '食べました', '朝', 'に', '食べます', 'を'];
+const accepted = [['朝', 'パン', 'を', '食べます'], ['パン', 'を', '朝', '食べます']];
+const { picked, checked } = this.state;
+const words = picked.map((i) => tiles[i]);
+const ok = accepted.some((a) => a.join('') === words.join(''));
+const hint = this.hintFor(words, accepted);
+const answer = picked.map((i, pos) => ({
+text: tiles[i],
+tap: () => !checked && this.setState({ picked: picked.filter((_, p) => p !== pos) }),
+bg: checked ? (ok ? '#E7F0E6' : '#FFFFFF') : '#FFFFFF',
+border: checked ? (ok ? '#7FB287' : '#E6E0D4') : '#CFC6B5'
+}));
+const bank = tiles.map((text, i) => {
+const used = picked.includes(i);
+return {
+text, used,
+tap: () => !checked && !used && this.setState({ picked: [...picked, i] }),
+bg: used ? '#EFE9DD' : '#FFFFFF', fg: used ? '#EFE9DD' : '#1C1B19', border: used ? '#EFE9DD' : '#CFC6B5'
+};
+});
+const empty = picked.length === 0;
+return {
+answer, bank, hint,
+isRight: checked && ok,
+isWrong: checked && !ok,
+primaryLabel: checked ? (ok ? 'Continuar' : 'Tentar de novo') : 'Verificar',
+primaryBg: checked && ok ? '#24502A' : '#1C1B19',
+primaryDisabled: !checked && empty,
+primary: () => checked ? this.setState({ picked: ok ? [] : picked, checked: false }) : this.setState({ checked: true })
+};
+}
+hintFor(words, accepted) {
+const score = (a) => a.filter((w, i) => words[i] === w).length;
+const best = accepted.reduce((x, y) => (score(y) > score(x) ? y : x));
+const i = best.findIndex((w, k) => words[k] !== w);
+if (i < 0) return 'Faltam peças no final da frase.';
+const got = words[i];
+if (got === undefined) return 'Faltam peças: a frase termina com ' + best[best.length - 1] + '.';
+return 'Peça ' + (i + 1) + ': use ' + best[i] + ' em vez de ' + got + '.';
+}
+}
+</script>
+</body>
+</html>

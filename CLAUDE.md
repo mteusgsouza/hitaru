@@ -1,0 +1,33 @@
+# Hitaru (浸る)
+
+App de japonês estilo Anki, com foco no hábito de imersão (consumir conteúdo japonês todo dia);
+os cards e exercícios são o apoio. Mobile primeiro, também web e desktop. Fale com o usuário em pt-BR.
+
+## Onde está o quê
+
+- `packages/core` — domínio + casos de uso, TS puro. Portas (interfaces) em `src/{decks,cards,review,catalog,training}`, casos de uso em `src/usecases`, fakes em `src/testing` (`@hitaru/core/testing`).
+- `packages/srs-fsrs` — adaptador FSRS-6 da porta `SrsScheduler`.
+- `packages/ui` — design system: `theme/` (palette → tokens → temas, `makeStyles`) e `components/`.
+- `apps/mobile` — Expo Router (`src/app/` = telas), composição em `src/di/container.ts`. Leia `apps/mobile/AGENTS.md` antes de mexer em Expo.
+- `docs/mock/*.dc.html` — mock aprovado (HTML com estilos inline; leia como especificação visual).
+- `docs/plans/STATUS.md` — status geral; `docs/plans/NN-*.md` — plano de cada etapa. Leia só o plano da etapa atual.
+
+## Regras de código
+
+- SOLID / hexagonal: `core` não importa React, Expo nem libs concretas (ESLint bloqueia). Adaptadores entram só pelo `di/container.ts`.
+- Arquivos ≤ 200 linhas, funções ≤ 60, sem duplicação: extraia helpers/componentes.
+- Tudo testável: casos de uso recebem dependências no construtor e têm teste (vitest + `makeTestContext`); componentes testados com `renderWithTheme` (jest, RNTL v14).
+- Estilo só por tokens do tema (`makeStyles`, `theme.colors.*`), nunca cor solta. Novas cores entram na paleta e passam no teste de contraste.
+- Dependências Expo: `npx expo install`, nunca versão manual.
+- Antes de concluir: `pnpm test`, `pnpm typecheck`, `pnpm lint` limpos.
+
+## Regras de produto
+
+- Modo de estudo é escolhido antes da sessão e fica fixo nela (métricas por modo não se misturam).
+- Não mostrar ao usuário final avisos internos/jurídicos (ex.: "fonte obrigatória").
+- Direitos autorais: o app não hospeda trechos, imagens ou clipes de obras. Frases de obras só como texto digitado pelo usuário em decks privados; decks oficiais usam frases originais. Citar o nome da obra é ok.
+
+## Fluxo
+
+- Trabalhe etapa por etapa seguindo `docs/plans/`; ao terminar uma, marque em `STATUS.md` com uma linha do que foi feito.
+- Commit só com aprovação do usuário (um commit por etapa).

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Escrita de kanji</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F3EC; font-family: Inter, system-ui, sans-serif; color: #1C1B19; display: flex; flex-direction: column; padding: 44px 20px 30px; gap: 16px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Main.dc.html" aria-label="Fechar" style="width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C1B19" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</a>
+<div style="flex: 1; height: 6px; background: #E6E0D4; border-radius: 3px; overflow: hidden"><div style="width: 38%; height: 100%; background: #2D4778"></div></div>
+<span style="font-size: 13px; font-weight: 600; color: #6A655C">3/8</span>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+<span style="font-size: 13px; color: #6A655C">Escreva o kanji de</span>
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">água</h1>
+<span style="font-size: 15px; color: #5C564C">みず · スイ · 4 traços</span>
+</div>
+
+<div style="position: relative; width: 350px; height: 350px; background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 24px; overflow: hidden">
+<svg width="350" height="350" viewBox="0 0 100 100" aria-hidden="true" style="position: absolute; inset: 0">
+<path d="M50 0V100M0 50H100" stroke="#E6E0D4" stroke-width="0.4" stroke-dasharray="2 2"></path>
+<sc-if value="{{hint}}" hint-placeholder-val="{{ true }}">
+<g fill="none" stroke="#E9E3D7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 12V86Q50 92 43 87"></path><path d="M22 38H40L20 70"></path><path d="M78 28L57 47"></path><path d="M55 46Q67 70 84 84"></path>
+</g>
+</sc-if>
+<g fill="none" stroke="#1C1B19" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 13V85Q50 91 44 87"></path><path d="M23 39H40L21 69"></path><path d="M77 29L58 46"></path>
+</g>
+<circle cx="55" cy="46" r="2.6" fill="#B83A26"></circle>
+</svg>
+<span style="position: absolute; left: 12px; top: 12px; font-size: 12px; font-weight: 600; color: #6A655C">Traço 4 de 4</span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; background: #E7F0E6; color: #24502A; border-radius: 14px; padding: 12px 14px; font-size: 14px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+<span>Traços 1 a 3 corretos. Comece o último no ponto vermelho.</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<button type="button" style="height: 48px; border-radius: 14px; border: 1px solid #E6E0D4; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #1C1B19">Desfazer</button>
+<button type="button" style="height: 48px; border-radius: 14px; border: 1px solid #E6E0D4; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #1C1B19">Limpar</button>
+<button type="button" onClick="{{toggleHint}}" aria-pressed="{{hint}}" style="height: 48px; border-radius: 14px; border: 1px solid {{hintBorder}}; background: {{hintBg}}; font-size: 14px; font-weight: 600; color: {{hintFg}}">Guia</button>
+</div>
+
+<div style="flex: 1"></div>
+<button type="button" style="height: 56px; border-radius: 16px; border: 0; background: #1C1B19; color: #F6F3EC; font-size: 16px; font-weight: 700">Verificar</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { hint: true }; }
+renderVals() {
+const hint = this.state.hint;
+return {
+hint,
+toggleHint: () => this.setState({ hint: !hint }),
+hintBg: hint ? '#E4EAF5' : '#FFFFFF',
+hintFg: hint ? '#2D4778' : '#1C1B19',
+hintBorder: hint ? '#B9C6E0' : '#E6E0D4'
+};
+}
+}
+</script>
+</body>
+</html>

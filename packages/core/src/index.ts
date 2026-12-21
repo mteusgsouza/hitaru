@@ -1,0 +1,27 @@
+// Shared
+export * from './shared/ids';
+export * from './shared/clock';
+export * from './shared/errors';
+
+// Domínio
+export * from './decks/Deck';
+export * from './decks/deckFactory';
+export type * from './decks/DeckRepository';
+export * from './cards/Card';
+export type * from './cards/Note';
+export type * from './cards/CardRepository';
+export * from './review/Rating';
+export * from './review/SrsState';
+export type * from './review/ReviewLog';
+export type * from './review/SrsScheduler';
+export type * from './catalog/CatalogGateway';
+export * from './training/TrainingPlan';
+export type * from './training/ReminderScheduler';
+
+// Casos de uso
+export * from './usecases/AddCatalogDeck';
+export * from './usecases/AnswerCard';
+export * from './usecases/ForkDeck';
+export * from './usecases/GetStudyQueue';
+export * from './usecases/PublishDeck';
+export * from './usecases/ScheduleTrainingReminders';

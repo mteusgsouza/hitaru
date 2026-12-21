@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estudo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font-family:inherit;cursor:pointer}
+rt{font-size:0.42em;color:#6A655C;font-family:Inter,system-ui,sans-serif}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F3EC; font-family: Inter, system-ui, sans-serif; color: #1C1B19; display: flex; flex-direction: column; padding: 44px 20px 30px; gap: 16px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Main.dc.html" aria-label="Sair do estudo" style="width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C1B19" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</a>
+<div style="flex: 1; height: 6px; background: #E6E0D4; border-radius: 3px; overflow: hidden"><div style="width: 19%; height: 100%; background: #B83A26"></div></div>
+<span style="font-size: 13px; font-weight: 600; color: #6A655C">12/63</span>
+</div>
+
+<div style="display: flex; gap: 8px; font-size: 12px; font-weight: 600">
+<span style="padding: 4px 10px; border-radius: 999px; background: #E4EAF5; color: #2D4778">Vocabulário Core 2k</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #EFE9DD; color: #5C564C">Revisão</span>
+</div>
+
+<button type="button" onClick="{{reveal}}" aria-label="Virar card" style="flex: 1; background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: #1C1B19; text-align: center">
+<span style="font-family: 'Noto Serif JP', serif; font-size: 64px; font-weight: 700; line-height: 1.3">
+<sc-if value="{{shown}}" hint-placeholder-val="{{ false }}"><ruby>食<rt>た</rt></ruby>べる</sc-if>
+<sc-if value="{{hidden}}" hint-placeholder-val="{{ true }}">食べる</sc-if>
+</span>
+<sc-if value="{{shown}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; flex-direction: column; gap: 14px; align-items: center">
+<span style="font-size: 24px; font-weight: 700">comer</span>
+<span style="font-size: 13px; color: #6A655C">verbo ichidan · transitivo</span>
+<span style="width: 100%; height: 1px; background: #E6E0D4"></span>
+<span style="font-family: 'Noto Serif JP', serif; font-size: 20px; line-height: 1.9"><ruby>朝<rt>あさ</rt></ruby>ごはんを<ruby>食<rt>た</rt></ruby>べました。</span>
+<span style="font-size: 14px; color: #6A655C">Eu tomei o café da manhã.</span>
+</span>
+</sc-if>
+<sc-if value="{{hidden}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 14px; color: #6A655C">Toque para ver a resposta</span>
+</sc-if>
+</button>
+
+<div style="display: flex; justify-content: center; gap: 12px">
+<button type="button" aria-label="Ouvir pronúncia" style="width: 48px; height: 48px; border-radius: 999px; border: 1px solid #E6E0D4; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1B19" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"></path></svg>
+</button>
+<a href="Write.dc.html" aria-label="Praticar escrita" style="width: 48px; height: 48px; border-radius: 999px; border: 1px solid #E6E0D4; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1B19" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"></path></svg>
+</a>
+</div>
+
+<sc-if value="{{hidden}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{reveal}}" style="height: 60px; border-radius: 16px; border: 0; background: #1C1B19; color: #F6F3EC; font-size: 16px; font-weight: 700">Mostrar resposta</button>
+</sc-if>
+<sc-if value="{{shown}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{answers}}" as="a" hint-placeholder-count="4">
+<button type="button" onClick="{{a.pick}}" style="height: 60px; border-radius: 16px; border: 1px solid {{a.border}}; background: {{a.bg}}; color: {{a.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+<span style="font-size: 14px; font-weight: 700">{{a.label}}</span>
+<span style="font-size: 11px; font-weight: 500">{{a.next}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { shown: false }; }
+renderVals() {
+const shown = this.state.shown;
+const back = () => this.setState({ shown: false });
+return {
+shown,
+hidden: !shown,
+reveal: () => this.setState({ shown: true }),
+answers: [
+{ label: 'Errei', next: '< 1 min', bg: '#FBE7E2', fg: '#8E2A1A', border: '#F2C9BF', pick: back },
+{ label: 'Difícil', next: '6 min', bg: '#FFFFFF', fg: '#1C1B19', border: '#E6E0D4', pick: back },
+{ label: 'Bom', next: '1 dia', bg: '#2D4778', fg: '#FFFFFF', border: '#2D4778', pick: back },
+{ label: 'Fácil', next: '4 dias', bg: '#FFFFFF', fg: '#2D4778', border: '#B9C6E0', pick: back }
+]
+};
+}
+}
+</script>
+</body>
+</html>

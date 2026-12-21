@@ -1,0 +1,33 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createServices, type Adapters, type Services } from './container';
+
+const ServicesContext = createContext<Services | null>(null);
+
+interface ServicesProviderProps {
+  /** Fábrica dos adaptadores: em testes, passe fakes. */
+  createAdapters: () => Promise<Adapters>;
+  /** Exibido enquanto os adaptadores inicializam (ex.: abrir o banco). */
+  fallback?: ReactNode;
+  children: ReactNode;
+}
+
+export function ServicesProvider({ createAdapters, fallback = null, children }: ServicesProviderProps) {
+  const [services, setServices] = useState<Services | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    createAdapters().then((adapters) => active && setServices(createServices(adapters)));
+    return () => {
+      active = false;
+    };
+  }, [createAdapters]);
+
+  if (!services) return <>{fallback}</>;
+  return <ServicesContext.Provider value={services}>{children}</ServicesContext.Provider>;
+}
+
+export function useServices(): Services {
+  const services = useContext(ServicesContext);
+  if (!services) throw new Error('useServices precisa estar dentro de <ServicesProvider>.');
+  return services;
+}

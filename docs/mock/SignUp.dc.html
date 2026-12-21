@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cadastro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F3EC; font-family: Inter, system-ui, sans-serif; color: #1C1B19; display: flex; flex-direction: column; padding: 48px 24px 32px; gap: 20px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{back}}" aria-label="Voltar" style="width: 44px; height: 44px; flex: none; border-radius: 12px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C1B19" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+</button>
+</sc-if>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px" aria-label="{{stepLabel}}">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="3">
+<span style="height: 5px; border-radius: 3px; background: {{d.color}}"></span>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{step1}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 8px">
+<svg width="72" height="72" viewBox="0 0 96 96" aria-hidden="true"><defs><clipPath id="hs1"><rect width="96" height="96" rx="24"></rect></clipPath></defs><g clip-path="url(#hs1)"><rect width="96" height="96" fill="#F6F3EC"></rect><circle cx="48" cy="52" r="26" fill="#B83A26"></circle><rect y="52" width="96" height="44" fill="#2D4778"></rect><path d="M12 65c6-4 12-4 18 0s12 4 18 0 12-4 18 0 12 4 18 0" stroke="#9FB3DA" stroke-width="4" fill="none" stroke-linecap="round"></path><path d="M21 79c6-4 12-4 18 0s12 4 18 0 12-4 18 0" stroke="#9FB3DA" stroke-width="4" fill="none" stroke-linecap="round"></path></g><rect x="0.5" y="0.5" width="95" height="95" rx="23.5" fill="none" stroke="#E0D9CB"></rect></svg>
+<span style="font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Hitaru</span>
+<span style="font-size: 14px; color: #6A655C; text-align: center">Mergulhe no japonês.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<button type="button" style="height: 52px; border-radius: 14px; border: 0; background: #1C1B19; color: #F6F3EC; font-size: 15px; font-weight: 600">Continuar com Apple</button>
+<button type="button" style="height: 52px; border-radius: 14px; border: 1px solid #CFC6B5; background: #FFFFFF; color: #1C1B19; font-size: 15px; font-weight: 600">Continuar com Google</button>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #6A655C"><span style="flex: 1; height: 1px; background: #E0D9CB"></span>ou com e-mail<span style="flex: 1; height: 1px; background: #E0D9CB"></span></div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">E-mail
+<input type="email" placeholder="voce@exemplo.com" style="height: 48px; border-radius: 12px; border: 1px solid #CFC6B5; background: #FFFFFF; padding: 0 14px; font-size: 15px; color: #1C1B19">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Senha
+<input type="password" placeholder="mínimo 8 caracteres" style="height: 48px; border-radius: 12px; border: 1px solid #CFC6B5; background: #FFFFFF; padding: 0 14px; font-size: 15px; color: #1C1B19">
+</label>
+</div>
+</sc-if>
+
+<sc-if value="{{step2}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em">Quanto japonês você já sabe?</h1>
+<span style="font-size: 14px; color: #6A655C">Usamos isso para escolher seus primeiros decks. Dá para mudar depois.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{levels}}" as="l" hint-placeholder-count="5">
+<button type="button" onClick="{{l.pick}}" aria-pressed="{{l.on}}" style="min-height: 60px; border-radius: 16px; border: {{l.border}}; background: #FFFFFF; padding: 10px 16px; display: flex; align-items: center; gap: 14px; text-align: left; color: #1C1B19">
+<span style="width: 40px; font-family: 'Noto Serif JP', serif; font-size: 20px; font-weight: 700; color: {{l.ink}}">{{l.mark}}</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{l.title}}</span><span style="font-size: 12px; color: #6A655C">{{l.sub}}</span></span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{step3}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em">Qual é o seu objetivo?</h1>
+<span style="font-size: 14px; color: #6A655C">Pode escolher mais de um. Eles aparecem no seu perfil.</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{goals}}" as="g" hint-placeholder-count="6">
+<button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" style="height: 76px; border-radius: 16px; border: {{g.border}}; background: {{g.bg}}; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 0 14px; color: #1C1B19">
+<span style="font-family: 'Noto Serif JP', serif; font-size: 18px; font-weight: 700; color: #B83A26">{{g.kanji}}</span>
+<span style="font-size: 13px; font-weight: 600; text-align: left">{{g.label}}</span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 600">Meta diária</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{minutes}}" as="m" hint-placeholder-count="4">
+<button type="button" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="height: 44px; border-radius: 12px; border: 1px solid {{m.border}}; background: {{m.bg}}; color: {{m.fg}}; font-size: 14px; font-weight: 700">{{m.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<div style="flex: 1"></div>
+<div style="display: flex; flex-direction: column; gap: 10px; align-items: stretch">
+<button type="button" onClick="{{next}}" style="height: 56px; border-radius: 16px; border: 0; background: #B83A26; color: #FFFFFF; font-size: 16px; font-weight: 700">{{cta}}</button>
+<sc-if value="{{step1}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 13px; color: #6A655C; text-align: center">Já tem conta? <a href="Main.dc.html" style="color: #2D4778; font-weight: 600">Entrar</a> · <a href="Main.dc.html" style="color: #2D4778; font-weight: 600">Usar sem conta</a></span>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { step: 1, level: 'kana', goals: ['jlpt', 'anime'], minutes: 20 }; }
+toggleGoal(id) {
+const has = this.state.goals.includes(id);
+this.setState({ goals: has ? this.state.goals.filter((g) => g !== id) : [...this.state.goals, id] });
+}
+renderVals() {
+const { step, level, goals, minutes } = this.state;
+const levelList = [
+['zero', 'あ', 'Do zero', 'Ainda não leio hiragana'],
+['kana', 'カ', 'Sei kana', 'Leio hiragana e katakana'],
+['n5', 'N5', 'Básico', 'Frases simples, uns 100 kanji'],
+['n4', 'N4', 'Pré-intermediário', 'Conversas do dia a dia'],
+['n3', 'N3+', 'Intermediário ou mais', 'Faço um teste de nivelamento']
+];
+const goalList = [['jlpt', '試', 'Passar no JLPT'], ['anime', '漫', 'Anime e mangá'], ['travel', '旅', 'Viajar ao Japão'], ['work', '仕', 'Trabalho'], ['write', '書', 'Escrever kanji'], ['talk', '話', 'Conversar']];
+const ctas = { 1: 'Criar conta', 2: 'Continuar', 3: 'Começar a estudar' };
+return {
+step1: step === 1, step2: step === 2, step3: step === 3,
+canBack: step > 1,
+stepLabel: 'Passo ' + step + ' de 3',
+dots: [1, 2, 3].map((n) => ({ color: n <= step ? '#B83A26' : '#E0D9CB' })),
+back: () => this.setState({ step: step - 1 }),
+next: () => this.setState({ step: step === 3 ? 1 : step + 1 }),
+cta: ctas[step],
+levels: levelList.map(([id, mark, title, sub]) => {
+const on = id === level;
+return { mark, title, sub, on, pick: () => this.setState({ level: id }), border: on ? '2px solid #B83A26' : '1px solid #E6E0D4', ink: on ? '#B83A26' : '#5C564C' };
+}),
+goals: goalList.map(([id, kanji, label]) => {
+const on = goals.includes(id);
+return { kanji, label, on, pick: () => this.toggleGoal(id), border: on ? '2px solid #B83A26' : '1px solid #E6E0D4', bg: on ? '#FBE7E2' : '#FFFFFF' };
+}),
+minutes: [10, 20, 30, 45].map((n) => {
+const on = n === minutes;
+return { label: n + ' min', on, pick: () => this.setState({ minutes: n }), bg: on ? '#1C1B19' : '#FFFFFF', fg: on ? '#F6F3EC' : '#1C1B19', border: on ? '#1C1B19' : '#E6E0D4' };
+})
+};
+}
+}
+</script>
+</body>
+</html>

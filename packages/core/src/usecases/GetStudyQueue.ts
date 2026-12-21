@@ -1,0 +1,34 @@
+import type { Card } from '../cards/Card';
+import type { CardRepository } from '../cards/CardRepository';
+import { DEFAULT_LIMITS, type DeckLimits } from '../decks/Deck';
+import type { ReviewLogRepository } from '../review/ReviewLog';
+import { startOfDay, type Clock } from '../shared/clock';
+import type { DeckId } from '../shared/ids';
+
+export interface GetStudyQueueDeps {
+  cards: CardRepository;
+  reviewLogs: ReviewLogRepository;
+  clock: Clock;
+}
+
+export interface StudyQueue {
+  reviews: Card[];
+  newCards: Card[];
+}
+
+/** Monta a sessão de estudo: revisões vencidas primeiro, depois novos dentro do limite diário. */
+export class GetStudyQueue {
+  constructor(private readonly deps: GetStudyQueueDeps) {}
+
+  async execute(deckIds: DeckId[], limits: DeckLimits = DEFAULT_LIMITS): Promise<StudyQueue> {
+    const now = this.deps.clock.now();
+    const introducedToday = await this.deps.reviewLogs.countNewIntroduced(deckIds, startOfDay(now));
+    const newBudget = Math.max(0, limits.newPerDay - introducedToday);
+
+    const [reviews, newCards] = await Promise.all([
+      this.deps.cards.findDue(deckIds, now, limits.reviewsPerDay),
+      newBudget > 0 ? this.deps.cards.findNew(deckIds, newBudget) : Promise.resolve([]),
+    ]);
+    return { reviews, newCards };
+  }
+}

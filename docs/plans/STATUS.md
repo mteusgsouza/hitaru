@@ -1,0 +1,18 @@
+# Status geral
+
+Legenda: ✅ feito · 🔄 em andamento · ⏳ pendente
+
+| Etapa | Plano | Status | Notas |
+|---|---|---|---|
+| Base | — | ✅ | Monorepo, core (6 casos de uso), FSRS-6, UI com temas, app Expo em branco. 48 testes. |
+| Mock | `docs/mock/` | ✅ | 18 telas aprovadas + marca Hitaru. |
+| 00 Renomear para Hitaru | 00-renomear.md | ✅ | Pacotes `@hitaru/*`, app Hitaru, README com foco em imersão. 48 testes, typecheck e lint limpos. |
+| 01 Fundação visual | 01-fundacao-visual.md | ⏳ | |
+| 02 Navegação e telas principais | 02-telas-principais.md | ⏳ | |
+| 03 Persistência SQLite | 03-persistencia.md | ⏳ | |
+| 04 Diário de imersão | 04-diario.md | ⏳ | |
+| 05 Perfil e métricas | 05-perfil-metricas.md | ⏳ | |
+| 06 Modos de estudo | 06-modos.md | ⏳ | |
+| 07 Integração Anki | 07-anki.md | ⏳ | |
+| 08 Conta, sync e catálogo | 08-conta-sync.md | ⏳ | Precisa decidir backend com o usuário. |
+| 09 Desktop | 09-desktop.md | ⏳ | |

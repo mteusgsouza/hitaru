@@ -1,0 +1,22 @@
+{
+  "name": "@hitaru/srs-fsrs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Adaptador da porta SrsScheduler usando FSRS (mesmo algoritmo do Anki).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hitaru/core": "workspace:*",
+    "ts-fsrs": "^6.0.1"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

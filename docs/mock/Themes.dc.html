@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estudo temático</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font-family:inherit;cursor:pointer}
+rt{font-size:0.45em;color:#C9C2B4;font-family:Inter,system-ui,sans-serif}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F3EC; font-family: Inter, system-ui, sans-serif; color: #1C1B19; position: relative; overflow: hidden">
+<div style="padding: 52px 20px 0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Temas</h1>
+<a href="Diary.dc.html" style="height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid #CFC6B5; display: flex; align-items: center; font-size: 13px; font-weight: 600">Do meu diário</a>
+</div>
+
+<a href="Study.dc.html" style="background: #1C1B19; color: #F6F3EC; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<span style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #C9C2B4">TEMA EM DESTAQUE</span>
+<span style="font-size: 11px; font-weight: 700; color: #1C1B19; background: #F2A090; border-radius: 999px; padding: 3px 9px">Oficial</span>
+</span>
+<span style="font-size: 20px; font-weight: 700">Japonês de anime</span>
+<span style="font-family: 'Noto Serif JP', serif; font-size: 26px; font-weight: 700; line-height: 1.7"><ruby>俺<rt>おれ</rt></ruby>に<ruby>任<rt>まか</rt></ruby>せろ！</span>
+<span style="font-size: 13px; color: #C9C2B4">“Deixa comigo!” · casual, masculino · 240 frases originais no estilo</span>
+</a>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="4">
+<a href="DeckDetail.dc.html" style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-height: 104px; box-sizing: border-box">
+<span style="font-family: 'Noto Serif JP', serif; font-size: 22px; font-weight: 700; color: #2D4778">{{t.glyph}}</span>
+<span style="font-size: 14px; font-weight: 600">{{t.name}}</span>
+<span style="font-size: 12px; color: #6A655C">{{t.meta}}</span>
+</a>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Da comunidade</h2>
+<a href="Explore.dc.html" style="font-size: 13px; font-weight: 600; color: #2D4778">Ver todos</a>
+</div>
+<a href="DeckDetail.dc.html" style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 15px; font-weight: 600">Falas que anotei de mangá</span>
+<span style="font-size: 11px; font-weight: 700; color: #8A5A12">COMUNIDADE</span>
+</span>
+<span style="font-family: 'Noto Serif JP', serif; font-size: 16px; background: #FAF8F3; border-radius: 10px; padding: 8px 10px">まだ<ruby style="ruby-position: over">終<rt style="color: #6A655C">お</rt></ruby>わってない。</span>
+<span style="display: flex; gap: 8px; align-items: center; font-size: 12px; color: #6A655C">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM8 7h6"></path></svg>
+Fonte: [OBRA], cap. 12 · por @aki · 86 cards
+</span>
+</a>
+</div>
+</div>
+<div style="position: absolute; left: 0; bottom: 0">
+<dc-import name="TabBar" active="explore" hint-size="390px,84px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+themes: [
+{ glyph: '敬語', name: 'Keigo no trabalho', meta: '180 frases · N3–N2' },
+{ glyph: '旅', name: 'Viagem e restaurante', meta: '320 frases · N5–N4' },
+{ glyph: '若者', name: 'Gírias e casual', meta: '150 frases · N3' },
+{ glyph: '冒険', name: 'Games e RPG', meta: '210 frases · N4–N3' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

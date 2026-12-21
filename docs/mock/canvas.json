@@ -1,0 +1,220 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Brand.dc.html": {
+      "h": 844,
+      "title": "Marca: nome e logo",
+      "w": 860,
+      "x": 940,
+      "y": 3400
+    },
+    "Build.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Montar frases",
+      "w": 390,
+      "x": 1410,
+      "y": 2200
+    },
+    "Challenge.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Desafio de escrita da semana",
+      "w": 390,
+      "x": 940,
+      "y": 4800
+    },
+    "DeckDetail.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Detalhe do deck",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Diary.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Diário de imersão",
+      "w": 390,
+      "x": 0,
+      "y": 4800
+    },
+    "Entry.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Registro: frases e deck",
+      "w": 390,
+      "x": 470,
+      "y": 4800
+    },
+    "Explore.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Explorar decks",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Jlpt.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Modo JLPT",
+      "w": 390,
+      "x": 940,
+      "y": 2200
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Hoje",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "MyDecks.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Meus decks / editor",
+      "w": 390,
+      "x": 940,
+      "y": 964
+    },
+    "Profile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Perfil e evolução",
+      "w": 390,
+      "x": 470,
+      "y": 3400
+    },
+    "Schedule.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Agenda e lembretes",
+      "w": 390,
+      "x": 470,
+      "y": 964
+    },
+    "SignUp.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Cadastro e primeiros passos",
+      "w": 390,
+      "x": 0,
+      "y": 3400
+    },
+    "Speak.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Estudo por fala",
+      "w": 390,
+      "x": 0,
+      "y": 2200
+    },
+    "Study.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Estudo (revisão)",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "TabBar.dc.html": {
+      "h": 84,
+      "title": "Componente: TabBar",
+      "w": 390,
+      "x": 1410,
+      "y": 964
+    },
+    "Themes.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Estudo temático",
+      "w": 390,
+      "x": 470,
+      "y": 2200
+    },
+    "Write.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Escrita de kanji",
+      "w": 390,
+      "x": 0,
+      "y": 964
+    },
+    "BrandTsuzuku.dc.html": {
+      "h": 844,
+      "title": "Tsuzuku: estudos de logo",
+      "w": 860,
+      "x": 1880,
+      "y": 3400
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-20T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Telas principais — mobile first",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Novos modos — fala, temas, JLPT e montar frases",
+      "w": 240,
+      "x": 0,
+      "y": 1900
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Cadastro, perfil e marca",
+      "w": 240,
+      "x": 0,
+      "y": 3100
+    },
+    "t4": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Diário de imersão — o que você assistiu vira estudo",
+      "w": 240,
+      "x": 0,
+      "y": 4500
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Explore.dc.html",
+    "DeckDetail.dc.html",
+    "Study.dc.html",
+    "Write.dc.html",
+    "Schedule.dc.html",
+    "MyDecks.dc.html",
+    "TabBar.dc.html",
+    "Speak.dc.html",
+    "Themes.dc.html",
+    "Jlpt.dc.html",
+    "Build.dc.html",
+    "SignUp.dc.html",
+    "Profile.dc.html",
+    "Brand.dc.html",
+    "Diary.dc.html",
+    "Entry.dc.html",
+    "Challenge.dc.html",
+    "BrandTsuzuku.dc.html"
+  ],
+  "pages": [],
+  "title": "Hitaru — mock das telas (mobile)"
+}

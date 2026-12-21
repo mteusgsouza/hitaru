@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Perfil e evolução</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F3EC; font-family: Inter, system-ui, sans-serif; color: #1C1B19; position: relative; overflow: hidden">
+<div style="padding: 48px 20px 0; display: flex; flex-direction: column; gap: 14px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 48px; height: 48px; flex: none; border-radius: 999px; background: #2D4778; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">A</span>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 18px; font-weight: 700">Ana</span>
+<span style="font-size: 13px; color: #6A655C">Estudando desde mar 2026 · 12 dias seguidos</span>
+</div>
+<button type="button" aria-label="Configurações" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E6E0D4; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C1B19" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"></path></svg>
+</button>
+</div>
+
+<div style="background: #1C1B19; color: #F6F3EC; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; color: #C9C2B4">Nível geral estimado</span>
+<span style="font-size: 26px; font-weight: 700; letter-spacing: -0.02em">N4 <span style="font-size: 14px; font-weight: 500; color: #C9C2B4">· 58% rumo ao N3</span></span>
+</div>
+<span style="font-family: 'Noto Serif JP', serif; font-size: 36px; line-height: 1; color: #E0624A">力</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px">
+<sc-for list="{{skills}}" as="s" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; font-size: 12px"><span>{{s.name}}</span><span style="color: #C9C2B4">{{s.level}}</span></div>
+<div style="height: 5px; background: #3A3833; border-radius: 3px; overflow: hidden"><div style="width: {{s.pct}}; height: 100%; background: {{s.color}}"></div></div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 15px; font-weight: 700">Evolução</span>
+<div style="display: flex; gap: 2px; background: #EFE9DD; border-radius: 10px; padding: 3px">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="height: 30px; padding: 0 10px; border-radius: 8px; border: 0; background: {{p.bg}}; color: #1C1B19; font-size: 12px; font-weight: {{p.weight}}">{{p.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; gap: 16px; font-size: 12px; color: #6A655C">
+<span><strong style="font-size: 17px; color: #1C1B19">{{stat.mastered}}</strong> cards dominados</span>
+<span><strong style="font-size: 17px; color: #1C1B19">{{stat.retention}}</strong> retenção</span>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 6px; height: 78px" aria-label="Cards dominados por período">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="7">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end">
+<div style="width: 100%; height: {{b.h}}; background: {{b.color}}; border-radius: 4px"></div>
+<span style="font-size: 10px; color: #6A655C">{{b.label}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 15px; font-weight: 700">Objetivos</span>
+<button type="button" style="height: 32px; padding: 0 10px; border-radius: 10px; border: 0; background: transparent; color: #2D4778; font-size: 13px; font-weight: 600">+ Novo</button>
+</div>
+<sc-for list="{{goals}}" as="g" hint-placeholder-count="3">
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 12px">
+<span style="width: 36px; height: 36px; flex: none; border-radius: 10px; background: {{g.tint}}; color: {{g.ink}}; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif JP', serif; font-size: 17px; font-weight: 700">{{g.kanji}}</span>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span style="font-weight: 600">{{g.title}}</span><span style="color: #6A655C; white-space: nowrap">{{g.meta}}</span></div>
+<div style="height: 5px; background: #EFE9DD; border-radius: 3px; overflow: hidden"><div style="width: {{g.pct}}; height: 100%; background: {{g.ink}}"></div></div>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="position: absolute; left: 0; bottom: 0">
+<dc-import name="TabBar" active="profile" hint-size="390px,84px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { period: 'month' }; }
+renderVals() {
+const series = {
+week: { mastered: '+86', retention: '91%', labels: ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'], values: [12, 18, 9, 15, 20, 0, 12] },
+month: { mastered: '+340', retention: '89%', labels: ['jul', 'ago', 'set', 'out', 'nov', 'dez'], values: [120, 180, 150, 260, 300, 340] },
+year: { mastered: '1.240', retention: '88%', labels: ['T1', 'T2', 'T3', 'T4'], values: [180, 310, 330, 420] }
+};
+const s = series[this.state.period];
+const max = Math.max(...s.values, 1);
+const last = s.values.length - 1;
+const skill = (name, level, n) => ({ name, level, pct: n + '%', color: n < 45 ? '#E0624A' : '#9FB3DA' });
+const periods = [['week', 'Semana'], ['month', 'Mês'], ['year', 'Ano']].map(([id, label]) => {
+const on = id === this.state.period;
+return { label, on, pick: () => this.setState({ period: id }), bg: on ? '#FFFFFF' : 'transparent', weight: on ? '700' : '500' };
+});
+return {
+skills: [skill('Vocabulário', 'N4', 72), skill('Kanji', 'N4', 64), skill('Gramática', 'N4', 55), skill('Leitura', 'N5+', 48), skill('Audição', 'N5', 41), skill('Fala', 'N5', 36)],
+periods,
+stat: { mastered: s.mastered, retention: s.retention },
+bars: s.values.map((v, i) => ({ label: s.labels[i], h: Math.max(4, Math.round((v / max) * 60)) + 'px', color: i === last ? '#B83A26' : '#B9C6E0' })),
+goals: [
+{ kanji: '試', title: 'Passar no JLPT N4', meta: 'jul 2027', pct: '58%', tint: '#FBE7E2', ink: '#B83A26' },
+{ kanji: '浸', title: '5 h de imersão por semana', meta: '4h 10', pct: '83%', tint: '#E4EAF5', ink: '#2D4778' },
+{ kanji: '漢', title: 'Escrever 300 kanji', meta: '212/300', pct: '70%', tint: '#E7F0E6', ink: '#3C7A44' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

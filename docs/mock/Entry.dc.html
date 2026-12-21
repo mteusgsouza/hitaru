@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Registro do diário</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F3EC; font-family: Inter, system-ui, sans-serif; color: #1C1B19; display: flex; flex-direction: column; padding: 44px 20px 30px; gap: 14px">
+
+<div style="display: flex; align-items: center; gap: 8px">
+<a href="Diary.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C1B19" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 20px; font-weight: 700; letter-spacing: -0.01em">Frieren</span>
+<span style="font-size: 13px; color: #6A655C">Anime · ep. 3 · 24 min · hoje</span>
+</div>
+<button type="button" style="height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid #CFC6B5; background: transparent; font-size: 13px; font-weight: 600; color: #1C1B19">Editar</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; font-weight: 600">Quanto você entendeu?</span>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{feelings}}" as="f" hint-placeholder-count="3">
+<button type="button" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="flex: 1; height: 40px; border-radius: 12px; border: 1px solid {{f.border}}; background: {{f.bg}}; font-size: 13px; font-weight: 600; color: {{f.fg}}">{{f.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Frases que você pegou</h2>
+<span style="font-size: 13px; color: #6A655C">{{count}} selecionadas</span>
+</div>
+<sc-for list="{{phrases}}" as="p" hint-placeholder-count="4">
+<button type="button" onClick="{{p.toggle}}" aria-pressed="{{p.on}}" style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid {{p.border}}; border-radius: 16px; padding: 10px 14px; min-height: 64px; text-align: left; color: #1C1B19">
+<span style="width: 24px; height: 24px; flex: none; border-radius: 7px; border: 2px solid {{p.box}}; background: {{p.fill}}; display: flex; align-items: center; justify-content: center">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+</span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'Noto Serif JP', serif; font-size: 18px; font-weight: 700">{{p.jp}}</span>
+<span style="font-size: 12px; color: #6A655C">{{p.reading}} · {{p.pt}}</span>
+</span>
+<span style="font-size: 11px; color: #6A655C">{{p.at}}</span>
+</button>
+</sc-for>
+</div>
+
+<div style="display: flex; gap: 8px">
+<input type="text" placeholder="Adicionar frase ou palavra" aria-label="Adicionar frase ou palavra" style="flex: 1; height: 48px; border-radius: 14px; border: 1px solid #CFC6B5; background: #FFFFFF; padding: 0 14px; font-size: 15px; color: #1C1B19">
+<button type="button" aria-label="Ditar frase" style="width: 48px; height: 48px; border-radius: 14px; border: 0; background: #1C1B19; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
+</button>
+</div>
+<span style="font-size: 12px; color: #6A655C; margin-top: -6px">Leitura e significado são preenchidos pelo dicionário; dá para ajustar.</span>
+
+<div style="flex: 1"></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 14px; padding: 10px 14px">
+<span style="font-size: 13px; color: #6A655C">Destino</span>
+<span style="flex: 1; font-size: 14px; font-weight: 600">{{target}}</span>
+<button type="button" onClick="{{switchTarget}}" style="height: 32px; padding: 0 10px; border-radius: 10px; border: 0; background: transparent; color: #2D4778; font-size: 13px; font-weight: 600">Trocar</button>
+</div>
+<button type="button" style="height: 56px; border-radius: 16px; border: 0; background: #B83A26; color: #FFFFFF; font-size: 16px; font-weight: 700">{{cta}}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { picked: [0, 1, 3], feeling: 'some', existing: false }; }
+toggle(i) {
+const has = this.state.picked.includes(i);
+this.setState({ picked: has ? this.state.picked.filter((x) => x !== i) : [...this.state.picked, i] });
+}
+renderVals() {
+const { picked, feeling, existing } = this.state;
+const list = [
+['また明日ね', 'また あした ね', 'até amanhã', '06:12'],
+['気をつけて', 'き を つけて', 'tome cuidado', '11:40'],
+['どうして？', 'どうして', 'por quê?', '15:03'],
+['魔法', 'まほう', 'magia', '18:27']
+];
+const feelings = [['easy', 'Quase tudo'], ['some', 'Uma parte'], ['hard', 'Pouco']].map(([id, label]) => {
+const on = id === feeling;
+return { label, on, pick: () => this.setState({ feeling: id }), bg: on ? '#1C1B19' : '#FFFFFF', fg: on ? '#F6F3EC' : '#1C1B19', border: on ? '#1C1B19' : '#E6E0D4' };
+});
+const n = picked.length;
+return {
+feelings,
+count: n,
+phrases: list.map(([jp, reading, pt, at], i) => {
+const on = picked.includes(i);
+return { jp, reading, pt, at, on, toggle: () => this.toggle(i), border: on ? '#B83A26' : '#E6E0D4', box: on ? '#B83A26' : '#CFC6B5', fill: on ? '#B83A26' : '#FFFFFF' };
+}),
+target: existing ? 'Vocabulário Core 2k' : 'Novo deck: Frieren',
+switchTarget: () => this.setState({ existing: !existing }),
+cta: n ? (existing ? 'Adicionar ' + n + ' cards' : 'Criar deck com ' + n + ' cards') : 'Selecione frases'
+};
+}
+}
+</script>
+</body>
+</html>
