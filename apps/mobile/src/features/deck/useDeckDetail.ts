@@ -1,39 +1,33 @@
-import type { CardTemplate, DeckId, NewCardScope } from '@hitaru/core';
+import type { CardTemplate, DeckDetail, DeckId, NewCardScope } from '@hitaru/core';
 import { useCallback, useState } from 'react';
 import { LOCAL_USER_ID } from '@/di/currentUser';
 import { useServices } from '@/di/ServicesProvider';
-import { errorMessage, useAsyncData } from '@/shared/useAsyncData';
+import { useAction } from '@/shared/useAction';
+import { useAsyncData } from '@/shared/useAsyncData';
 
-/** Modos que já têm tela de estudo (os demais chegam na etapa 06). */
-export const PLAYABLE_MODES: CardTemplate[] = ['recognition', 'recall'];
+/** Já adicionado, o deck oferece os modos em uso; antes disso, tudo que o conteúdo permite. */
+function modesOf(detail: DeckDetail | null) {
+  if (!detail) return { offered: [], missing: [], suggested: [] };
+  const { available, templates, overview } = detail;
+  return {
+    offered: overview ? templates : available,
+    missing: overview ? available.filter((t) => !templates.includes(t)) : [],
+    suggested: available.filter((t) => templates.includes(t)),
+  };
+}
 
 export function useDeckDetail(deckId: DeckId) {
-  const { getDeckDetail, addCatalogDeck, forkDeck, setNewCardScope } = useServices();
+  const { getDeckDetail, addCatalogDeck, addStudyMode, forkDeck, setNewCardScope } = useServices();
   const [chosen, setChosen] = useState<CardTemplate[] | null>(null);
   const [studyPick, setStudyPick] = useState<CardTemplate | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { run, error: actionError, busy } = useAction();
 
   const load = useCallback(() => getDeckDetail.execute(deckId), [getDeckDetail, deckId]);
   const { data: detail, error, reload } = useAsyncData(load);
 
-  const offered = (detail?.templates ?? []).filter((t) => PLAYABLE_MODES.includes(t));
-  const selected = chosen ?? offered;
+  const { offered, missing, suggested } = modesOf(detail);
+  const selected = chosen ?? suggested;
   const studyMode = offered.find((t) => t === studyPick) ?? offered[0] ?? null;
-
-  const run = useCallback(async <T,>(action: () => Promise<T>): Promise<T | null> => {
-    setBusy(true);
-    try {
-      const result = await action();
-      setActionError(null);
-      return result;
-    } catch (e) {
-      setActionError(errorMessage(e));
-      return null;
-    } finally {
-      setBusy(false);
-    }
-  }, []);
 
   const toggleMode = (mode: CardTemplate, on: boolean) =>
     setChosen(offered.filter((t) => (t === mode ? on : selected.includes(t))));
@@ -44,6 +38,14 @@ export function useDeckDetail(deckId: DeckId) {
       await addCatalogDeck.execute(deckId, selected);
       await reload();
       return selected[0] ?? null;
+    });
+
+  /** Liga outro modo num deck já adicionado e o deixa escolhido para a sessão. */
+  const addMode = (mode: CardTemplate) =>
+    run(async () => {
+      await addStudyMode.execute(deckId, mode);
+      await reload();
+      setStudyPick(mode);
     });
 
   const createMyVersion = () =>
@@ -60,6 +62,8 @@ export function useDeckDetail(deckId: DeckId) {
     error: actionError ?? error,
     busy,
     offered,
+    missing,
+    addMode,
     selected,
     toggleMode,
     studyMode,

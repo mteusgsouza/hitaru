@@ -4,6 +4,7 @@ import type { Note } from '../cards/Note';
 import { canEdit, type Deck } from '../decks/Deck';
 import { createOriginalDeck } from '../decks/deckFactory';
 import type { DeckRepository } from '../decks/DeckRepository';
+import type { HandwritingLibrary } from '../exercises/HandwritingLibrary';
 import type { CapturedPhrase } from '../immersion/CapturedPhrase';
 import type { ImmersionRepository, PhraseRepository } from '../immersion/repositories';
 import { templatesOf } from '../progress/DeckOverview';
@@ -26,6 +27,7 @@ export interface CreateDeckFromEntryDeps {
   phrases: PhraseRepository;
   decks: DeckRepository;
   cards: CardRepository;
+  handwriting: HandwritingLibrary;
   ids: IdGenerator;
   clock: Clock;
   unitOfWork: UnitOfWork;
@@ -43,7 +45,7 @@ export class CreateDeckFromEntry {
     const now = this.deps.clock.now();
     const deck = { ...target.deck, updatedAt: now };
     const notes = phrases.map((p) => this.noteOf(p, deck.id));
-    const cards = buildCards(notes, target.templates, now, () => this.deps.ids.next() as CardId);
+    const cards = buildCards(notes, target.templates, this.deps.handwriting, now, () => this.deps.ids.next() as CardId);
 
     const linked = phrases.map((p, i) => ({ ...p, noteId: notes[i]?.id ?? null }));
 
@@ -68,7 +70,9 @@ export class CreateDeckFromEntry {
     if (!deck) throw new NotFoundError('Deck', deckId);
     if (!canEdit(deck, userId)) throw new ForbiddenError('Só dá para adicionar cards aos seus próprios decks.');
     const used = templatesOf(await this.deps.cards.findByDeck(deckId));
-    return { deck, templates: used.length > 0 ? used : NEW_DECK_TEMPLATES };
+    // Um deck só de escrita ou de montar frases deixaria a frase capturada sem nenhum card.
+    const basic = used.some((t) => NEW_DECK_TEMPLATES.includes(t));
+    return { deck, templates: basic ? used : [...used, ...NEW_DECK_TEMPLATES] };
   }
 
   private async fresh({ entryId, userId }: CreateDeckFromEntryInput) {

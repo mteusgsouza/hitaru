@@ -1,5 +1,9 @@
 import {
   AddCatalogDeck,
+  AddStudyMode,
+  GetJlptDashboard,
+  StartMockExam,
+  SubmitMockExam,
   AnswerCard,
   CapturePhrase,
   CreateDeckFromEntry,
@@ -36,6 +40,9 @@ import {
   type PhraseRepository,
   type SentenceCorrector,
   type Clock,
+  type HandwritingLibrary,
+  type MockExamRepository,
+  type SpeechRecognizer,
   type GoalRepository,
   type LearnerProfileRepository,
   type DeckRepository,
@@ -61,6 +68,9 @@ export interface Adapters {
   settings: ImmersionSettingsRepository;
   goals: GoalRepository;
   learner: LearnerProfileRepository;
+  exams: MockExamRepository;
+  handwriting: HandwritingLibrary;
+  speech: SpeechRecognizer;
   dictionary: Dictionary;
   corrector: SentenceCorrector;
   catalog: CatalogGateway;
@@ -81,9 +91,11 @@ export function createServices(adapters: Adapters, clock: Clock = systemClock) {
   return {
     ...immersionServices(deps),
     ...profileServices(deps),
+    ...jlptServices(deps, overviews),
     getWeeklyChallenge,
     submitChallengeSentence: new SubmitChallengeSentence({ ...deps, challenge: getWeeklyChallenge }),
     addCatalogDeck: new AddCatalogDeck(deps),
+    addStudyMode: new AddStudyMode(deps),
     forkDeck: new ForkDeck(deps),
     getStudyQueue: new GetStudyQueue(deps),
     getStudySession: new GetStudySession(deps),
@@ -97,6 +109,8 @@ export function createServices(adapters: Adapters, clock: Clock = systemClock) {
     getTodaySummary: new GetTodaySummary({ ...deps, overviews }),
     getAgenda: new GetAgenda(deps),
     scheduler: adapters.scheduler,
+    handwriting: adapters.handwriting,
+    speech: adapters.speech,
     ids: adapters.ids,
     clock,
   };
@@ -122,6 +136,15 @@ function profileServices(deps: Adapters & { clock: Clock }) {
     getProfileSummary: new GetProfileSummary({ ...deps, estimate, weekly }),
     getEvolution: new GetEvolution(deps),
     setGoals: new SetGoals(deps),
+  };
+}
+
+function jlptServices(deps: Adapters & { clock: Clock }, overviews: GetDeckOverviews) {
+  const estimate = new EstimateJlptReadiness(deps);
+  return {
+    getJlptDashboard: new GetJlptDashboard({ ...deps, estimate, overviews }),
+    startMockExam: new StartMockExam(deps),
+    submitMockExam: new SubmitMockExam(deps),
   };
 }
 

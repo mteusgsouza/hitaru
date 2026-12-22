@@ -1,5 +1,5 @@
 import type { CardTemplate, NewCardScope } from '@hitaru/core';
-import { SegmentedControl, Text, ToggleRow } from '@hitaru/ui';
+import { IconButton, ListItem, SegmentedControl, Text, ToggleRow } from '@hitaru/ui';
 import { MODE_DESCRIPTIONS, MODE_LABELS } from '@/shared/labels';
 
 interface ModePickerProps {
@@ -7,8 +7,6 @@ interface ModePickerProps {
   selected: CardTemplate[];
   onToggle: (mode: CardTemplate, on: boolean) => void;
 }
-
-const ignore = () => {};
 
 /** Antes de adicionar: quais modos entram no deck. */
 export function ModePicker({ offered, selected, onToggle }: ModePickerProps) {
@@ -24,7 +22,6 @@ export function ModePicker({ offered, selected, onToggle }: ModePickerProps) {
           onChange={(on) => onToggle(mode, on)}
         />
       ))}
-      <ToggleRow title={MODE_LABELS.writing} description={MODE_DESCRIPTIONS.writing} checked={false} onChange={ignore} disabled />
     </>
   );
 }
@@ -44,6 +41,29 @@ export function SessionMode({ offered, value, onChange }: SessionModeProps) {
       <Text variant="caption" color="textMuted">
         {MODE_DESCRIPTIONS[value]}
       </Text>
+    </>
+  );
+}
+
+interface MoreModesProps {
+  missing: CardTemplate[];
+  onAdd: (mode: CardTemplate) => void;
+}
+
+/** Modos que o deck ainda não usa: cada um tem cards e progresso próprios. */
+export function MoreModes({ missing, onAdd }: MoreModesProps) {
+  if (missing.length === 0) return null;
+  return (
+    <>
+      <Text variant="heading">Outros modos</Text>
+      {missing.map((mode) => (
+        <ListItem
+          key={mode}
+          title={MODE_LABELS[mode]}
+          meta={MODE_DESCRIPTIONS[mode]}
+          action={<IconButton icon="plus" label={`Adicionar modo ${MODE_LABELS[mode]}`} onPress={() => onAdd(mode)} />}
+        />
+      ))}
     </>
   );
 }

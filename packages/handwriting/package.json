@@ -1,0 +1,22 @@
+{
+  "name": "@hitaru/handwriting",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Ordem e forma dos traços (dados do KanjiVG) e correção da escrita. TS puro.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "import": "node scripts/import-kanjivg.mjs"
+  },
+  "dependencies": {
+    "@hitaru/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

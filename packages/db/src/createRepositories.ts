@@ -4,6 +4,7 @@ import { migrate } from './migrate';
 import { SqliteCardRepository } from './repositories/SqliteCardRepository';
 import { SqliteChallengeRepository } from './repositories/SqliteChallengeRepository';
 import { SqliteGoalRepository } from './repositories/SqliteGoalRepository';
+import { SqliteMockExamRepository } from './repositories/SqliteMockExamRepository';
 import { SqliteLearnerProfileRepository } from './repositories/SqliteLearnerProfileRepository';
 import { SqliteImmersionRepository } from './repositories/SqliteImmersionRepository';
 import { SqliteImmersionSettingsRepository } from './repositories/SqliteImmersionSettingsRepository';
@@ -39,5 +40,6 @@ export async function createSqliteRepositories(connection: SqlDatabase) {
     plans: new SqliteTrainingPlanRepository(db),
     immersion: new SqliteImmersionRepository(db),
     challenges: new SqliteChallengeRepository(db),
+    exams: new SqliteMockExamRepository(db),
   };
 }

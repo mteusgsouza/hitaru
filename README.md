@@ -18,6 +18,7 @@ packages/
     src/usecases/    AddCatalogDeck, ForkDeck, GetStudyQueue, AnswerCard, PublishDeck, ScheduleTrainingReminders
     src/testing/     Repositórios em memória, fakes e fixtures (import "@hitaru/core/testing")
   srs-fsrs/          Adaptador da porta SrsScheduler com FSRS-6 (mesmo modelo do Anki)
+  handwriting/       Traços (KanjiVG, ver NOTICE.md) e correção da escrita
   db/                Repositórios SQLite (expo-sqlite) e migrações versionadas
   ui/                Design system: paleta → tokens semânticos → temas → componentes
 ```

@@ -14,15 +14,13 @@ async function open(noteCount = 2) {
 }
 
 describe('useStudySession', () => {
-  it('revela, registra a resposta e avança até terminar', async () => {
+  it('registra a resposta e avança até terminar', async () => {
     const { ctx, result } = await open();
     expect(result.current.total).toBe(2);
     expect(result.current.intervals?.good).toBe('3 dias');
 
-    await act(async () => result.current.reveal());
-    expect(result.current.revealed).toBe(true);
     await act(async () => result.current.rate('good'));
-    expect(result.current).toMatchObject({ index: 1, revealed: false });
+    expect(result.current).toMatchObject({ index: 1 });
     await act(async () => result.current.rate('easy'));
     expect(result.current.item).toBeNull();
     expect(ctx.reviewLogs.logs.map((l) => [l.rating, l.template])).toEqual([

@@ -5,7 +5,7 @@ import { BackHeader } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
 import { DeckActions } from '@/features/deck/DeckActions';
-import { ModePicker, NewCardLimit, SessionMode } from '@/features/deck/DeckModes';
+import { ModePicker, MoreModes, NewCardLimit, SessionMode } from '@/features/deck/DeckModes';
 import { DeckStats, DeckTitle } from '@/features/deck/DeckSummary';
 import { useDeckDetail } from '@/features/deck/useDeckDetail';
 
@@ -31,7 +31,7 @@ export default function DeckScreen() {
 }
 
 function Modes({ state }: { state: ReturnType<typeof useDeckDetail> }) {
-  const { detail, offered, selected, toggleMode, studyMode, pickStudyMode, setNewScope } = state;
+  const { detail, offered, selected, toggleMode, studyMode, pickStudyMode, setNewScope, missing, addMode } = state;
   if (!detail?.overview) return <ModePicker offered={offered} selected={selected} onToggle={toggleMode} />;
   const { limits } = detail.deck;
   return (
@@ -40,6 +40,7 @@ function Modes({ state }: { state: ReturnType<typeof useDeckDetail> }) {
       {detail.templates.length > 1 ? (
         <NewCardLimit perDay={limits.newPerDay} value={limits.newScope} onChange={setNewScope} />
       ) : null}
+      <MoreModes missing={missing} onAdd={addMode} />
     </>
   );
 }

@@ -7,6 +7,7 @@ export type NoteId = Brand<string, 'NoteId'>;
 export type CardId = Brand<string, 'CardId'>;
 export type TrainingPlanId = Brand<string, 'TrainingPlanId'>;
 export type ImmersionEntryId = Brand<string, 'ImmersionEntryId'>;
+export type MockExamId = Brand<string, 'MockExamId'>;
 export type CapturedPhraseId = Brand<string, 'CapturedPhraseId'>;
 
 /** Porta para geração de ids (UUID no app, sequencial nos testes). */

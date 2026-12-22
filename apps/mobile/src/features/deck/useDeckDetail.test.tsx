@@ -13,17 +13,29 @@ async function open() {
 }
 
 describe('useDeckDetail', () => {
-  it('oferece só os modos com tela e adiciona os escolhidos', async () => {
+  it('oferece o que o conteúdo permite, com os modos do catálogo marcados', async () => {
     const { ctx, result } = await open();
-    expect(result.current.offered).toEqual(['recognition']);
+    expect(result.current.offered).toEqual(['recognition', 'recall', 'writing', 'speaking']);
+    expect(result.current.selected).toEqual(['recognition', 'writing']);
+    await act(async () => result.current.toggleMode('writing', false));
     await act(async () => void (await result.current.add()));
     expect((await ctx.cards.findByDeck(DECK)).map((c) => c.template)).toEqual(Array(3).fill('recognition'));
     expect(result.current.detail?.overview?.noteCount).toBe(3);
   });
 
+  it('liga outro modo depois de adicionado e já o deixa escolhido', async () => {
+    const { ctx, result } = await open();
+    await act(async () => void (await result.current.add()));
+    expect(result.current.missing).toEqual(['recall', 'speaking']);
+    await act(async () => void (await result.current.addMode('speaking')));
+    expect(result.current).toMatchObject({ missing: ['recall'], studyMode: 'speaking' });
+    expect((await ctx.cards.findByDeck(DECK)).filter((c) => c.template === 'speaking')).toHaveLength(3);
+  });
+
   it('não permite adicionar sem modo', async () => {
     const { ctx, result } = await open();
     await act(async () => result.current.toggleMode('recognition', false));
+    await act(async () => result.current.toggleMode('writing', false));
     await act(async () => void (await result.current.add()));
     expect(result.current.error).toContain('modo');
     expect(await ctx.decks.findAll()).toEqual([]);

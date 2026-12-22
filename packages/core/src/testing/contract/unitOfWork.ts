@@ -8,6 +8,7 @@ import { CapturePhrase } from '../../usecases/CapturePhrase';
 import { CreateDeckFromEntry } from '../../usecases/CreateDeckFromEntry';
 import { ForkDeck } from '../../usecases/ForkDeck';
 import { LogImmersion } from '../../usecases/LogImmersion';
+import { FakeHandwriting } from '../fakeExercises';
 import { FakeDictionary } from '../fakeImmersion';
 import { FakeCatalog, FakeScheduler, FixedClock, SequentialIds } from '../fakes';
 import { aDeckPackage, anOfficialDeck } from '../fixtures';
@@ -21,6 +22,7 @@ function useCaseDeps(repositories: Repositories) {
     catalog: new FakeCatalog([pkg]),
     scheduler: new FakeScheduler(),
     dictionary: new FakeDictionary(),
+    handwriting: new FakeHandwriting(),
     clock: new FixedClock(new Date(2026, 11, 20)),
     ids: new SequentialIds(),
   };

@@ -39,3 +39,9 @@ export const monthShort = (d: Date) => (MONTHS[d.getMonth()] ?? '').slice(0, 3);
 
 /** Número com no máximo uma casa decimal, truncado: 3,54 → "3,5". */
 export const decimal = (n: number) => String(Math.floor(n * 10) / 10).replace('.', ',');
+
+/** Cronômetro "12:05", arredondado para cima: só mostra 0:00 quando acabou. */
+export function formatClock(ms: number): string {
+  const seconds = Math.ceil(ms / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}

@@ -41,7 +41,7 @@ export default function TodayScreen() {
           action={<Button title="Explorar decks" variant="accent" onPress={() => router.push('/explore')} />}
         />
       )}
-      <Shortcuts />
+      <Shortcuts canWrite={summary.modes.some((m) => m.template === 'writing')} />
       {summary.decks.length > 0 ? (
         <>
           <SectionHeader title="Seus decks" actionLabel="Ver todos" onAction={() => router.push('/decks')} />

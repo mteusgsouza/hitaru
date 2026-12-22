@@ -1,4 +1,4 @@
-import { isNew, type Card, type CardTemplate } from '../cards/Card';
+import { CARD_TEMPLATES, isNew, type Card, type CardTemplate } from '../cards/Card';
 import type { Deck } from '../decks/Deck';
 
 /** Intervalo a partir do qual o card conta como dominado ("mature" no Anki). */
@@ -20,10 +20,8 @@ export interface DeckOverview {
   mastered: number;
 }
 
-const TEMPLATE_ORDER: CardTemplate[] = ['recognition', 'recall', 'writing'];
-
 export function templatesOf(cards: { template: CardTemplate }[]): CardTemplate[] {
-  return TEMPLATE_ORDER.filter((t) => cards.some((c) => c.template === t));
+  return CARD_TEMPLATES.filter((t) => cards.some((c) => c.template === t));
 }
 
 const fraction = (cards: Card[], test: (c: Card) => boolean) =>

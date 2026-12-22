@@ -4,12 +4,16 @@ export const MODE_LABELS: Record<CardTemplate, string> = {
   recognition: 'Reconhecer',
   recall: 'Lembrar',
   writing: 'Escrever',
+  speaking: 'Falar',
+  building: 'Montar',
 };
 
 export const MODE_DESCRIPTIONS: Record<CardTemplate, string> = {
   recognition: 'Japonês → leitura e significado',
   recall: 'Significado → japonês',
-  writing: 'Desenhar com ordem de traços · em breve',
+  writing: 'Desenhar com ordem de traços',
+  speaking: 'Dizer a resposta em japonês',
+  building: 'Formar a frase com peças',
 };
 
 export const CATEGORY_GLYPHS: Record<DeckCategory, string> = {

@@ -5,6 +5,7 @@ import type { CatalogGateway } from '../catalog/CatalogGateway';
 import type { Deck } from '../decks/Deck';
 import { forkOf } from '../decks/deckFactory';
 import type { DeckRepository } from '../decks/DeckRepository';
+import type { HandwritingLibrary } from '../exercises/HandwritingLibrary';
 import type { Clock } from '../shared/clock';
 import type { CardId, DeckId, IdGenerator, NoteId, UserId } from '../shared/ids';
 import { newSrsState } from '../review/SrsState';
@@ -17,6 +18,7 @@ export interface ForkDeckDeps {
   notes: NoteRepository;
   cards: CardRepository;
   unitOfWork: UnitOfWork;
+  handwriting: HandwritingLibrary;
   ids: IdGenerator;
   clock: Clock;
 }
@@ -65,7 +67,7 @@ export class ForkDeck {
       return { deck, notes, cards };
     }
     const pkg = await this.deps.catalog.download(id);
-    const cards = buildCards(pkg.notes, templates ?? pkg.templates, now, () => this.nextId<CardId>());
+    const cards = buildCards(pkg.notes, templates ?? pkg.templates, this.deps.handwriting, now, () => this.nextId<CardId>());
     return { deck: pkg.deck, notes: pkg.notes, cards };
   }
 

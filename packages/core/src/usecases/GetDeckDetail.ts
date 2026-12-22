@@ -4,6 +4,8 @@ import type { Note } from '../cards/Note';
 import type { CatalogGateway } from '../catalog/CatalogGateway';
 import type { Deck } from '../decks/Deck';
 import type { DeckRepository } from '../decks/DeckRepository';
+import type { HandwritingLibrary } from '../exercises/HandwritingLibrary';
+import { modesFor } from '../exercises/studyModes';
 import type { DeckOverview } from '../progress/DeckOverview';
 import type { DeckId } from '../shared/ids';
 import type { GetDeckOverviews } from './GetDeckOverviews';
@@ -11,8 +13,10 @@ import type { GetDeckOverviews } from './GetDeckOverviews';
 export interface DeckDetail {
   deck: Deck;
   noteCount: number;
-  /** Modos disponíveis: os do deck adicionado ou os oferecidos pelo catálogo. */
+  /** Modos em uso no deck adicionado ou, antes disso, os sugeridos pelo catálogo. */
   templates: CardTemplate[];
+  /** Todos os modos que o conteúdo permite. */
+  available: CardTemplate[];
   preview: string[];
   /** null = ainda não está no dispositivo. */
   overview: DeckOverview | null;
@@ -28,6 +32,7 @@ export class GetDeckDetail {
       decks: DeckRepository;
       notes: NoteRepository;
       catalog: CatalogGateway;
+      handwriting: HandwritingLibrary;
       overviews: GetDeckOverviews;
     },
   ) {}
@@ -38,11 +43,15 @@ export class GetDeckDetail {
 
     const notes = await this.deps.notes.findByDeck(deckId);
     const overview = await this.deps.overviews.overview(deck);
-    return { deck, noteCount: notes.length, templates: overview.templates, preview: previewOf(notes), overview };
+    return { deck, ...this.contentOf(notes), templates: overview.templates, overview };
   }
 
   private async fromCatalog(deckId: DeckId): Promise<DeckDetail> {
     const { deck, notes, templates } = await this.deps.catalog.download(deckId);
-    return { deck, noteCount: notes.length, templates, preview: previewOf(notes), overview: null };
+    return { deck, ...this.contentOf(notes), templates, overview: null };
+  }
+
+  private contentOf(notes: Note[]) {
+    return { noteCount: notes.length, available: modesFor(notes, this.deps.handwriting), preview: previewOf(notes) };
   }
 }

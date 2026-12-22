@@ -21,6 +21,8 @@ export interface SeedDeck {
   description: string;
   category: DeckCategory;
   tags: string[];
+  /** Modos sugeridos ao adicionar; os demais o usuário liga no detalhe do deck. */
+  templates?: CardTemplate[];
   entries: SeedEntry[];
 }
 
@@ -28,7 +30,7 @@ const TEMPLATES: CardTemplate[] = ['recognition', 'recall'];
 const SEED_DATE = new Date('2026-01-01T00:00:00Z');
 
 /** Transforma a lista compacta do seed num pacote oficial do catálogo. */
-export function officialPackage({ id, entries, ...info }: SeedDeck): DeckPackage {
+export function officialPackage({ id, entries, templates = TEMPLATES, ...info }: SeedDeck): DeckPackage {
   const deckId = id as DeckId;
   return {
     deck: {
@@ -49,6 +51,6 @@ export function officialPackage({ id, entries, ...info }: SeedDeck): DeckPackage
       fields: { expression, reading, meaning, extra },
       tags: [],
     })),
-    templates: TEMPLATES,
+    templates,
   };
 }

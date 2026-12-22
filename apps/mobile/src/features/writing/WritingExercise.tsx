@@ -1,0 +1,108 @@
+import { writingRating } from '@hitaru/core';
+import { Button, Text, makeStyles } from '@hitaru/ui';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { FeedbackBox } from '@/components/FeedbackBox';
+import { Screen } from '@/components/Screen';
+import type { ExerciseProps } from '@/features/study/exercise';
+import { plural } from '@/shared/format';
+import { feedbackOf } from './feedback';
+import { useWriting } from './useWriting';
+import { WritingPad } from './WritingPad';
+
+type Writing = ReturnType<typeof useWriting>;
+
+export function WritingExercise({ item, header, onRate }: ExerciseProps) {
+  const writing = useWriting(item);
+  const [drawing, setDrawing] = useState(false);
+  const { current, strokes, grade } = writing;
+  const finish = () => onRate(writingRating(writing.mistakes, writing.guided, item.card.srs.phase));
+
+  return (
+    <Screen
+      edges={['top', 'bottom']}
+      scrollEnabled={!drawing}
+      footer={<Actions writing={writing} onFinish={finish} onGiveUp={() => onRate('again')} />}
+    >
+      {header}
+      <Prompt writing={writing} item={item} />
+      <WritingPad
+        label={`Traço ${writing.nextStroke} de ${current.paths.length}`}
+        disabled={!!grade?.complete}
+        guide={writing.guide ? current.paths : []}
+        strokes={strokes}
+        wrongFrom={grade?.mistake?.index ?? null}
+        start={writing.start}
+        onStroke={writing.draw}
+        onDrawing={setDrawing}
+      />
+      {grade ? <FeedbackBox {...feedbackOf(grade)} /> : null}
+      <Tools writing={writing} />
+    </Screen>
+  );
+}
+
+function Prompt({ writing, item }: { writing: Writing; item: ExerciseProps['item'] }) {
+  const styles = useStyles();
+  const { characters, index, current } = writing;
+  const { meaning, reading } = item.note.fields;
+  const written = characters.slice(0, index).map((c) => c.char).join('');
+  const position = characters.length > 1 ? `${index + 1}º de ${characters.length} caracteres · ` : '';
+  return (
+    <View style={styles.prompt}>
+      <Text variant="caption" color="textMuted">
+        Escreva em japonês
+      </Text>
+      <Text variant="title" accessibilityRole="header" style={styles.center}>
+        {meaning}
+      </Text>
+      <Text color="textMuted" style={styles.center}>
+        {reading} · {position}
+        {plural(current.paths.length, 'traço', 'traços')}
+      </Text>
+      {written ? <Text variant="glyph">{written}＿</Text> : null}
+    </View>
+  );
+}
+
+function Tools({ writing }: { writing: Writing }) {
+  const styles = useStyles();
+  const { strokes, grade, guide } = writing;
+  const locked = strokes.length === 0 || !!grade?.complete;
+  return (
+    <View style={styles.tools}>
+      <View style={styles.tool}>
+        <Button title="Desfazer" variant="secondary" disabled={locked} onPress={writing.undo} />
+      </View>
+      <View style={styles.tool}>
+        <Button title="Limpar" variant="secondary" disabled={locked} onPress={writing.clear} />
+      </View>
+      <View style={styles.tool}>
+        <Button title={guide ? 'Sem guia' : 'Guia'} variant="secondary" onPress={writing.toggleGuide} />
+      </View>
+    </View>
+  );
+}
+
+function Actions({ writing, onFinish, onGiveUp }: { writing: Writing; onFinish: () => void; onGiveUp: () => void }) {
+  if (writing.grade?.complete) {
+    return writing.isLast ? (
+      <Button title="Continuar" size="lg" onPress={onFinish} />
+    ) : (
+      <Button title="Próximo caractere" size="lg" onPress={writing.next} />
+    );
+  }
+  return (
+    <>
+      <Button title="Verificar" size="lg" disabled={writing.strokes.length === 0 || !!writing.grade} onPress={writing.verify} />
+      {writing.mistakes > 0 ? <Button title="Rever este card depois" variant="ghost" onPress={onGiveUp} /> : null}
+    </>
+  );
+}
+
+const useStyles = makeStyles((t) => ({
+  prompt: { alignItems: 'center', gap: t.spacing(1) },
+  center: { textAlign: 'center' },
+  tools: { flexDirection: 'row', gap: t.spacing(2) },
+  tool: { flex: 1 },
+}));

@@ -2,7 +2,8 @@ import type { CardId, DeckId, NoteId } from '../shared/ids';
 import type { SrsState } from '../review/SrsState';
 
 /** Cada modo de estudo é um card separado, com agendamento próprio. */
-export type CardTemplate = 'recognition' | 'recall' | 'writing';
+export const CARD_TEMPLATES = ['recognition', 'recall', 'writing', 'speaking', 'building'] as const;
+export type CardTemplate = (typeof CARD_TEMPLATES)[number];
 
 export interface Card {
   id: CardId;

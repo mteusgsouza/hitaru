@@ -9,14 +9,16 @@ export interface ScreenProps {
   footer?: ReactNode;
   /** Telas fora das abas precisam também da borda inferior. */
   edges?: Edge[];
+  /** Desligue enquanto o dedo desenha, para a tela não rolar junto. */
+  scrollEnabled?: boolean;
 }
 
 /** Moldura das telas: área segura, rolagem e largura de leitura na web. */
-export function Screen({ children, footer, edges = ['top'] }: ScreenProps) {
+export function Screen({ children, footer, edges = ['top'], scrollEnabled = true }: ScreenProps) {
   const styles = useStyles();
   return (
     <SafeAreaView edges={edges} style={styles.root}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <ScrollView scrollEnabled={scrollEnabled} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.column}>{children}</View>
       </ScrollView>
       {footer ? (

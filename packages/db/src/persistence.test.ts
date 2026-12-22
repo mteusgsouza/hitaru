@@ -79,3 +79,14 @@ it('quem já tinha o schema 003 ganha o perfil sem perder dados', async () => {
   expect(await learner.load()).toBeNull();
   db.close();
 });
+
+it('quem já tinha o schema 004 ganha os simulados sem perder dados', async () => {
+  const db = openNodeDatabase();
+  await migrate(db, MIGRATIONS.slice(0, 4));
+  await db.run("INSERT INTO learner_profile VALUES ('local', 'n4', 0)", []);
+
+  const { learner, exams } = await createSqliteRepositories(db);
+  expect((await learner.load())?.declaredLevel).toBe('n4');
+  expect(await exams.findByLevel('N5')).toEqual([]);
+  db.close();
+});

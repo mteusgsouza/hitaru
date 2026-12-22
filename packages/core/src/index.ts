@@ -34,6 +34,17 @@ export * from './profile/SkillEstimate';
 export type * from './profile/repositories';
 export type { EvolutionPeriod } from './profile/evolution';
 
+export type * from './exercises/HandwritingLibrary';
+export type * from './exercises/SpeechRecognizer';
+export * from './exercises/matchesAnswer';
+export * from './exercises/buildSentence';
+export * from './exercises/exerciseRating';
+export * from './exercises/studyModes';
+
+export * from './jlpt/sections';
+export * from './jlpt/MockExam';
+export * from './jlpt/dailyPlan';
+
 export * from './review/session';
 export * from './progress/DeckOverview';
 export * from './progress/streak';
@@ -47,6 +58,10 @@ export * from './usecases/GetTodaySummary';
 export * from './usecases/SearchCatalog';
 export * from './usecases/SetNewCardScope';
 export * from './usecases/AddCatalogDeck';
+export * from './usecases/AddStudyMode';
+export * from './usecases/GetJlptDashboard';
+export * from './usecases/StartMockExam';
+export * from './usecases/SubmitMockExam';
 export * from './usecases/AnswerCard';
 export * from './usecases/ForkDeck';
 export * from './usecases/GetStudyQueue';

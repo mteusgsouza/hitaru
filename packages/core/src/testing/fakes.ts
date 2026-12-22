@@ -43,11 +43,12 @@ export class FakeScheduler implements SrsScheduler {
   }
 }
 
-function matchesQuery(deck: Deck, { text, category, officialOnly }: CatalogQuery): boolean {
+function matchesQuery(deck: Deck, { text, category, tag, officialOnly }: CatalogQuery): boolean {
   const haystack = [deck.title, deck.description, ...deck.tags].join(' ').toLowerCase();
   return (
     haystack.includes(text?.trim().toLowerCase() ?? '') &&
     (!category || deck.category === category) &&
+    (!tag || deck.tags.includes(tag)) &&
     (!officialOnly || deck.origin.kind === 'official')
   );
 }

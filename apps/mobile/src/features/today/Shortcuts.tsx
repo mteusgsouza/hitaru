@@ -1,16 +1,23 @@
 import type { NextTraining } from '@hitaru/core';
-import { Card, Icon, Text, makeStyles, type IconName } from '@hitaru/ui';
+import { Card, Icon, ListItem, Text, makeStyles, type IconName } from '@hitaru/ui';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { formatDay } from '@/shared/format';
 
-export function Shortcuts() {
+const write = () => router.push({ pathname: '/study', params: { mode: 'writing' } });
+const explore = () => router.push('/explore');
+
+/** `canWrite`: algum deck já usa o modo de escrita. */
+export function Shortcuts({ canWrite }: { canWrite: boolean }) {
   const styles = useStyles();
   return (
-    <View style={styles.row}>
-      <Shortcut icon="pencil" title="Escrever kanji" hint="Em breve" />
-      <Shortcut icon="immersion" title="Registrar imersão" hint="O que você viu hoje" onPress={() => router.push('/entry/form')} />
-    </View>
+    <>
+      <View style={styles.row}>
+        <Shortcut icon="pencil" title="Escrever kanji" hint={canWrite ? 'Traço a traço' : 'Escolha um deck'} onPress={canWrite ? write : explore} />
+        <Shortcut icon="immersion" title="Registrar imersão" hint="O que você viu hoje" onPress={() => router.push('/entry/form')} />
+      </View>
+      <ListItem glyph="試" title="JLPT" meta="Prontidão, plano do dia e simulado" onPress={() => router.push('/jlpt')} />
+    </>
   );
 }
 

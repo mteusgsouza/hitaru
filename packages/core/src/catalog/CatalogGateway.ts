@@ -25,6 +25,8 @@ export interface DeckPackage {
 export interface CatalogQuery {
   text?: string;
   category?: DeckCategory;
+  /** Etiqueta exata, ex.: "n5". */
+  tag?: string;
   officialOnly?: boolean;
 }
 

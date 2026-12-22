@@ -26,7 +26,14 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "O Hitaru usa o microfone para ouvir suas respostas no modo Falar.",
+          "speechRecognitionPermission": "O Hitaru reconhece sua fala em japonês para conferir a resposta."
+        }
+      ]
     ]
   }
 }

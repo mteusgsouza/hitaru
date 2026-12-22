@@ -33,7 +33,8 @@ export function GoalList({ summary }: { summary: ProfileSummary }) {
         meta={formatMinutes(week.totalMinutes)} progress={week.totalMinutes / week.goalMinutes}
         onPress={() => router.push('/diary')} />
       {goals.map((item) => (
-        <GoalRow key={item.goal.kind === 'interest' ? item.goal.interest : item.goal.kind} {...rowOf(item)} onPress={edit} />
+        <GoalRow key={item.goal.kind === 'interest' ? item.goal.interest : item.goal.kind} {...rowOf(item)}
+          onPress={item.goal.kind === 'jlpt' ? () => router.push('/jlpt') : edit} />
       ))}
     </>
   );

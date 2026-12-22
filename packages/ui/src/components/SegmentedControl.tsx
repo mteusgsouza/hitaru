@@ -11,6 +11,7 @@ export interface SegmentedControlProps<T extends string> {
 const useStyles = makeStyles((t) => ({
   track: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 2,
     padding: 3,
     borderRadius: t.radii.sm,

@@ -13,13 +13,12 @@ import { formatInterval } from '@/shared/format';
 interface SessionState {
   queue: StudyItem[] | null;
   index: number;
-  revealed: boolean;
 }
 
-/** Uma sessão de flashcards num único modo. A fila é montada uma vez, ao abrir. */
+/** Uma sessão de estudo num único modo. A fila é montada uma vez, ao abrir. */
 export function useStudySession(template: CardTemplate, deckId?: DeckId) {
   const { getStudySession, answerCard, scheduler, clock } = useServices();
-  const [state, setState] = useState<SessionState>({ queue: null, index: 0, revealed: false });
+  const [state, setState] = useState<SessionState>({ queue: null, index: 0 });
   const [error, setError] = useState<string | null>(null);
   const shownAt = useRef(0);
   const answering = useRef(false);
@@ -29,7 +28,7 @@ export function useStudySession(template: CardTemplate, deckId?: DeckId) {
     getStudySession.execute({ template, deckId }).then(
       (queue) => {
         shownAt.current = clock.now().getTime();
-        if (active) setState({ queue, index: 0, revealed: false });
+        if (active) setState({ queue, index: 0 });
       },
       (e) => active && setError(errorMessage(e)),
     );
@@ -38,7 +37,7 @@ export function useStudySession(template: CardTemplate, deckId?: DeckId) {
     };
   }, [getStudySession, clock, template, deckId]);
 
-  const { queue, index, revealed } = state;
+  const { queue, index } = state;
   const item = queue?.[index] ?? null;
 
   const rate = useCallback(
@@ -50,7 +49,7 @@ export function useStudySession(template: CardTemplate, deckId?: DeckId) {
         const card = await answerCard.execute({ cardId: item.card.id, rating, durationMs: now.getTime() - shownAt.current });
         const repeat = shouldRepeatInSession(card, now) ? [{ ...item, card }] : [];
         shownAt.current = clock.now().getTime();
-        setState((s) => ({ queue: [...(s.queue ?? []), ...repeat], index: s.index + 1, revealed: false }));
+        setState((s) => ({ queue: [...(s.queue ?? []), ...repeat], index: s.index + 1 }));
         setError(null);
       } catch (e) {
         setError(errorMessage(e));
@@ -66,8 +65,6 @@ export function useStudySession(template: CardTemplate, deckId?: DeckId) {
     item,
     index,
     total: queue?.length ?? 0,
-    revealed,
-    reveal: () => setState((s) => ({ ...s, revealed: true })),
     intervals: item ? previewLabels(scheduler.preview(item.card.srs, clock.now()), clock.now()) : null,
     rate,
     error,

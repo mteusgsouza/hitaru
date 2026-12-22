@@ -6,6 +6,7 @@ import type {
   ImmersionSettingsRepository,
   PhraseRepository,
 } from '../../immersion/repositories';
+import type { MockExamRepository } from '../../jlpt/MockExam';
 import type { GoalRepository, LearnerProfileRepository } from '../../profile/repositories';
 import type { ReviewLogRepository } from '../../review/ReviewLog';
 import type { UnitOfWork } from '../../shared/UnitOfWork';
@@ -23,6 +24,7 @@ export interface Repositories {
   settings: ImmersionSettingsRepository;
   goals: GoalRepository;
   learner: LearnerProfileRepository;
+  exams: MockExamRepository;
   unitOfWork: UnitOfWork;
 }
 

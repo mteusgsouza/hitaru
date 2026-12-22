@@ -2,6 +2,7 @@ import type { DeckPackage } from '@hitaru/core';
 import { officialPackage } from './buildDeck';
 import { GRAMMAR_ENTRIES, KANJI_ENTRIES, VOCABULARY_ENTRIES } from './content';
 import { KANA_ENTRIES } from './kana';
+import { SENTENCE_ENTRIES } from './sentences';
 
 /** Catálogo oficial de desenvolvimento (o remoto chega na etapa 08). */
 export function seedCatalog(): DeckPackage[] {
@@ -27,8 +28,17 @@ export function seedCatalog(): DeckPackage[] {
       title: 'Vocabulário Core 2k',
       description: 'Palavras do dia a dia com frases de exemplo',
       category: 'vocabulary',
-      tags: ['core', 'palavras'],
+      tags: ['core', 'palavras', 'n5'],
       entries: VOCABULARY_ENTRIES,
+    }),
+    officialPackage({
+      id: 'official-sentences-n5',
+      title: 'Frases do dia a dia N5',
+      description: 'Partículas e ordem das palavras, montando frases',
+      category: 'grammar',
+      tags: ['jlpt', 'n5', 'frases'],
+      templates: ['recognition', 'building'],
+      entries: SENTENCE_ENTRIES,
     }),
     officialPackage({
       id: 'official-grammar-n4',
