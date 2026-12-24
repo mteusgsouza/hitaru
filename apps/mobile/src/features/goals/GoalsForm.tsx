@@ -1,7 +1,7 @@
 import { INTERESTS, JLPT_LEVELS, type Interest } from '@hitaru/core';
 import { Chip, Text, TextField, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
-import { ChipGroup } from '@/features/entry/ChipGroup';
+import { ChipGroup } from '@/components/ChipGroup';
 import { INTEREST_LABELS } from '@/shared/profileLabels';
 import type { GoalsDraft } from './goalsDraft';
 

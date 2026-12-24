@@ -1,18 +1,18 @@
 import type { CardTemplate, DeckId, ReviewLog, ReviewLogRepository } from '@hitaru/core';
 import type { SqlDatabase } from '../database';
 import { reviewLogFromRow, reviewLogToRow, type ReviewLogRow } from '../mappers/reviewLog';
-import { inList, listParam } from '../sql';
+import { inList, insert, listParam } from '../sql';
 
 export class SqliteReviewLogRepository implements ReviewLogRepository {
   constructor(private readonly db: SqlDatabase) {}
 
-  async append(log: ReviewLog): Promise<void> {
-    const row = reviewLogToRow(log);
-    const columns = Object.keys(row);
-    await this.db.run(
-      `INSERT INTO review_logs (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`,
-      Object.values(row),
-    );
+  append = (log: ReviewLog) => this.appendMany([log]);
+
+  appendMany = (logs: ReviewLog[]) => insert(this.db, 'review_logs', logs.map(reviewLogToRow));
+
+  async findByDeck(deckId: DeckId): Promise<ReviewLog[]> {
+    const rows = await this.db.all<ReviewLogRow>('SELECT * FROM review_logs WHERE deck_id = ? ORDER BY rowid', [deckId]);
+    return rows.map(reviewLogFromRow);
   }
 
   async listSince(since: Date): Promise<ReviewLog[]> {

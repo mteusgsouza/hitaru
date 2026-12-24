@@ -90,3 +90,16 @@ it('quem já tinha o schema 004 ganha os simulados sem perder dados', async () =
   expect(await exams.findByLevel('N5')).toEqual([]);
   db.close();
 });
+
+it('quem já tinha o schema 005 ganha a ligação com o Anki sem perder o histórico', async () => {
+  const db = openNodeDatabase();
+  await migrate(db, MIGRATIONS.slice(0, 5));
+  await db.run("INSERT INTO review_logs VALUES ('c', 'd', 'good', 'recognition', 'new', 5, 900)", []);
+
+  const { reviewLogs, anki } = await createSqliteRepositories(db);
+  const [log] = await reviewLogs.listSince(new Date(0));
+  expect(log).toMatchObject({ durationMs: 900, rating: 'good' });
+  expect(log).not.toHaveProperty('intervalMs');
+  expect(await anki.findCards(log!.deckId)).toEqual([]);
+  db.close();
+});

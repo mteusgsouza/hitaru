@@ -45,6 +45,7 @@ export class AnswerCard {
       phaseBefore: card.srs.phase,
       reviewedAt: now,
       durationMs,
+      intervalMs: updated.srs.due.getTime() - now.getTime(),
     });
     return updated;
   }

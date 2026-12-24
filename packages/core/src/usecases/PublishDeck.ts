@@ -1,7 +1,7 @@
 import type { CatalogGateway } from '../catalog/CatalogGateway';
 import type { CardTemplate } from '../cards/Card';
 import type { NoteRepository } from '../cards/CardRepository';
-import { canEdit, type Deck } from '../decks/Deck';
+import { canEdit, canPublish, type Deck } from '../decks/Deck';
 import type { DeckRepository } from '../decks/DeckRepository';
 import type { Clock } from '../shared/clock';
 import { ForbiddenError, NotFoundError } from '../shared/errors';
@@ -28,6 +28,7 @@ export class PublishDeck {
     const deck = await this.deps.decks.findById(deckId);
     if (!deck) throw new NotFoundError('Deck', deckId);
     if (!canEdit(deck, userId)) throw new ForbiddenError('Só o dono pode publicar este deck.');
+    if (!canPublish(deck)) throw new ForbiddenError('Decks importados do Anki não podem ser publicados.');
 
     const published: Deck = {
       ...deck,

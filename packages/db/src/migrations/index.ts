@@ -3,9 +3,17 @@ import { immersionSchema } from './002_immersion';
 import { challengesSchema } from './003_challenges';
 import { profileSchema } from './004_profile';
 import { examsSchema } from './005_exams';
+import { ankiSchema } from './006_anki';
 
 /**
  * Um arquivo por versão: a posição na lista é a versão do schema.
  * Nunca edite uma migração já publicada; acrescente a próxima.
  */
-export const MIGRATIONS: readonly string[] = [initialSchema, immersionSchema, challengesSchema, profileSchema, examsSchema];
+export const MIGRATIONS: readonly string[] = [
+  initialSchema,
+  immersionSchema,
+  challengesSchema,
+  profileSchema,
+  examsSchema,
+  ankiSchema,
+];

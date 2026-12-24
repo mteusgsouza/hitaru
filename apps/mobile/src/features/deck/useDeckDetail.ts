@@ -59,6 +59,7 @@ export function useDeckDetail(deckId: DeckId) {
 
   return {
     detail,
+    reload,
     error: actionError ?? error,
     busy,
     offered,

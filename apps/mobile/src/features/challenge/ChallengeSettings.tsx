@@ -1,6 +1,6 @@
 import { CHALLENGES_PER_LEVEL, MAX_WEEKLY_CHALLENGES, type ImmersionSettings } from '@hitaru/core';
 import { ToggleRow } from '@hitaru/ui';
-import { ChipGroup } from '@/features/entry/ChipGroup';
+import { ChipGroup } from '@/components/ChipGroup';
 import { LEVEL_OPTIONS } from '@/shared/immersionLabels';
 
 const DEFAULT_COUNT = 'level';

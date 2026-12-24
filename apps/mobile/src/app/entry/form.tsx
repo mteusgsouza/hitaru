@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { BackHeader, goBack } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
-import { ChipGroup } from '@/features/entry/ChipGroup';
+import { ChipGroup } from '@/components/ChipGroup';
 import type { EntryDraft } from '@/features/entry/entryDraft';
 import { useEntryForm } from '@/features/entry/useEntryForm';
 import { COMPREHENSION_OPTIONS, KIND_LABELS, KINDS } from '@/shared/immersionLabels';

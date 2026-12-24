@@ -1,3 +1,4 @@
+import type { AnkiLinkRepository } from '../../anki/links';
 import type { CardRepository, NoteRepository } from '../../cards/CardRepository';
 import type { DeckRepository } from '../../decks/DeckRepository';
 import type {
@@ -24,6 +25,7 @@ export interface Repositories {
   settings: ImmersionSettingsRepository;
   goals: GoalRepository;
   learner: LearnerProfileRepository;
+  anki: AnkiLinkRepository;
   exams: MockExamRepository;
   unitOfWork: UnitOfWork;
 }

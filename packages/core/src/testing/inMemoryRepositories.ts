@@ -22,6 +22,10 @@ export class InMemoryDeckRepository extends Store<Deck> implements DeckRepositor
 
 export class InMemoryNoteRepository extends Store<Note> implements NoteRepository {
   findByDeck = async (deckId: DeckId) => this.where((n) => n.deckId === deckId);
+  findByGuids = async (guids: string[]) => {
+    const wanted = new Set(guids);
+    return this.where((n) => wanted.has(n.guid));
+  };
   saveMany = (notes: Note[]) => this.putMany(notes);
 }
 
@@ -42,6 +46,8 @@ export class InMemoryCardRepository extends Store<Card> implements CardRepositor
 export class InMemoryReviewLogRepository implements ReviewLogRepository {
   readonly logs: ReviewLog[] = [];
   append = async (log: ReviewLog) => void this.logs.push(log);
+  appendMany = async (logs: ReviewLog[]) => logs.forEach((log) => this.logs.push(log));
+  findByDeck = async (deckId: DeckId) => this.logs.filter((l) => l.deckId === deckId);
   listSince = async (since: Date) => this.logs.filter((l) => l.reviewedAt >= since);
   countNewIntroduced = async (deckIds: DeckId[], since: Date, template?: CardTemplate) =>
     this.logs.filter(

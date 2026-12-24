@@ -1,4 +1,5 @@
 import type { TransactionalRepositories, UnitOfWork } from '../shared/UnitOfWork';
+import { InMemoryAnkiLinkRepository } from './inMemoryAnki';
 import { InMemoryImmersionSettingsRepository, InMemoryPhraseRepository } from './inMemoryImmersion';
 import { InMemoryGoalRepository, InMemoryLearnerProfileRepository } from './inMemoryProfile';
 import {
@@ -18,6 +19,7 @@ export interface InMemoryTransactionalRepositories {
   settings: InMemoryImmersionSettingsRepository;
   goals: InMemoryGoalRepository;
   learner: InMemoryLearnerProfileRepository;
+  anki: InMemoryAnkiLinkRepository;
 }
 
 /** Cópia de um repositório: devolve a cópia e o que aplica as mudanças dela no original. */
@@ -32,6 +34,16 @@ function forkLogs(real: InMemoryReviewLogRepository) {
   copy.logs.push(...real.logs);
   const start = copy.logs.length;
   return { copy, commit: () => void real.logs.push(...copy.logs.slice(start)) };
+}
+
+function forkLinks(real: InMemoryAnkiLinkRepository) {
+  const copy = new InMemoryAnkiLinkRepository();
+  const parts = [
+    fork(real.sources, copy.sources),
+    fork(real.notes, copy.notes),
+    fork(real.cards, copy.cards),
+  ];
+  return { copy, commit: () => parts.forEach((p) => p.commit()) };
 }
 
 /** Repositório de um campo só: aplica apenas se a unidade o trocou. */
@@ -72,6 +84,7 @@ export class InMemoryUnitOfWork implements UnitOfWork {
     const reviewLogs = forkLogs(this.real.reviewLogs);
     const phrases = fork(this.real.phrases, new InMemoryPhraseRepository());
 
+    const anki = forkLinks(this.real.anki);
     const [settings, goals, learner] = forkProfile(this.real);
 
     const value = await work({
@@ -83,8 +96,9 @@ export class InMemoryUnitOfWork implements UnitOfWork {
       settings: settings.copy,
       goals: goals.copy,
       learner: learner.copy,
+      anki: anki.copy,
     });
-    [decks, notes, cards, reviewLogs, phrases, settings, goals, learner].forEach((f) => f.commit());
+    [decks, notes, cards, reviewLogs, phrases, settings, goals, learner, anki].forEach((f) => f.commit());
     return value;
   }
 }

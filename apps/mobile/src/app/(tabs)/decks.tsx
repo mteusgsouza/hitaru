@@ -29,6 +29,7 @@ export default function MyDecksScreen() {
         />
       ) : null}
       {decks?.map((overview) => <DeckRow key={overview.deck.id} overview={overview} />)}
+      <Button title="Importar .apkg" variant="secondary" onPress={() => router.push('/anki-import')} />
     </Screen>
   );
 }

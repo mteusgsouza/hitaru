@@ -8,6 +8,7 @@ export interface ReviewLogRow {
   phase_before: string;
   reviewed_at: number;
   duration_ms: number;
+  interval_ms: number | null;
 }
 
 export function reviewLogToRow(log: ReviewLog): ReviewLogRow {
@@ -19,6 +20,7 @@ export function reviewLogToRow(log: ReviewLog): ReviewLogRow {
     phase_before: log.phaseBefore,
     reviewed_at: log.reviewedAt.getTime(),
     duration_ms: log.durationMs,
+    interval_ms: log.intervalMs ?? null,
   };
 }
 
@@ -31,5 +33,6 @@ export function reviewLogFromRow(row: ReviewLogRow): ReviewLog {
     phaseBefore: row.phase_before as SrsPhase,
     reviewedAt: new Date(row.reviewed_at),
     durationMs: row.duration_ms,
+    ...(row.interval_ms === null ? {} : { intervalMs: row.interval_ms }),
   };
 }

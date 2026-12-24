@@ -1,4 +1,5 @@
 import { describe } from 'vitest';
+import { ankiContract } from './anki';
 import { cardContract } from './cards';
 import { contentContract } from './content';
 import { examContract } from './exams';
@@ -19,6 +20,7 @@ export function describeRepositoryContract(name: string, make: MakeRepositories)
     immersionContract(make);
     profileContract(make);
     examContract(make);
+    ankiContract(make);
     unitOfWorkContract(make);
   });
 }

@@ -14,5 +14,7 @@ export interface CardRepository {
 
 export interface NoteRepository {
   findByDeck(deckId: DeckId): Promise<Note[]>;
+  /** Notas já no dispositivo, em qualquer deck, com um destes GUIDs. */
+  findByGuids(guids: string[]): Promise<Note[]>;
   saveMany(notes: Note[]): Promise<void>;
 }

@@ -1,6 +1,7 @@
 import type { UnitOfWork } from '@hitaru/core';
 import type { SqlDatabase } from './database';
 import { migrate } from './migrate';
+import { SqliteAnkiLinkRepository } from './repositories/SqliteAnkiLinkRepository';
 import { SqliteCardRepository } from './repositories/SqliteCardRepository';
 import { SqliteChallengeRepository } from './repositories/SqliteChallengeRepository';
 import { SqliteGoalRepository } from './repositories/SqliteGoalRepository';
@@ -25,6 +26,7 @@ const transactional = (db: SqlDatabase) => ({
   settings: new SqliteImmersionSettingsRepository(db),
   goals: new SqliteGoalRepository(db),
   learner: new SqliteLearnerProfileRepository(db),
+  anki: new SqliteAnkiLinkRepository(db),
 });
 
 /** Atualiza o schema e devolve todos os repositórios sobre o banco. */

@@ -2,10 +2,11 @@ import type { DeckId, UserId } from '../shared/ids';
 
 export type DeckVisibility = 'private' | 'public';
 
-/** De onde o deck veio: catálogo oficial, criado do zero ou derivado de outro. */
+/** De onde o deck veio: catálogo oficial, criado do zero, trazido do Anki ou derivado de outro. */
 export type DeckOrigin =
   | { kind: 'official' }
   | { kind: 'original' }
+  | { kind: 'imported' }
   | { kind: 'fork'; parentDeckId: DeckId; parentVersion: number };
 
 export type DeckCategory = 'kana' | 'kanji' | 'vocabulary' | 'grammar' | 'other';
@@ -37,6 +38,9 @@ export interface Deck {
 }
 
 export const DEFAULT_LIMITS: DeckLimits = { newPerDay: 10, newScope: 'mode', reviewsPerDay: 200 };
+
+/** Decks trazidos do Anki podem ter conteúdo de terceiros: ficam só no aparelho do usuário. */
+export const canPublish = (deck: Deck): boolean => deck.origin.kind !== 'imported';
 
 export function canEdit(deck: Deck, userId: UserId): boolean {
   return deck.ownerId === userId;

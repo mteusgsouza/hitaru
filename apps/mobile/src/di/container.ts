@@ -30,7 +30,14 @@ import {
   GetLearnerProfile,
   GetProfileSummary,
   SetGoals,
+  PreviewAnkiImport,
+  ImportAnkiPackage,
+  ExportAnkiDeck,
+  SyncAnkiDeck,
   systemClock,
+  type AnkiClient,
+  type AnkiPackageCodec,
+  type FileExchange,
   type CardRepository,
   type CatalogGateway,
   type ChallengeRepository,
@@ -75,6 +82,10 @@ export interface Adapters {
   corrector: SentenceCorrector;
   catalog: CatalogGateway;
   reminders: ReminderScheduler;
+  ankiCodec: AnkiPackageCodec;
+  /** null = não há Anki para sincronizar neste aparelho. */
+  ankiClient: AnkiClient | null;
+  files: FileExchange;
   scheduler: SrsScheduler;
   ids: IdGenerator;
   unitOfWork: UnitOfWork;
@@ -92,6 +103,7 @@ export function createServices(adapters: Adapters, clock: Clock = systemClock) {
     ...immersionServices(deps),
     ...profileServices(deps),
     ...jlptServices(deps, overviews),
+    ...ankiServices(deps),
     getWeeklyChallenge,
     submitChallengeSentence: new SubmitChallengeSentence({ ...deps, challenge: getWeeklyChallenge }),
     addCatalogDeck: new AddCatalogDeck(deps),
@@ -145,6 +157,18 @@ function jlptServices(deps: Adapters & { clock: Clock }, overviews: GetDeckOverv
     getJlptDashboard: new GetJlptDashboard({ ...deps, estimate, overviews }),
     startMockExam: new StartMockExam(deps),
     submitMockExam: new SubmitMockExam(deps),
+  };
+}
+
+function ankiServices(deps: Adapters & { clock: Clock }) {
+  return {
+    previewAnkiImport: new PreviewAnkiImport(deps),
+    importAnkiPackage: new ImportAnkiPackage(deps),
+    exportAnkiDeck: new ExportAnkiDeck(deps),
+    syncAnkiDeck: new SyncAnkiDeck(deps),
+    /** Com qual Anki este aparelho sincroniza. */
+    ankiApp: deps.ankiClient?.app ?? null,
+    files: deps.files,
   };
 }
 

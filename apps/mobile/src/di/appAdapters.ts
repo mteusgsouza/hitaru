@@ -1,10 +1,14 @@
+import { createAnkiCodec } from '@hitaru/anki-io';
+import { openExpoSqlite } from '@hitaru/anki-io/expo';
 import { FakeCatalog, FakeDictionary, FakeReminderScheduler, FakeSentenceCorrector } from '@hitaru/core/testing';
 import { createSqliteRepositories } from '@hitaru/db';
 import { openExpoDatabase } from '@hitaru/db/expo';
 import { bundledHandwriting } from '@hitaru/handwriting';
 import { FsrsScheduler } from '@hitaru/srs-fsrs';
 import { randomUUID } from 'expo-crypto';
+import { createAnkiClient } from './ankiClient';
 import type { Adapters } from './container';
+import { fileExchange } from './fileExchange';
 import { seedCatalog } from './seed/catalog';
 import { createSpeechRecognizer } from './speechRecognizer';
 
@@ -19,6 +23,9 @@ async function build(): Promise<Adapters> {
     reminders: new FakeReminderScheduler(),
     handwriting: bundledHandwriting,
     speech: await createSpeechRecognizer(),
+    ankiCodec: createAnkiCodec(openExpoSqlite),
+    ankiClient: createAnkiClient(),
+    files: fileExchange,
     scheduler: await FsrsScheduler.create(),
     ids: { next: randomUUID },
   };

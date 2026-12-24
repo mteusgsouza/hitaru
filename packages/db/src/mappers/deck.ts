@@ -42,7 +42,7 @@ export function deckToRow(deck: Deck): DeckRow {
 }
 
 function originOf(row: DeckRow): DeckOrigin {
-  if (row.origin_kind !== 'fork') return { kind: row.origin_kind as 'official' | 'original' };
+  if (row.origin_kind !== 'fork') return { kind: row.origin_kind as Exclude<DeckOrigin['kind'], 'fork'> };
   return { kind: 'fork', parentDeckId: row.parent_deck_id as DeckId, parentVersion: row.parent_version ?? 1 };
 }
 

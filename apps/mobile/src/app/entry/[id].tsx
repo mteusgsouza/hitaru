@@ -5,7 +5,7 @@ import { BackHeader, SectionHeader } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
 import { AddPhrase } from '@/features/entry/AddPhrase';
-import { ChipGroup } from '@/features/entry/ChipGroup';
+import { ChipGroup } from '@/components/ChipGroup';
 import { DeckTarget } from '@/features/entry/DeckTarget';
 import { PhraseRow } from '@/features/entry/PhraseRow';
 import { useEntry, type EntryState } from '@/features/entry/useEntry';

@@ -15,6 +15,8 @@ import {
   InMemoryImmersionSettingsRepository,
   InMemoryPhraseRepository,
 } from './inMemoryImmersion';
+import { InMemoryAnkiLinkRepository } from './inMemoryAnki';
+import { FakeAnkiClient, FakeAnkiCodec, FakeFiles } from './fakeAnki';
 import { InMemoryMockExamRepository } from './inMemoryExams';
 import { InMemoryGoalRepository, InMemoryLearnerProfileRepository } from './inMemoryProfile';
 import { InMemoryUnitOfWork } from './inMemoryUnitOfWork';
@@ -30,6 +32,7 @@ export function makeTestContext(catalogPackages: DeckPackage[] = []) {
     settings: new InMemoryImmersionSettingsRepository(),
     goals: new InMemoryGoalRepository(),
     learner: new InMemoryLearnerProfileRepository(),
+    anki: new InMemoryAnkiLinkRepository(),
   };
   return {
     ...stored,
@@ -44,6 +47,9 @@ export function makeTestContext(catalogPackages: DeckPackage[] = []) {
     speech: new FakeSpeechRecognizer(),
     reminders: new FakeReminderScheduler(),
     catalog: new FakeCatalog(catalogPackages),
+    ankiCodec: new FakeAnkiCodec(),
+    ankiClient: new FakeAnkiClient(),
+    files: new FakeFiles(),
     scheduler: new FakeScheduler(),
     clock: new FixedClock(new Date(2026, 11, 20, 10, 0)),
     ids: new SequentialIds(),

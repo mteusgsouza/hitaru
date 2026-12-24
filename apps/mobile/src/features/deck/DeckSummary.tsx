@@ -5,7 +5,7 @@ import { percent, plural } from '@/shared/format';
 import { CATEGORY_GLYPHS, CATEGORY_LABELS } from '@/shared/labels';
 
 /** "Minha versão" é só para cópias de outro deck. */
-const ORIGIN_LABELS = { official: 'OFICIAL', original: 'MEU DECK', fork: 'MINHA VERSÃO' };
+const ORIGIN_LABELS = { official: 'OFICIAL', original: 'MEU DECK', imported: 'DO ANKI', fork: 'MINHA VERSÃO' };
 
 export function DeckTitle({ detail }: { detail: DeckDetail }) {
   const styles = useStyles();

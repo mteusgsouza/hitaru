@@ -34,6 +34,13 @@ export * from './profile/SkillEstimate';
 export type * from './profile/repositories';
 export type { EvolutionPeriod } from './profile/evolution';
 
+export type * from './anki/AnkiPackage';
+export type * from './anki/links';
+export type * from './anki/ports';
+export type { FieldMapping } from './anki/fieldMapping';
+export { ankiDay, dateOfAnkiDay } from './anki/days';
+export { isDueInSeconds } from './anki/schedule';
+
 export type * from './exercises/HandwritingLibrary';
 export type * from './exercises/SpeechRecognizer';
 export * from './exercises/matchesAnswer';
@@ -80,3 +87,7 @@ export * from './usecases/EstimateJlptReadiness';
 export * from './usecases/GetEvolution';
 export * from './usecases/GetProfileSummary';
 export * from './usecases/SetGoals';
+export * from './usecases/PreviewAnkiImport';
+export * from './usecases/ImportAnkiPackage';
+export * from './usecases/ExportAnkiDeck';
+export * from './usecases/SyncAnkiDeck';

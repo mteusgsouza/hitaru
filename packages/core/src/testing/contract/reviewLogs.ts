@@ -30,6 +30,15 @@ export function reviewLogContract(make: MakeRepositories): void {
       expect(await reviewLogs.listSince(TODAY)).toEqual([edge, aLog()]);
     });
 
+    it('grava em lote e lista por deck, com o intervalo quando há', async () => {
+      const { reviewLogs } = await make();
+      const logs = [aLog({ intervalMs: 600_000 }), aLog(), aLog({ deckId: 'd2' as DeckId })];
+      await reviewLogs.appendMany(logs);
+      await reviewLogs.appendMany([]);
+
+      expect(await reviewLogs.findByDeck(D1)).toEqual(logs.slice(0, 2));
+    });
+
     it('conta os cards novos por deck e, se pedido, por modo', async () => {
       const { reviewLogs } = await make();
       const logs = [

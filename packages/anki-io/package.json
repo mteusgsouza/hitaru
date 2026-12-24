@@ -1,0 +1,30 @@
+{
+  "name": "@hitaru/anki-io",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Anki: leitura e escrita de .apkg e clientes AnkiConnect e AnkiDroid.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./expo": "./src/expo.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hitaru/core": "workspace:*",
+    "@hitaru/db": "workspace:*",
+    "@noble/hashes": "^2.5.1",
+    "fflate": "^0.8.4",
+    "fzstd": "^0.1.1"
+  },
+  "peerDependencies": {
+    "expo-sqlite": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
