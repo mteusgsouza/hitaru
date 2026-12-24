@@ -1,61 +1,49 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTheme } from '../theme/ThemeProvider';
-import { seaWave } from './seaWave';
+import { Sea, type SeaProps } from './Sea';
+import { SINK, SUNRISE, SUN_HIDDEN } from './seaMotion';
+import { SunGlints } from './SunGlints';
 
-export interface SeaSceneProps {
-  width: number;
-  height: number;
-  /** Altura da linha do mar. */
-  horizon: number;
+export interface SeaSceneProps extends SeaProps {
   /** Raio e centro do sol. */
   radius: number;
   sunX: number;
-  /** Quanto o sol já afundou: 0 = metade à vista, 1 = coberto. Muda com animação. */
+  /** Quanto o sol já afundou: 0 = metade à vista, `SUN_HIDDEN` = sumiu. Muda com animação. */
   sunk?: number;
+  /** A cena começa sem o sol, que nasce devagar até o seu lugar. */
+  sunrise?: boolean;
 }
 
-const SINK_MS = 700;
-
-/** O sol do logo mergulhando no mar. Só decoração. */
-export function SeaScene({ width, height, horizon, radius, sunX, sunk = 0 }: SeaSceneProps) {
+/** O sol do logo mergulhando no mar, com as ondas em movimento. Só decoração. */
+export function SeaScene({ width, height, horizon, radius, sunX, sunk = 0, sunrise = false }: SeaSceneProps) {
   const { colors } = useTheme();
-  const depth = useSharedValue(sunk);
-  useEffect(() => {
-    depth.value = withTiming(sunk, { duration: SINK_MS, easing: Easing.out(Easing.cubic) });
-  }, [depth, sunk]);
+  const depth = useSunDepth(sunk, sunrise);
   const sunStyle = useAnimatedStyle(() => ({ transform: [{ translateY: depth.value * radius }] }));
-  const glints = GLINTS.filter((_, i) => i === 0 || radius > 60);
 
   return (
     <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none"
       style={[styles.scene, { width, height, backgroundColor: colors.sky }]}>
-      <Animated.View style={[styles.layer, { left: sunX - radius, top: horizon - radius, width: radius * 2, height: radius * 2,
+      <Animated.View style={[styles.sun, { left: sunX - radius, top: horizon - radius, width: radius * 2, height: radius * 2,
         borderRadius: radius, backgroundColor: colors.accent }, sunStyle]} />
-      <View style={styles.layer}>
-        <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-          <Path d={seaWave(width, height, { y: horizon, height: 9, length: 130 })} fill={colors.sea} />
-          <Path d={seaWave(width, height, { y: horizon * 1.16 + 18, height: 10, length: 170, shift: -60 })} fill={colors.seaDeep} opacity={0.55} />
-          {glints.map(({ size, opacity }, i) => (
-            <Path key={size} d={`M${sunX - (radius * size) / 2} ${horizon + 22 + i * 17}h${radius * size}`} stroke={colors.accent}
-              strokeWidth={5} strokeLinecap="round" opacity={opacity} />
-          ))}
-        </Svg>
-      </View>
+      <Sea width={width} height={height} horizon={horizon} />
+      <SunGlints depth={depth} horizon={horizon} radius={radius} sunX={sunX} />
     </View>
   );
 }
 
-/** Reflexos do sol na água, cada vez menores. */
-const GLINTS = [
-  { size: 1.25, opacity: 0.9 },
-  { size: 0.8, opacity: 0.6 },
-  { size: 0.4, opacity: 0.35 },
-];
+function useSunDepth(sunk: number, sunrise: boolean) {
+  const reduced = useReducedMotion();
+  const depth = useSharedValue(sunrise && !reduced ? SUN_HIDDEN : sunk);
+  useEffect(() => {
+    // Quem vai embora antes de o sol nascer o vê afundar no tempo normal.
+    depth.value = withTiming(sunk, sunrise && sunk < SUN_HIDDEN ? SUNRISE : SINK);
+  }, [depth, sunk, sunrise]);
+  return depth;
+}
 
 const styles = StyleSheet.create({
   scene: { position: 'absolute', top: 0, left: 0, overflow: 'hidden' },
-  layer: { position: 'absolute', top: 0, left: 0 },
+  sun: { position: 'absolute' },
 });

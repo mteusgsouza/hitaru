@@ -8,6 +8,7 @@ import { SignUpStep } from './SignUpStep';
 import { useAccess, type AccessState } from './useAccess';
 import { useSize } from './useSize';
 import type { AccessStep } from './useSteps';
+import { useSun } from './useSun';
 import { WelcomePanel, WelcomeStep } from './WelcomeStep';
 
 interface AccessScreenProps {
@@ -19,25 +20,25 @@ interface AccessScreenProps {
   onGuest?: () => void;
   /** "Voltar" no primeiro passo. */
   onExit?: () => void;
+  /** A pessoa entrou e a tela está saindo: o sol some no mar. */
+  leaving?: boolean;
 }
 
-/** O sol afunda conforme a pessoa avança. */
-const SUNK: Record<AccessStep, number> = { welcome: 0.12, signUp: 0.1, signIn: 0.1, forgot: 0.35, confirm: 0.65, reset: 0.65 };
-
 /** Entrar, criar conta e recuperar a senha: uma tarefa por tela. */
-export function AccessScreen({ onSignedIn, initial, carriesProgress = false, onGuest, onExit }: AccessScreenProps) {
+export function AccessScreen({ onSignedIn, initial, carriesProgress = false, onGuest, onExit, leaving = false }: AccessScreenProps) {
   const styles = useStyles();
   const access = useAccess(onSignedIn, initial);
   const { size, onLayout } = useSize();
   const { step, position, back } = access;
+  const sun = useSun(step, leaving);
   const wide = size.width >= WIDE_LAYOUT;
   const Layout = wide ? SplitLayout : SheetLayout;
   return (
     <View style={{ flex: 1 }} onLayout={onLayout}>
       {step === 'welcome' && !wide ? (
-        <WelcomeStep access={access} onGuest={onGuest} size={size} />
+        <WelcomeStep access={access} onGuest={onGuest} size={size} {...sun} />
       ) : (
-        <Layout size={size} sunk={SUNK[step]} onBack={position > 0 ? back : onExit}>
+        <Layout size={size} {...sun} onBack={position > 0 ? back : onExit}>
           <StepTransition step={step} position={position} style={styles.step}>
             <Step access={access} carriesProgress={carriesProgress} onGuest={onGuest} />
           </StepTransition>

@@ -1,6 +1,6 @@
 import type { TestContext } from '@hitaru/core/testing';
 import type { Cloud } from '@hitaru/core';
-import { ThemeProvider } from '@hitaru/ui';
+import { SEA_MOTION, ThemeProvider } from '@hitaru/ui';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { Text } from 'react-native';
@@ -33,6 +33,9 @@ function renderGate(ctx: Omit<TestContext, 'cloud'> & { cloud: Cloud | null }) {
   );
 }
 
+/** Quem acaba de entrar espera a água cobrir a tela antes de ver o app. */
+const findAppAfterDive = () => screen.findByText('app', {}, { timeout: SEA_MOTION.flood + 2000 });
+
 const required = () => ({ ...newContext(), guestAccess: false });
 
 it('com conta obrigatória, não há como seguir sem ela: cadastro, código e app', async () => {
@@ -48,7 +51,7 @@ it('com conta obrigatória, não há como seguir sem ela: cadastro, código e ap
   expect(screen.getByText('Reenviar em 1:00')).toBeOnTheScreen();
   await fireEvent.changeText(screen.getByLabelText('Código de 6 dígitos'), '123 456');
   await fireEvent.press(screen.getByText('Confirmar'));
-  expect(await screen.findByText('app')).toBeOnTheScreen();
+  expect(await findAppAfterDive()).toBeOnTheScreen();
 });
 
 it('quem já usava sem conta sabe que o progresso vai junto', async () => {
@@ -73,7 +76,7 @@ it('sem internet abre para quem já entrou, e sair fecha o app e volta para Hoje
 it('onde é permitido, dá para seguir sem conta', async () => {
   await renderGate(newContext());
   await fireEvent.press(await screen.findByText('Continuar sem conta'));
-  expect(await screen.findByText('app')).toBeOnTheScreen();
+  expect(await findAppAfterDive()).toBeOnTheScreen();
 });
 
 it('app instalado sem o endereço do servidor avisa, em vez de abrir', async () => {

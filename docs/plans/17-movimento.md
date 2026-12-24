@@ -31,6 +31,17 @@ Objetivo: o app responder ao toque e deixar claro de onde cada tela vem, sem atr
 Na web o Stack do Expo Router não anima: só troca `display`. O `PageTransition` usa isso: ao reaparecer, a animação
 CSS da tela recomeça, e o movimento de volta já foi escolhido enquanto ela estava coberta.
 
+## A cena do mar (`packages/ui/src/brand`)
+
+É ambiente e aparece raramente, então foge dos tempos acima; os seus ficam em `seaMotion.ts`.
+
+- **Chegada**: a tela abre sem o sol, que nasce em 3,2 s e para no lugar. Os reflexos só surgem depois dele, um de cada
+  vez, porque dependem da altura do sol (`SunGlints`). Quem volta às boas-vindas já o encontra no lugar.
+- **Ondas** (`Sea`): as duas camadas correm sem parar, em sentidos opostos, um comprimento de onda por volta.
+- **Entrada no app** (`DiveIn` + `SeaFlood`): o sol afunda, a água cobre a tela em 1,1 s e se desfaz sobre o app em 0,4 s.
+  Vale para login, cadastro e "Continuar sem conta"; quem abre o app já dentro não vê.
+- Com movimento reduzido, a cena fica parada e a entrada é direta.
+
 ## Fora
 
 - `entering`/`exiting` da Reanimated: na web, a limpeza das animações com valores próprios pode fixar o elemento em `position: absolute`.

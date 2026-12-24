@@ -1,6 +1,7 @@
 import { Button, SeaScene, Text, TextLink, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { Sun } from './useSun';
 import type { Size } from './useSize';
 import type { AccessState } from './useAccess';
 
@@ -28,14 +29,14 @@ interface WelcomeProps {
 }
 
 /** Celular: a cena ocupa a tela toda. */
-export function WelcomeStep({ access, onGuest, size }: WelcomeProps & { size: Size }) {
+export function WelcomeStep({ access, onGuest, size, sunk, sunrise }: WelcomeProps & Sun & { size: Size }) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   // Em telas baixas o mar sobe, para o texto nunca cair sobre o céu.
   const horizon = Math.max(0, Math.min(size.height * 0.49, size.height - insets.bottom - COPY_HEIGHT));
   return (
     <View style={styles.root}>
-      <SeaScene {...size} horizon={horizon} radius={Math.min(104, size.width * 0.27)} sunX={size.width / 2} sunk={0.12} />
+      <SeaScene {...size} horizon={horizon} radius={Math.min(104, size.width * 0.27)} sunX={size.width / 2} sunk={sunk} sunrise={sunrise} />
       <View style={[styles.brand, { paddingTop: insets.top + 28 }]}>
         {horizon - insets.top >= BRAND_SKY ? <BrandName /> : null}
       </View>

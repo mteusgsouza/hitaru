@@ -6,6 +6,7 @@ import { ScreenStatus } from '@/components/ScreenStatus';
 import { useServices } from '@/di/ServicesProvider';
 import { errorMessage } from '@/shared/useAsyncData';
 import { AccessScreen } from './AccessScreen';
+import { DiveIn } from './DiveIn';
 import { RecheckContext } from './recheckAccess';
 
 /** Só mostra o app a quem pode usá-lo: quem entrou numa conta ou, onde é permitido, escolheu seguir sem ela. */
@@ -42,9 +43,13 @@ export function AccessGate({ children }: { children: ReactNode }) {
   };
 
   if (error || !access) return <ScreenStatus error={error} />;
-  if (access.open) return <RecheckContext.Provider value={recheck}>{children}</RecheckContext.Provider>;
-  return (
-    <AccessScreen onSignedIn={recheck} carriesProgress={access.carriesProgress}
+  const outside = (leaving: boolean) => (
+    <AccessScreen onSignedIn={recheck} carriesProgress={access.carriesProgress} leaving={leaving}
       onGuest={guestAccess ? enterAsGuest : undefined} />
+  );
+  return (
+    <DiveIn open={access.open} outside={outside}>
+      <RecheckContext.Provider value={recheck}>{children}</RecheckContext.Provider>
+    </DiveIn>
   );
 }
