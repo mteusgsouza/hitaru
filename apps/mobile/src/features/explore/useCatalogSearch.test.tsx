@@ -17,6 +17,20 @@ describe('useCatalogSearch', () => {
     expect(result.current.results?.[0]?.added).toBe(true);
   });
 
+  it('diz de que filtro são os resultados na tela enquanto os novos não chegam', async () => {
+    const ctx = newContext();
+    const { result } = await renderServiceHook(useCatalogSearch, ctx);
+    await waitFor(() => expect(result.current?.results).toHaveLength(1));
+
+    let answer = () => {};
+    ctx.catalog.search = () => new Promise((resolve) => (answer = () => resolve({ decks: [], complete: true, next: null })));
+    await act(async () => result.current.setCategory('kana'));
+    expect(result.current).toMatchObject({ category: 'kana', shownCategory: null });
+    expect(result.current.results).toHaveLength(1);
+    await act(async () => answer());
+    expect(result.current).toMatchObject({ shownCategory: 'kana', results: [] });
+  });
+
   it('mostra mais decks e volta à primeira página em outra busca', async () => {
     const ctx = newContext();
     const [deck] = (await ctx.catalog.search({})).decks;

@@ -1,5 +1,5 @@
 import type { CatalogResult, DeckCategory, DeckId } from '@hitaru/core';
-import { Button, Chip, EmptyState, Text, TextField, makeStyles } from '@hitaru/ui';
+import { Button, Cascade, Chip, EmptyState, Text, TextField, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
 import { SectionHeader } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
@@ -12,9 +12,9 @@ import { CATEGORY_LABELS } from '@/shared/labels';
 const FILTERS: (DeckCategory | null)[] = [null, 'kana', 'kanji', 'vocabulary', 'grammar'];
 
 export default function ExploreScreen() {
-  const { text, setText, category, setCategory, results, partial, showMore, error, add } = useCatalogSearch();
+  const { text, setText, category, setCategory, results, shownCategory, partial, showMore, error, add } = useCatalogSearch();
   const styles = useStyles();
-  const featured = !text && !category ? results?.find((r) => r.category === 'kana') : undefined;
+  const featured = !text && !shownCategory ? results?.find((r) => r.category === 'kana') : undefined;
 
   return (
     <Screen>
@@ -33,9 +33,9 @@ export default function ExploreScreen() {
         ))}
       </View>
       {error ? <Text color="accent">{error}</Text> : null}
-      {featured ? <FeaturedDeck result={featured} /> : null}
+      <Cascade>{featured ? <FeaturedDeck result={featured} /> : null}</Cascade>
       <SectionHeader title="Decks" />
-      <Results results={results} partial={partial} onAdd={add} />
+      <Results results={results} category={shownCategory} partial={partial} onAdd={add} />
       {showMore ? <Button title="Mostrar mais" variant="secondary" onPress={showMore} /> : null}
     </Screen>
   );
@@ -43,11 +43,12 @@ export default function ExploreScreen() {
 
 interface ResultsProps {
   results: CatalogResult[] | null;
+  category: DeckCategory | null;
   partial: boolean;
   onAdd: (id: DeckId) => void;
 }
 
-function Results({ results, partial, onAdd }: ResultsProps) {
+function Results({ results, category, partial, onAdd }: ResultsProps) {
   if (results === null) return <ScreenStatus />;
   return (
     <>
@@ -56,10 +57,10 @@ function Results({ results, partial, onAdd }: ResultsProps) {
           Sem acesso aos decks da comunidade agora. Estes já vêm no app.
         </Text>
       ) : null}
-      {results.length === 0 ? (
-        <EmptyState glyph="無" title="Nada encontrado" message="Tente outra busca ou categoria." />
-      ) : null}
-      {results.map((result) => <CatalogRow key={result.id} result={result} onAdd={() => onAdd(result.id)} />)}
+      <Cascade key={category ?? 'all'}>
+        {results.length === 0 ? <EmptyState glyph="無" title="Nada encontrado" message="Tente outra busca ou categoria." /> : null}
+        {results.map((result) => <CatalogRow key={result.id} result={result} onAdd={() => onAdd(result.id)} />)}
+      </Cascade>
     </>
   );
 }

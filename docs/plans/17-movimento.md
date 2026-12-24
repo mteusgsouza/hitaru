@@ -12,6 +12,8 @@ Objetivo: o app responder ao toque e deixar claro de onde cada tela vem, sem atr
 ## Peças (`@hitaru/ui`)
 
 - `Reveal`: `View` que entra com um movimento (`fade`, `rise`, `pop`, `celebrate`, `forward`, `back`, `sheet`, `dive`).
+- `Cascade`: itens de uma lista que sobem um depois do outro (30 ms entre eles, até o nono). Só os que acabaram de chegar se
+  mexem; trocar a `key` faz a lista inteira entrar de novo, como nos filtros do Explorar.
 - `StepTransition`: passos de um fluxo na mesma tela (acesso, onboarding); avançar vem da direita, voltar vem da esquerda.
 - `PressableScale`: botões encolhem 3% ao toque. Só a face encolhe, para o clique na beirada não se perder na web.
 - `dimOnPress`: linhas e áreas largas só esmaecem.
