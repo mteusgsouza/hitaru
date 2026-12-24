@@ -52,7 +52,7 @@ export function DeckStats({ detail }: { detail: DeckDetail }) {
           <ProgressBar label="Cards estudados" value={overview.studied} />
         </Surface>
       ) : null}
-      <Text variant="heading">Prévia</Text>
+      {preview.length > 0 ? <Text variant="heading">Prévia</Text> : null}
       <View style={[styles.row, styles.preview]}>
         {preview.map((expression, i) => (
           <Surface key={i} padding={8} style={styles.tile}>

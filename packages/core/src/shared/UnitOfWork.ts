@@ -1,7 +1,7 @@
 import type { AnkiLinkRepository } from '../anki/links';
 import type { CardRepository, NoteRepository } from '../cards/CardRepository';
 import type { DeckRepository } from '../decks/DeckRepository';
-import type { ImmersionSettingsRepository, PhraseRepository } from '../immersion/repositories';
+import type { ImmersionRepository, ImmersionSettingsRepository, PhraseRepository } from '../immersion/repositories';
 import type { GoalRepository, LearnerProfileRepository } from '../profile/repositories';
 import type { ReviewLogRepository } from '../review/ReviewLog';
 
@@ -11,6 +11,7 @@ export interface TransactionalRepositories {
   notes: NoteRepository;
   cards: CardRepository;
   reviewLogs: ReviewLogRepository;
+  immersion: ImmersionRepository;
   phrases: PhraseRepository;
   settings: ImmersionSettingsRepository;
   goals: GoalRepository;

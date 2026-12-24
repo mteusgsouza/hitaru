@@ -5,6 +5,7 @@ export class Store<T extends { id: string }> {
   all = async () => [...this.items.values()];
   put = async (item: T) => void this.items.set(item.id, item);
   putMany = async (items: T[]) => items.forEach((i) => this.items.set(i.id, i));
+  removeMany = async (ids: string[]) => ids.forEach((id) => this.items.delete(id));
   remove = async (id: string) => void this.items.delete(id);
   /** Traz para cá o que mudou entre `base` e `next`. */
   apply = (base: ReadonlyMap<string, T>, next: ReadonlyMap<string, T>) => {

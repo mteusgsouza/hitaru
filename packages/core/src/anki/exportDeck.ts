@@ -6,7 +6,7 @@ import type { AnkiCard, AnkiDeck, AnkiNote, AnkiNoteType, AnkiPackage, AnkiRevie
 import { toSeconds } from './days';
 import { hitaruFields, hitaruNoteType, isHitaruNoteType, ordOfMode } from './hitaruNoteType';
 import { groupBy } from './importGroups';
-import { cardLinkId, type AnkiCardLink, type AnkiNoteLink, type AnkiSource } from './links';
+import { cardLinkId, noteOfLink, type AnkiCardLink, type AnkiNoteLink, type AnkiSource } from './links';
 import { reviewsFromLogs } from './reviews';
 import { ankiFromSrs, changedSince } from './schedule';
 
@@ -72,7 +72,7 @@ class DeckExport {
 
   run(): ExportResult {
     const cards = groupBy(this.input.cards, (c) => c.noteId);
-    const kept = groupBy(this.input.cardLinks.filter((l) => l.cardId === null), (l) => l.id.slice(0, l.id.lastIndexOf(':')));
+    const kept = groupBy(this.input.cardLinks.filter((l) => l.cardId === null), (l) => noteOfLink(l.id));
     this.input.notes.forEach((note) => this.addNote(note, cards.get(note.id) ?? [], kept.get(note.id) ?? []));
     return {
       pkg: this.package(),

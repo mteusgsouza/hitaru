@@ -1,7 +1,7 @@
 import type { CapturedPhrase, CapturedPhraseId, ImmersionEntryId, PhraseRepository } from '@hitaru/core';
 import type { SqlDatabase, SqlValue } from '../database';
 import { phraseFromRow, phraseToRow, type CapturedPhraseRow } from '../mappers/capturedPhrase';
-import { upsert } from '../sql';
+import { deleteByIds, upsert } from '../sql';
 
 export class SqlitePhraseRepository implements PhraseRepository {
   constructor(private readonly db: SqlDatabase) {}
@@ -16,6 +16,8 @@ export class SqlitePhraseRepository implements PhraseRepository {
   findAll = () => this.select('', []);
 
   saveMany = (phrases: CapturedPhrase[]) => upsert(this.db, 'captured_phrases', phrases.map(phraseToRow));
+
+  deleteMany = (ids: CapturedPhraseId[]) => deleteByIds(this.db, 'captured_phrases', ids);
 
   private async select(where: string, params: SqlValue[]): Promise<CapturedPhrase[]> {
     const sql = `SELECT * FROM captured_phrases ${where} ORDER BY rowid`;

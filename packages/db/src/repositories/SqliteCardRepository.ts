@@ -1,7 +1,7 @@
 import type { Card, CardId, CardRepository, CardTemplate, DeckId } from '@hitaru/core';
 import type { SqlDatabase, SqlValue } from '../database';
 import { cardFromRow, cardToRow, type CardRow } from '../mappers/card';
-import { inList, listParam, upsert } from '../sql';
+import { deleteByIds, inList, listParam, upsert } from '../sql';
 
 interface StudyableQuery {
   condition: string;
@@ -32,6 +32,8 @@ export class SqliteCardRepository implements CardRepository {
     this.studyable(deckIds, limit, { condition: "phase = 'new'", params: [], orderBy: 'rowid', template });
 
   saveMany = (cards: Card[]) => upsert(this.db, 'cards', cards.map(cardToRow));
+
+  deleteMany = (ids: CardId[]) => deleteByIds(this.db, 'cards', ids);
 
   /** Cards não suspensos dos decks (e do modo, se informado). */
   private studyable(deckIds: DeckId[], limit: number, { condition, params, orderBy, template }: StudyableQuery) {

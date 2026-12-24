@@ -1,6 +1,13 @@
 import {
   AddCatalogDeck,
   AddStudyMode,
+  SaveDeck,
+  DeleteDeck,
+  SaveNote,
+  DeleteNote,
+  GetDeckNotes,
+  DeleteEntry,
+  DeletePhrase,
   GetJlptDashboard,
   StartMockExam,
   SubmitMockExam,
@@ -69,6 +76,7 @@ export function createServices(adapters: Adapters, clock: Clock = systemClock) {
     ...accountServices(deps),
     ...communityServices(deps),
     ...reminderServices(deps, getWeeklyChallenge),
+    ...editingServices(deps),
     getWeeklyChallenge,
     submitChallengeSentence: new SubmitChallengeSentence({ ...deps, challenge: getWeeklyChallenge }),
     addCatalogDeck: new AddCatalogDeck(deps),
@@ -86,8 +94,19 @@ export function createServices(adapters: Adapters, clock: Clock = systemClock) {
     scheduler: adapters.scheduler,
     handwriting: adapters.handwriting,
     speech: adapters.speech,
+    dictionary: adapters.dictionary,
     ids: adapters.ids,
     clock,
+  };
+}
+
+function editingServices(deps: Adapters & { clock: Clock }) {
+  return {
+    getDeckNotes: new GetDeckNotes(deps),
+    saveDeck: new SaveDeck(deps),
+    deleteDeck: new DeleteDeck(deps),
+    saveNote: new SaveNote(deps),
+    deleteNote: new DeleteNote(deps),
   };
 }
 
@@ -95,6 +114,8 @@ function immersionServices(deps: Adapters & { clock: Clock }) {
   return {
     logImmersion: new LogImmersion(deps),
     capturePhrase: new CapturePhrase(deps),
+    deleteEntry: new DeleteEntry(deps),
+    deletePhrase: new DeletePhrase(deps),
     createDeckFromEntry: new CreateDeckFromEntry(deps),
     getEntryDetail: new GetEntryDetail(deps),
     getWeeklyImmersion: new GetWeeklyImmersion(deps),

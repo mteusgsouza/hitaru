@@ -9,9 +9,10 @@ interface PhraseRowProps {
   selected: boolean;
   onToggle: () => void;
   onEdit: (change: PhraseChange) => Promise<boolean>;
+  onRemove: () => void;
 }
 
-export function PhraseRow({ phrase, selected, onToggle, onEdit }: PhraseRowProps) {
+export function PhraseRow({ phrase, selected, onToggle, onEdit, onRemove }: PhraseRowProps) {
   const styles = useStyles();
   const [editing, setEditing] = useState(false);
   const inDeck = phrase.noteId !== null;
@@ -20,11 +21,15 @@ export function PhraseRow({ phrase, selected, onToggle, onEdit }: PhraseRowProps
     <Surface padding={10} style={styles.card}>
       <View style={styles.row}>
         <PhraseCheck phrase={phrase} checked={inDeck || selected} onToggle={onToggle} />
-        {inDeck ? null : (
-          <IconButton icon="pencil" label={`Ajustar ${phrase.text}`} onPress={() => setEditing(!editing)} />
-        )}
+        <IconButton icon="pencil" label={`Ajustar ${phrase.text}`} onPress={() => setEditing(!editing)} />
       </View>
       {editing && !inDeck ? <PhraseEditor phrase={phrase} onEdit={onEdit} onClose={() => setEditing(false)} /> : null}
+      {editing ? <Button title="Tirar do registro" variant="ghost" onPress={onRemove} /> : null}
+      {editing && inDeck ? (
+        <Text variant="caption" color="textMuted">
+          O card já criado continua no deck; mude o texto dele por lá.
+        </Text>
+      ) : null}
     </Surface>
   );
 }

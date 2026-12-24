@@ -56,6 +56,11 @@ function noteContract(make: MakeRepositories): void {
       await notes.saveMany([]);
 
       expect(await notes.findByDeck(deckId)).toEqual([{ ...rich, tags: ['editada'] }, aNote(deckId, 2)]);
+      expect(await notes.findById(aNote(deckId, 2).id)).toEqual(aNote(deckId, 2));
+
+      await notes.deleteMany([rich.id]);
+      expect(await notes.findById(rich.id)).toBeNull();
+      expect(await notes.findByDeck(deckId)).toEqual([aNote(deckId, 2)]);
     });
 
     it('acha pelo GUID em qualquer deck', async () => {

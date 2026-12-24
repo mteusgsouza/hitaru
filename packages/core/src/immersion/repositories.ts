@@ -9,6 +9,7 @@ export interface ImmersionRepository {
   /** Na ordem em que foram registrados. */
   findAll(): Promise<ImmersionEntry[]>;
   save(entry: ImmersionEntry): Promise<void>;
+  delete(id: ImmersionEntryId): Promise<void>;
 }
 
 export interface PhraseRepository {
@@ -17,6 +18,7 @@ export interface PhraseRepository {
   /** Na ordem de captura. */
   findAll(): Promise<CapturedPhrase[]>;
   saveMany(phrases: CapturedPhrase[]): Promise<void>;
+  deleteMany(ids: CapturedPhraseId[]): Promise<void>;
 }
 
 export interface ChallengeRepository {

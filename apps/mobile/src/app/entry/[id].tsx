@@ -46,7 +46,8 @@ function Content({ state, detail }: { state: EntryState; detail: NonNullable<Ent
       </Text>
       {phrases.map((phrase) => (
         <PhraseRow key={phrase.id} phrase={phrase} selected={state.selected.includes(phrase.id)}
-          onToggle={() => state.toggle(phrase.id)} onEdit={(change) => state.editPhrase(phrase, change)} />
+          onToggle={() => state.toggle(phrase.id)} onEdit={(change) => state.editPhrase(phrase, change)}
+          onRemove={() => state.removePhrase(phrase)} />
       ))}
       <AddPhrase onAdd={state.addPhrase} />
     </>

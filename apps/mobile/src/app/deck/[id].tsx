@@ -9,6 +9,7 @@ import { CommunitySection } from '@/features/community/CommunitySection';
 import { DeckActions } from '@/features/deck/DeckActions';
 import { ModePicker, MoreModes, NewCardLimit, SessionMode } from '@/features/deck/DeckModes';
 import { DeckStats, DeckTitle } from '@/features/deck/DeckSummary';
+import { EditSection } from '@/features/editing/EditSection';
 import { useDeckDetail } from '@/features/deck/useDeckDetail';
 
 export default function DeckScreen() {
@@ -26,7 +27,8 @@ export default function DeckScreen() {
           <DeckTitle detail={detail} />
           <Modes state={state} />
           <DeckStats detail={detail} />
-          {detail.overview ? <AnkiSection deckId={detail.deck.id} onSynced={state.reload} /> : null}
+          <EditSection deck={detail.deck} />
+          {detail.overview && detail.noteCount > 0 ? <AnkiSection deckId={detail.deck.id} onSynced={state.reload} /> : null}
           <CommunitySection deck={detail.deck} />
         </>
       ) : null}

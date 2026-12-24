@@ -44,6 +44,9 @@ function logContract(make: MakeRepositories): void {
       expect(await immersion.findById(entry.id)).toEqual({ ...entry, minutes: 30 });
       expect(await immersion.findAll()).toEqual([{ ...entry, minutes: 30 }, other]);
       expect(await immersion.findById('nada' as ImmersionEntryId)).toBeNull();
+
+      await immersion.delete(entry.id);
+      expect(await immersion.findAll()).toEqual([other]);
     });
 
     it('guarda frases por registro, na ordem de captura', async () => {
@@ -57,6 +60,9 @@ function logContract(make: MakeRepositories): void {
       expect(await phrases.findByEntry(entry.id)).toEqual([updated, second]);
       expect(await phrases.findById(phrase.id)).toEqual(updated);
       expect(await phrases.findAll()).toEqual([updated, second, elsewhere]);
+
+      await phrases.deleteMany([phrase.id, elsewhere.id]);
+      expect(await phrases.findAll()).toEqual([second]);
     });
   });
 }

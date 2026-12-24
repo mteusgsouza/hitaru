@@ -24,7 +24,7 @@ export interface PublishableNotes {
 }
 
 /** Notas que entraram por um arquivo do Anki, e não as que só passaram por ele. */
-async function fromAnki(anki: AnkiLinkRepository, deckId: DeckId): Promise<Set<NoteId>> {
+export async function notesFromAnki(anki: AnkiLinkRepository, deckId: DeckId): Promise<Set<NoteId>> {
   const [source, links] = [await anki.findSource(deckId), await anki.findNotes(deckId)];
   const ours = new Set(source?.noteTypes.filter(isHitaruNoteType).map((t) => t.id));
   return new Set(links.filter((l) => !ours.has(l.note.noteTypeId)).map((l) => l.id));
@@ -33,7 +33,7 @@ async function fromAnki(anki: AnkiLinkRepository, deckId: DeckId): Promise<Set<N
 /** Frases de obras e conteúdo trazido do Anki podem ser de terceiros: nunca saem do deck privado. */
 export async function publishableNotes({ notes, anki }: PublishableSource, deckId: DeckId): Promise<PublishableNotes> {
   const all = await notes.findByDeck(deckId);
-  const foreign = await fromAnki(anki, deckId);
+  const foreign = await notesFromAnki(anki, deckId);
   const allowed = all.filter((n) => !n.tags.includes(IMMERSION_TAG) && !foreign.has(n.id));
   return { notes: allowed, kept: all.length - allowed.length };
 }

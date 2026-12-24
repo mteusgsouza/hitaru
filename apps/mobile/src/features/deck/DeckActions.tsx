@@ -1,7 +1,8 @@
-import type { CardTemplate, DeckId } from '@hitaru/core';
+import type { CardTemplate, Deck, DeckId } from '@hitaru/core';
 import { Button } from '@hitaru/ui';
 import { router } from 'expo-router';
 import { LOCAL_USER_ID } from '@/di/currentUser';
+import { openNoteForm } from '@/features/editing/openNoteForm';
 import type { useDeckDetail } from './useDeckDetail';
 
 type DeckState = ReturnType<typeof useDeckDetail>;
@@ -25,10 +26,9 @@ export function DeckActions({ state }: { state: DeckState }) {
 
   return (
     <>
-      {overview && studyMode ? (
-        <Button title="Estudar" variant="accent" size="lg" onPress={() => study(deck.id, studyMode)} />
-      ) : null}
-      {overview ? null : (
+      {overview ? (
+        <StartButton deck={deck} mode={studyMode} />
+      ) : (
         <Button title="Adicionar e começar" variant="accent" size="lg" loading={busy} disabled={noMode} onPress={addAndStart} />
       )}
       {deck.ownerId === LOCAL_USER_ID ? null : (
@@ -36,4 +36,11 @@ export function DeckActions({ state }: { state: DeckState }) {
       )}
     </>
   );
+}
+
+/** Um deck ainda vazio pede o primeiro card em vez de estudo. */
+function StartButton({ deck, mode }: { deck: Deck; mode: CardTemplate | null }) {
+  if (mode) return <Button title="Estudar" variant="accent" size="lg" onPress={() => study(deck.id, mode)} />;
+  if (deck.ownerId !== LOCAL_USER_ID) return null;
+  return <Button title="Adicionar card" variant="accent" size="lg" onPress={() => openNoteForm({ deckId: deck.id })} />;
 }

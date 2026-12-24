@@ -5,7 +5,7 @@ import type { Note } from '../cards/Note';
 import type { Deck } from '../decks/Deck';
 import type { DeckRepository } from '../decks/DeckRepository';
 import type { ReviewLog, ReviewLogRepository } from '../review/ReviewLog';
-import type { CardId, DeckId } from '../shared/ids';
+import type { CardId, DeckId, NoteId } from '../shared/ids';
 import type { TrainingPlanRepository } from '../training/ReminderScheduler';
 import type { TrainingPlan } from '../training/TrainingPlan';
 import { Store } from './Store';
@@ -21,18 +21,21 @@ export class InMemoryDeckRepository extends Store<Deck> implements DeckRepositor
 }
 
 export class InMemoryNoteRepository extends Store<Note> implements NoteRepository {
+  findById = (id: NoteId) => this.get(id);
   findByDeck = async (deckId: DeckId) => this.where((n) => n.deckId === deckId);
   findByGuids = async (guids: string[]) => {
     const wanted = new Set(guids);
     return this.where((n) => wanted.has(n.guid));
   };
   saveMany = (notes: Note[]) => this.putMany(notes);
+  deleteMany = (ids: NoteId[]) => this.removeMany(ids);
 }
 
 export class InMemoryCardRepository extends Store<Card> implements CardRepository {
   findById = (id: CardId) => this.get(id);
   findByDeck = async (deckId: DeckId) => this.where((c) => c.deckId === deckId);
   saveMany = (cards: Card[]) => this.putMany(cards);
+  deleteMany = (ids: CardId[]) => this.removeMany(ids);
 
   findDue = async (deckIds: DeckId[], now: Date, limit: number, template?: CardTemplate) =>
     this.where((c) => matches(c, deckIds, template) && isDue(c, now))

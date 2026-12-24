@@ -12,7 +12,7 @@ export type Target = DeckId | typeof NEW_DECK;
 export type PhraseChange = Pick<CapturedPhrase, 'reading' | 'meaning'>;
 
 export function useEntry(entryId: ImmersionEntryId) {
-  const { getEntryDetail, capturePhrase, logImmersion, createDeckFromEntry, clock } = useServices();
+  const { getEntryDetail, capturePhrase, deletePhrase, logImmersion, createDeckFromEntry, clock } = useServices();
   const load = useCallback(() => getEntryDetail.execute(entryId, LOCAL_USER_ID), [getEntryDetail, entryId]);
   const { data: detail, error, reload } = useAsyncData(load);
   const [skipped, setSkipped] = useState<CapturedPhraseId[]>([]);
@@ -56,6 +56,7 @@ export function useEntry(entryId: ImmersionEntryId) {
       change(() => capturePhrase.execute({ entryId, text, timestamp: timestamp.trim() || null })),
     editPhrase: (phrase: CapturedPhrase, patch: PhraseChange) =>
       change(() => capturePhrase.execute({ id: phrase.id, entryId, text: phrase.text, ...patch })),
+    removePhrase: (phrase: CapturedPhrase) => change(() => deletePhrase.execute(phrase.id)),
     setComprehension: (comprehension: Comprehension) =>
       change(async () => {
         if (detail) await logImmersion.execute({ ...detail.entry, comprehension });

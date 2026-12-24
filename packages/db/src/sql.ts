@@ -24,6 +24,9 @@ export async function upsert<Row extends object>(db: SqlDatabase, table: string,
   await insert(db, table, rows, `ON CONFLICT (id) DO UPDATE SET ${updates.join(', ')}`);
 }
 
+export const deleteByIds = (db: SqlDatabase, table: string, ids: readonly string[]) =>
+  db.run(`DELETE FROM ${table} WHERE ${inList('id')}`, [listParam(ids)]);
+
 /** Condição `coluna IN (lista)` com um único parâmetro, válida também para lista vazia. */
 export const inList = (column: string) => `${column} IN (SELECT value FROM json_each(?))`;
 

@@ -27,6 +27,8 @@ export interface AnkiCardLink {
 }
 
 export const cardLinkId = (noteId: NoteId, ord: number) => `${noteId}:${ord}`;
+/** A nota de um `cardLinkId`. */
+export const noteOfLink = (id: string) => id.slice(0, id.lastIndexOf(':')) as NoteId;
 
 /** O que liga os decks do app aos do Anki. */
 export interface AnkiLinkRepository {
@@ -36,4 +38,7 @@ export interface AnkiLinkRepository {
   saveSource(source: AnkiSource): Promise<void>;
   saveNotes(links: AnkiNoteLink[]): Promise<void>;
   saveCards(links: AnkiCardLink[]): Promise<void>;
+  /** Esquece as notas e os cards delas. */
+  deleteNotes(deckId: DeckId, ids: NoteId[]): Promise<void>;
+  deleteSource(deckId: DeckId): Promise<void>;
 }

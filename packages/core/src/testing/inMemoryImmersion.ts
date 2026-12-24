@@ -15,6 +15,7 @@ export class InMemoryImmersionRepository extends Store<ImmersionEntry> implement
   findById = (id: ImmersionEntryId) => this.get(id);
   findAll = () => this.all();
   save = (entry: ImmersionEntry) => this.put(entry);
+  delete = (id: ImmersionEntryId) => this.remove(id);
 }
 
 export class InMemoryPhraseRepository extends Store<CapturedPhrase> implements PhraseRepository {
@@ -22,6 +23,7 @@ export class InMemoryPhraseRepository extends Store<CapturedPhrase> implements P
   findByEntry = async (entryId: ImmersionEntryId) => this.where((p) => p.entryId === entryId);
   findAll = () => this.all();
   saveMany = (phrases: CapturedPhrase[]) => this.putMany(phrases);
+  deleteMany = (ids: CapturedPhraseId[]) => this.removeMany(ids);
 }
 
 export class InMemoryChallengeRepository implements ChallengeRepository {

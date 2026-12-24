@@ -26,6 +26,22 @@ export function ankiContract(make: MakeRepositories): void {
       expect(await anki.findCards(D1)).toEqual([{ ...card, reviews: [] }, kept]);
     });
 
+    it('esquece só as notas pedidas, com os cards delas', async () => {
+      const { anki } = await make();
+      const note: AnkiNoteLink = { id: 'n1' as NoteId, deckId: D1, note: pkg.notes[0]! };
+      const card: AnkiCardLink = { id: 'n1:0', deckId: D1, cardId: null, card: pkg.cards[0]!, reviews: [] };
+      const [similar, similarCard] = [{ ...note, id: 'n1:1' as NoteId }, { ...card, id: 'n1:1:0' }];
+      await anki.saveSource({ id: D1, decks: [], noteTypes: [] });
+      await anki.saveNotes([note, similar]);
+      await anki.saveCards([card, { ...card, id: 'n1:12' }, similarCard]);
+
+      await anki.deleteNotes(D1, [note.id]);
+      expect(await anki.findNotes(D1)).toEqual([similar]);
+      expect(await anki.findCards(D1)).toEqual([similarCard]);
+      await anki.deleteSource(D1);
+      expect(await anki.findSource(D1)).toBeNull();
+    });
+
     it('participa da unidade de trabalho', async () => {
       const { anki, unitOfWork } = await make();
       const failed = unitOfWork.run(async (tx) => {

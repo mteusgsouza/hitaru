@@ -54,6 +54,10 @@ function stateContract(make: MakeRepositories): void {
     expect(await cards.findById(card.id)).toEqual(card);
     expect(await cards.findById('x' as CardId)).toBeNull();
     expect(await cards.findByDeck(D1)).toEqual([card]);
+
+    await cards.deleteMany([card.id]);
+    expect(await cards.findByDeck(D1)).toEqual([]);
+    expect(await cards.findByDeck(D2)).toHaveLength(1);
   });
 }
 

@@ -17,4 +17,6 @@ export class SqliteImmersionRepository implements ImmersionRepository {
   }
 
   save = (entry: ImmersionEntry) => upsert(this.db, 'immersion_entries', [entryToRow(entry)]);
+
+  delete = (id: ImmersionEntryId) => this.db.run('DELETE FROM immersion_entries WHERE id = ?', [id]);
 }

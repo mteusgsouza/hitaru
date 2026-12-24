@@ -1,4 +1,3 @@
-import type { CardTemplate } from '../cards/Card';
 import type { CardRepository } from '../cards/CardRepository';
 import type { Note } from '../cards/Note';
 import { canEdit, type Deck } from '../decks/Deck';
@@ -14,6 +13,7 @@ import { DomainError, ForbiddenError, NotFoundError } from '../shared/errors';
 import type { CapturedPhraseId, DeckId, IdGenerator, ImmersionEntryId, NoteId, UserId } from '../shared/ids';
 import type { UnitOfWork } from '../shared/UnitOfWork';
 import { buildCards } from './buildCards';
+import { BASIC_TEMPLATES, templatesForNewNotes } from './ownDeck';
 
 export interface CreateDeckFromEntryInput {
   entryId: ImmersionEntryId;
@@ -33,8 +33,6 @@ export interface CreateDeckFromEntryDeps {
   clock: Clock;
   unitOfWork: UnitOfWork;
 }
-
-const NEW_DECK_TEMPLATES: CardTemplate[] = ['recognition', 'recall'];
 
 /** Transforma frases capturadas em cards, num deck privado. */
 export class CreateDeckFromEntry {
@@ -70,10 +68,7 @@ export class CreateDeckFromEntry {
     const deck = await this.deps.decks.findById(deckId);
     if (!deck) throw new NotFoundError('Deck', deckId);
     if (!canEdit(deck, userId)) throw new ForbiddenError('Só dá para adicionar cards aos seus próprios decks.');
-    const used = templatesOf(await this.deps.cards.findByDeck(deckId));
-    // Um deck só de escrita ou de montar frases deixaria a frase capturada sem nenhum card.
-    const basic = used.some((t) => NEW_DECK_TEMPLATES.includes(t));
-    return { deck, templates: basic ? used : [...used, ...NEW_DECK_TEMPLATES] };
+    return { deck, templates: templatesForNewNotes(templatesOf(await this.deps.cards.findByDeck(deckId))) };
   }
 
   private async fresh({ entryId, userId }: CreateDeckFromEntryInput) {
@@ -88,7 +83,7 @@ export class CreateDeckFromEntry {
       tags: [IMMERSION_TAG],
       now: this.deps.clock.now(),
     });
-    return { deck, templates: NEW_DECK_TEMPLATES };
+    return { deck, templates: BASIC_TEMPLATES };
   }
 
   private noteOf(phrase: CapturedPhrase, deckId: DeckId): Note {

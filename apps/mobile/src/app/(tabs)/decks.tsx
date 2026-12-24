@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { DeckRow } from '@/components/DeckRow';
 import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
+import { QuickCard } from '@/features/decks/QuickCard';
 import { useMyDecks } from '@/features/decks/useMyDecks';
 
 const TABS = [
@@ -11,7 +12,7 @@ const TABS = [
 ] as const;
 
 export default function MyDecksScreen() {
-  const { tab, setTab, decks, error } = useMyDecks();
+  const { tab, setTab, decks, latestMine, error } = useMyDecks();
   const mine = tab === 'mine';
   return (
     <Screen>
@@ -24,11 +25,13 @@ export default function MyDecksScreen() {
         <EmptyState
           glyph="札"
           title={mine ? 'Nenhum deck seu ainda' : 'Nenhum deck por aqui'}
-          message={mine ? 'Use "Criar minha versão" num deck para ter a sua.' : 'Adicione um deck no Explorar.'}
+          message={mine ? 'Crie um do zero ou use "Criar minha versão" num deck pronto.' : 'Adicione um deck no Explorar.'}
           action={<Button title="Explorar decks" variant="accent" onPress={() => router.push('/explore')} />}
         />
       ) : null}
       {decks?.map((overview) => <DeckRow key={overview.deck.id} overview={overview} />)}
+      {mine && latestMine ? <QuickCard deck={latestMine} /> : null}
+      <Button title="Novo deck" variant="secondary" onPress={() => router.push('/deck/form')} />
       <Button title="Importar .apkg" variant="secondary" onPress={() => router.push('/anki-import')} />
     </Screen>
   );

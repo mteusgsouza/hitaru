@@ -1,5 +1,5 @@
-import type { AnkiCardLink, AnkiLinkRepository, AnkiNoteLink, AnkiSource } from '../anki/links';
-import type { DeckId } from '../shared/ids';
+import { noteOfLink, type AnkiCardLink, type AnkiLinkRepository, type AnkiNoteLink, type AnkiSource } from '../anki/links';
+import type { DeckId, NoteId } from '../shared/ids';
 import { Store } from './Store';
 
 export class InMemoryAnkiLinkRepository implements AnkiLinkRepository {
@@ -12,4 +12,10 @@ export class InMemoryAnkiLinkRepository implements AnkiLinkRepository {
   saveSource = (source: AnkiSource) => this.sources.put(source);
   saveNotes = (links: AnkiNoteLink[]) => this.notes.putMany(links);
   saveCards = (links: AnkiCardLink[]) => this.cards.putMany(links);
+  deleteNotes = async (deckId: DeckId, ids: NoteId[]) => {
+    await this.notes.removeMany(ids);
+    const gone = (await this.findCards(deckId)).filter((c) => ids.includes(noteOfLink(c.id)));
+    await this.cards.removeMany(gone.map((c) => c.id));
+  };
+  deleteSource = (deckId: DeckId) => this.sources.remove(deckId);
 }

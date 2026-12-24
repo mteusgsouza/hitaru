@@ -1,6 +1,6 @@
 import type { TransactionalRepositories, UnitOfWork } from '../shared/UnitOfWork';
 import { InMemoryAnkiLinkRepository } from './inMemoryAnki';
-import { InMemoryImmersionSettingsRepository, InMemoryPhraseRepository } from './inMemoryImmersion';
+import { InMemoryImmersionRepository, InMemoryImmersionSettingsRepository, InMemoryPhraseRepository } from './inMemoryImmersion';
 import { InMemoryGoalRepository, InMemoryLearnerProfileRepository } from './inMemoryProfile';
 import {
   InMemoryCardRepository,
@@ -15,6 +15,7 @@ export interface InMemoryTransactionalRepositories {
   notes: InMemoryNoteRepository;
   cards: InMemoryCardRepository;
   reviewLogs: InMemoryReviewLogRepository;
+  immersion: InMemoryImmersionRepository;
   phrases: InMemoryPhraseRepository;
   settings: InMemoryImmersionSettingsRepository;
   goals: InMemoryGoalRepository;
@@ -82,6 +83,7 @@ export class InMemoryUnitOfWork implements UnitOfWork {
     const notes = fork(this.real.notes, new InMemoryNoteRepository());
     const cards = fork(this.real.cards, new InMemoryCardRepository());
     const reviewLogs = forkLogs(this.real.reviewLogs);
+    const immersion = fork(this.real.immersion, new InMemoryImmersionRepository());
     const phrases = fork(this.real.phrases, new InMemoryPhraseRepository());
 
     const anki = forkLinks(this.real.anki);
@@ -92,13 +94,14 @@ export class InMemoryUnitOfWork implements UnitOfWork {
       notes: notes.copy,
       cards: cards.copy,
       reviewLogs: reviewLogs.copy,
+      immersion: immersion.copy,
       phrases: phrases.copy,
       settings: settings.copy,
       goals: goals.copy,
       learner: learner.copy,
       anki: anki.copy,
     });
-    [decks, notes, cards, reviewLogs, phrases, settings, goals, learner, anki].forEach((f) => f.commit());
+    [decks, notes, cards, reviewLogs, immersion, phrases, settings, goals, learner, anki].forEach((f) => f.commit());
     return value;
   }
 }

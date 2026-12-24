@@ -8,7 +8,7 @@ import { draftOf, emptyDraft, toInput, type EntryDraft } from './entryDraft';
 
 /** Novo registro ou, com `id`, edição de um existente. */
 export function useEntryForm(id?: ImmersionEntryId) {
-  const { getEntryDetail, logImmersion, clock } = useServices();
+  const { getEntryDetail, logImmersion, deleteEntry, clock } = useServices();
   const load = useCallback(
     async () => (id ? draftOf((await getEntryDetail.execute(id, LOCAL_USER_ID)).entry) : emptyDraft),
     [getEntryDetail, id],
@@ -22,5 +22,11 @@ export function useEntryForm(id?: ImmersionEntryId) {
   const save = () =>
     action.run(async () => (draft ? logImmersion.execute({ ...toInput(draft, clock.now()), id }) : null));
 
-  return { draft, patch, save, busy: action.busy, error: action.error ?? error };
+  const remove = async () =>
+    (await action.run(async () => {
+      if (id) await deleteEntry.execute(id);
+      return true;
+    })) ?? false;
+
+  return { draft, patch, save, remove, busy: action.busy, error: action.error ?? error };
 }
