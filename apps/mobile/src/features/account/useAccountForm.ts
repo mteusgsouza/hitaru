@@ -1,7 +1,7 @@
-import { DomainError, type SignInResult } from '@hitaru/core';
 import { useState } from 'react';
 import { useServices } from '@/di/ServicesProvider';
 import { useAction } from '@/shared/useAction';
+import { isOtherAccount, useSocialLogin } from './useSocialLogin';
 
 /** Criar, entrar, pedir o código de senha nova e usá-lo. */
 export type AccountMode = 'signUp' | 'signIn' | 'forgot' | 'reset';
@@ -10,6 +10,7 @@ export type AccountMode = 'signUp' | 'signIn' | 'forgot' | 'reset';
 export function useAccountForm(onSignedIn: () => void | Promise<void>, initialMode: AccountMode = 'signUp') {
   const { signIn, signUp, requestPasswordReset, resetPassword } = useServices();
   const { run, error, busy, clearError } = useAction();
+  const social = useSocialLogin(run, onSignedIn);
   const [mode, setMode] = useState<AccountMode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -27,14 +28,12 @@ export function useAccountForm(onSignedIn: () => void | Promise<void>, initialMo
     clearError();
   };
 
-  const attempt = async (creating: boolean, replaceData: boolean): Promise<SignInResult | null | 'conflict'> => {
-    try {
-      return await (creating ? signUp : signIn).execute({ email, password }, { replaceData });
-    } catch (e) {
-      if (e instanceof DomainError && e.code === 'other_account') return 'conflict';
+  /** `null` = falta confirmar o e-mail. */
+  const attempt = (creating: boolean, replaceData: boolean) =>
+    (creating ? signUp : signIn).execute({ email, password }, { replaceData }).catch((e: unknown) => {
+      if (isOtherAccount(e)) return 'conflict' as const;
       throw e;
-    }
-  };
+    });
 
   const enter = async (creating: boolean, replaceData: boolean) => {
     const result = await attempt(creating, replaceData);
@@ -64,11 +63,17 @@ export function useAccountForm(onSignedIn: () => void | Promise<void>, initialMo
     });
 
   return {
-    mode, email, password, code, confirming, conflict, error, busy,
+    mode, email, password, code, confirming, error, busy,
+    conflict: conflict || social.conflict,
+    providers: social.providers,
+    enterWith: social.start,
     setEmail, setPassword, setCode, goTo,
     submit: () => submit(),
-    replaceAndSubmit: () => submit(true),
-    cancelReplace: () => setConflict(false),
+    replaceAndSubmit: () => (social.conflict ? social.replace() : submit(true)),
+    cancelReplace: () => {
+      setConflict(false);
+      social.cancel();
+    },
   };
 }
 

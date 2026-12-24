@@ -28,8 +28,14 @@ function authOf({ cloud }: Pick<AccountDeps, 'cloud'>): AuthGateway {
   return cloud.auth;
 }
 
+/** O aparelho guarda dados ligados a outra conta? */
+export async function belongsToOther(syncStore: SyncStore, id: UserId): Promise<boolean> {
+  const { accountId } = await syncStore.state();
+  return accountId !== null && accountId !== id;
+}
+
 /** Os dados do aparelho pertencem a uma conta só: ou são dela, ou saem. */
-async function adopt({ syncStore, syncProgress }: AccountDeps, account: Account): Promise<SignInResult> {
+export async function adopt({ syncStore, syncProgress }: AccountDeps, account: Account): Promise<SignInResult> {
   // Uma sincronização automática pode ter começado enquanto a pessoa entrava.
   await syncProgress.idle();
   const { accountId } = await syncStore.state();
@@ -49,16 +55,11 @@ export class SignIn {
     const credentials = normalizeCredentials(input);
     await this.deps.syncProgress.idle();
     const account = await auth.signIn(credentials);
-    if (!replaceData && (await this.belongsToOther(account.id))) {
+    if (!replaceData && (await belongsToOther(this.deps.syncStore, account.id))) {
       await auth.signOut();
       throw otherAccountError();
     }
     return adopt(this.deps, account);
-  }
-
-  private async belongsToOther(id: UserId): Promise<boolean> {
-    const { accountId } = await this.deps.syncStore.state();
-    return accountId !== null && accountId !== id;
   }
 }
 
@@ -115,16 +116,26 @@ export class ResetPassword {
 export class DeleteAccount {
   constructor(private readonly deps: AccountDeps & { decks: DeckRepository }) {}
 
-  /** `localUser` é o dono dos decks deste aparelho. */
-  async execute(password: string, localUser: UserId): Promise<void> {
-    if (!password) throw new DomainError('missing_password', 'Digite a senha.');
+  /** `confirmation` é a senha, ou o e-mail numa conta sem senha. `localUser` é o dono dos decks deste aparelho. */
+  async execute(confirmation: string, localUser: UserId): Promise<void> {
+    const auth = authOf(this.deps);
+    const passwordless = (await auth.current())?.passwordless ?? false;
+    if (passwordless) await this.assertEmail(confirmation);
+    else if (!confirmation) throw new DomainError('missing_password', 'Digite a senha.');
     const { syncProgress, syncStore, decks } = this.deps;
     await syncProgress.idle();
-    await authOf(this.deps).deleteAccount(password);
+    await auth.deleteAccount(passwordless ? null : confirmation);
     await syncProgress.idle();
     const published = (await decks.findAll()).filter((d) => d.ownerId === localUser && d.visibility === 'public');
     for (const deck of published) await decks.save({ ...deck, visibility: 'private' });
     await syncStore.unlink();
+  }
+
+  private async assertEmail(typed: string): Promise<void> {
+    const account = await authOf(this.deps).current();
+    if (normalizeEmail(typed) !== account?.email.toLowerCase()) {
+      throw new DomainError('wrong_email', 'O e-mail não é o desta conta.');
+    }
   }
 }
 

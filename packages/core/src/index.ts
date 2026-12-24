@@ -61,6 +61,7 @@ export * from './progress/DeckOverview';
 export * from './progress/streak';
 
 export type * from './account/AuthGateway';
+export * from './account/SocialLogin';
 export { MIN_PASSWORD_LENGTH } from './account/credentials';
 export type * from './sync/ports';
 
@@ -111,3 +112,4 @@ export * from './usecases/ExportAnkiDeck';
 export * from './usecases/SyncAnkiDeck';
 export * from './usecases/SyncProgress';
 export * from './usecases/account';
+export * from './usecases/SocialSignIn';

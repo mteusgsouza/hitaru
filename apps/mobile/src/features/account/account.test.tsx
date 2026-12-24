@@ -60,6 +60,31 @@ describe('useAccountForm', () => {
     expect(await ctx.cloud.auth.current()).toMatchObject({ email: ana.email });
   });
 
+  it('entra com o Google, perguntando antes de apagar os dados de outra conta', async () => {
+    const ctx = newContext();
+    ctx.cloud.server.socialEmail = 'ana@gmail.com';
+    await ctx.syncStore.link('outra' as UserId, 'aparelho');
+    const { result, onSignedIn } = await renderForm(ctx);
+    expect(result.current.providers).toEqual(['google', 'apple']);
+    await act(async () => void (await result.current.enterWith('google')));
+    expect(result.current).toMatchObject({ conflict: true, error: null });
+    await act(async () => result.current.cancelReplace());
+    expect(result.current.conflict).toBe(false);
+    expect(onSignedIn).not.toHaveBeenCalled();
+    await act(async () => void (await result.current.enterWith('google')));
+    await act(async () => void (await result.current.replaceAndSubmit()));
+    expect(onSignedIn).toHaveBeenCalledTimes(1);
+    expect(await ctx.cloud.auth.current()).toMatchObject({ email: 'ana@gmail.com' });
+  });
+
+  it('na web, termina o login de quem volta do serviço', async () => {
+    const ctx = newContext();
+    ctx.cloud.server.socialEmail = 'ana@gmail.com';
+    ctx.cloud.social.resume = () => ctx.cloud.social.start('google');
+    const { onSignedIn } = await renderForm(ctx);
+    await waitFor(() => expect(onSignedIn).toHaveBeenCalledTimes(1));
+  });
+
   it('mostra o erro do servidor', async () => {
     const ctx = newContext();
     const { result } = await renderForm(ctx);

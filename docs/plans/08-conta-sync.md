@@ -27,4 +27,4 @@ original dividida em três: esta, 08b (catálogo) e 08c (notificações).
 
 ## Falta antes de publicar
 
-- Entrar com Apple e Google (credenciais nos consoles deles).
+- Entrar com Apple e Google: pronto no app, falta configurar (`13-login-social.md`).

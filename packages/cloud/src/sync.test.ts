@@ -35,7 +35,7 @@ async function aDevice(user = ana) {
     ...makeTestContext([pkg]),
     ...repositories,
     ids: new SequentialIds(`aparelho${++devices}`),
-    cloud: { auth, sync: new SupabaseSync(server.clientOf(user)) },
+    cloud: { auth, social: null, sync: new SupabaseSync(server.clientOf(user)) },
   };
   return {
     ...deps,

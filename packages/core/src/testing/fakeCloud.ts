@@ -1,4 +1,5 @@
 import type { Account, AuthGateway, Credentials } from '../account/AuthGateway';
+import type { SocialLogin } from '../account/SocialLogin';
 import { DomainError } from '../shared/errors';
 import type { UserId } from '../shared/ids';
 import type { PendingChange, SyncChange, SyncGateway, SyncState, SyncStore } from '../sync/ports';
@@ -20,9 +21,12 @@ export class FakeCloud {
   /** Códigos de troca de senha enviados. */
   private readonly codes = new Map<string, string>();
   private seq = 0;
+  /** Quem o Google ou a Apple diz que é; null = a pessoa desiste. */
+  socialEmail: string | null = null;
 
-  device(): { auth: AuthGateway; sync: SyncGateway; server: FakeCloud } {
+  device(): { auth: AuthGateway; sync: SyncGateway; social: SocialLogin; server: FakeCloud } {
     let account: Account | null = null;
+    let proven: Account | null = null;
     const signedIn = () => {
       this.assertOnline();
       if (!account) throw new DomainError('signed_out', 'Entre na sua conta.');
@@ -48,7 +52,7 @@ export class FakeCloud {
       },
       deleteAccount: async (password) => {
         const { email } = account ?? { email: '' };
-        const { id } = this.authenticate({ email, password });
+        const id = password === null ? signedIn() : this.authenticate({ email, password }).id;
         this.passwords.delete(email);
         this.rows.delete(id);
         account = null;
@@ -58,7 +62,21 @@ export class FakeCloud {
       push: async (deviceId, changes) => this.receive(signedIn(), deviceId, changes),
       pull: async (deviceId, after, limit) => this.since(signedIn(), deviceId, after, limit),
     };
-    return { auth, sync, server: this };
+    const prove = async (): Promise<Account | null> => {
+      this.assertOnline();
+      const email = this.socialEmail;
+      return (proven = email === null ? null : { id: `user:${email}` as UserId, email, passwordless: true });
+    };
+    const social: SocialLogin = {
+      providers: ['google', 'apple'],
+      start: prove,
+      resume: async () => null,
+      enter: async () => {
+        if (!proven) throw new DomainError('signed_out', 'Entre na sua conta.');
+        return (account = proven);
+      },
+    };
+    return { auth, sync, social, server: this };
   }
 
   private assertOnline() {

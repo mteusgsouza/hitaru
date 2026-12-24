@@ -1,3 +1,4 @@
+import type { SocialLogin } from '../account/SocialLogin';
 import type { AuthGateway } from '../account/AuthGateway';
 import type { Clock } from '../shared/clock';
 import { DomainError } from '../shared/errors';
@@ -7,6 +8,8 @@ import type { SyncGateway, SyncStore } from '../sync/ports';
 /** A conta na nuvem; null no app quando o build não tem servidor configurado. */
 export interface Cloud {
   auth: AuthGateway;
+  /** null = só contas por e-mail. */
+  social: SocialLogin | null;
   sync: SyncGateway;
 }
 

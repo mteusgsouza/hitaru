@@ -11,7 +11,7 @@ interface AccountPanelProps {
   busy: boolean;
   onSync: () => void;
   onLeave: () => void;
-  onDelete: (password: string) => Promise<void>;
+  onDelete: (confirmation: string) => Promise<void>;
 }
 
 export function AccountPanel({ account, status, now, busy, onSync, onLeave, onDelete }: AccountPanelProps) {
@@ -34,7 +34,7 @@ export function AccountPanel({ account, status, now, busy, onSync, onLeave, onDe
       <Text variant="caption" color="textMuted">
         Ao sair, seu progresso continua neste aparelho.
       </Text>
-      <DeleteAccount busy={busy} onDelete={onDelete} />
+      <DeleteAccount passwordless={account.passwordless ?? false} busy={busy} onDelete={onDelete} />
     </>
   );
 }

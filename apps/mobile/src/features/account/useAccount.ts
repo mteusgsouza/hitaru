@@ -24,6 +24,6 @@ export function useAccount() {
     reload,
     syncNow: () => act(() => syncProgress.execute()),
     leave: () => act(() => signOut.execute()),
-    remove: (password: string) => act(() => deleteAccount.execute(password, LOCAL_USER_ID)),
+    remove: (confirmation: string) => act(() => deleteAccount.execute(confirmation, LOCAL_USER_ID)),
   };
 }

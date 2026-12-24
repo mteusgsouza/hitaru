@@ -52,7 +52,8 @@
             "backgroundColor": "#1C1B19"
           }
         }
-      ]
+      ],
+      "expo-web-browser"
     ]
   }
 }

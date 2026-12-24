@@ -1,6 +1,7 @@
 import { Button, Text, TextField, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
 import { FeedbackBox } from '@/components/FeedbackBox';
+import { SocialButtons } from './SocialButtons';
 import type { AccountFormState, AccountMode } from './useAccountForm';
 
 const SUBMIT_LABELS: Record<AccountMode, string> = {
@@ -37,6 +38,7 @@ export function AccountForm({ form }: { form: AccountFormState }) {
         <FeedbackBox tone="error" title="Este aparelho tem o progresso de outra conta"
           message="Para continuar, ele será apagado daqui. O que já foi sincronizado continua na outra conta; o que não foi se perde." />
       ) : null}
+      <SocialButtons form={form} />
     </View>
   );
 }

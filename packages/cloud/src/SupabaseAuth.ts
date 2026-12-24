@@ -8,7 +8,11 @@ type AuthClient = Pick<
   'getSession' | 'signUp' | 'signInWithPassword' | 'signOut' | 'resetPasswordForEmail' | 'verifyOtp' | 'updateUser'
 >;
 
-const accountOf = (user: User): Account => ({ id: user.id as UserId, email: user.email ?? '' });
+export function accountOf(user: User): Account {
+  const account = { id: user.id as UserId, email: user.email ?? '' };
+  const providers: unknown = user.app_metadata?.providers;
+  return Array.isArray(providers) && !providers.includes('email') ? { ...account, passwordless: true } : account;
+}
 
 export class SupabaseAuth implements AuthGateway {
   constructor(
@@ -59,10 +63,11 @@ export class SupabaseAuth implements AuthGateway {
     if (refused && refused.code !== 'same_password') throw toDomainError(refused);
   }
 
-  async deleteAccount(password: string): Promise<void> {
+  async deleteAccount(password: string | null): Promise<void> {
     const account = await this.current();
     if (!account) throw new DomainError('signed_out', 'Entre na sua conta para continuar.');
-    await this.signIn({ email: account.email, password });
+    if (password !== null) await this.signIn({ email: account.email, password });
+    else if (!account.passwordless) throw new DomainError('missing_password', 'Digite a senha.');
     await callRpc(this.client, 'delete_my_account', {});
     // A conta já não existe: falhar ao encerrar a sessão não muda nada.
     await this.auth.signOut({ scope: 'local' });
