@@ -31,6 +31,11 @@ export const lightTheme: Theme = createTheme({
     inverseAccent: p.shu400,
     inverseTrack: p.sumi700,
     chartBar: p.ai250,
+    sky: p.washi200,
+    sea: p.ai600,
+    seaDeep: p.ai800,
+    onSea: p.washi100,
+    onSeaMuted: p.ai250,
   },
 });
 
@@ -63,6 +68,11 @@ export const darkTheme: Theme = createTheme({
     inverseAccent: p.shu600,
     inverseTrack: p.washi300,
     chartBar: p.ai600,
+    sky: p.sumi800,
+    sea: p.ai600,
+    seaDeep: p.ai800,
+    onSea: p.washi100,
+    onSeaMuted: p.ai250,
   },
 });
 

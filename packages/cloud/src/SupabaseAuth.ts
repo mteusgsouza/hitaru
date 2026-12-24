@@ -18,6 +18,8 @@ export class SupabaseAuth implements AuthGateway {
   constructor(
     private readonly auth: AuthClient,
     private readonly client: RpcClient,
+    /** Há uma sessão guardada no aparelho? */
+    readonly hasSession: () => Promise<boolean>,
   ) {}
 
   async current(): Promise<Account | null> {
@@ -31,7 +33,19 @@ export class SupabaseAuth implements AuthGateway {
   async signUp(credentials: Credentials): Promise<Account | null> {
     const { data, error } = await this.auth.signUp(credentials);
     if (error) throw toDomainError(error);
+    // Para quem já tem conta o servidor não falha nem envia código: devolve um usuário sem identidades.
+    if (data.user?.identities?.length === 0) throw toDomainError({ message: 'email exists', code: 'email_exists' });
     return data.session && accountOf(data.session.user);
+  }
+
+  async confirmSignUp({ email, password }: Credentials, code: string): Promise<Account> {
+    const { data, error } = await this.auth.verifyOtp({ email, token: code, type: 'email' });
+    if (error) throw toDomainError(error);
+    // O servidor guarda a senha de quem começou o cadastro, que pode não ser a dona do e-mail.
+    const { error: refused } = await this.auth.updateUser({ password });
+    if (data.user && (!refused || refused.code === 'same_password')) return accountOf(data.user);
+    await this.auth.signOut({ scope: 'local' });
+    throw new DomainError('sign_in_again', 'Seu e-mail foi confirmado. Agora entre com sua senha.');
   }
 
   async resendConfirmation(email: string): Promise<void> {
@@ -49,7 +63,8 @@ export class SupabaseAuth implements AuthGateway {
   /** Só deste aparelho: os outros continuam na conta. */
   async signOut(): Promise<void> {
     const { error } = await this.auth.signOut({ scope: 'local' });
-    if (error) throw toDomainError(error);
+    // Sem internet o servidor não fica sabendo, mas a sessão já saiu do aparelho.
+    if (error && (await this.hasSession())) throw toDomainError(error);
   }
 
   /** O modelo de e-mail do projeto precisa mostrar o código (`{{ .Token }}`). */
@@ -63,9 +78,11 @@ export class SupabaseAuth implements AuthGateway {
     if (error) throw toDomainError(error);
     // O código abre uma sessão só para trocar a senha.
     const { error: refused } = await this.auth.updateUser({ password });
-    await this.auth.signOut({ scope: 'local' });
     // Escolher de novo a senha que já valia dá no mesmo.
-    if (refused && refused.code !== 'same_password') throw toDomainError(refused);
+    const changed = !refused || refused.code === 'same_password';
+    // Senha nova: quem estava dentro da conta em outro aparelho precisa entrar de novo.
+    await this.auth.signOut({ scope: changed ? 'global' : 'local' });
+    if (!changed) throw toDomainError(refused);
   }
 
   async deleteAccount(password: string | null): Promise<void> {

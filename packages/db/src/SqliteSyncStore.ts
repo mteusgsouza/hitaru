@@ -1,7 +1,7 @@
-import type { PendingChange, SyncChange, SyncState, SyncStore, UserId } from '@hitaru/core';
+import type { PendingChange, ShelvedChanges, SyncChange, SyncState, SyncStore, UserId } from '@hitaru/core';
 import type { SqlDatabase } from './database';
 import type { SerializedDatabase } from './serializedDatabase';
-import { inList, listParam, upsert } from './sql';
+import { inList, insert, listParam, upsert } from './sql';
 import { SYNCED_TABLES } from './syncedTables';
 
 type Row = Record<string, unknown>;
@@ -11,6 +11,11 @@ interface ChangeRow {
   table_name: string;
   row_id: string;
   changed_at: number;
+}
+
+interface ShelfRow extends ChangeRow {
+  device_id: string;
+  data: string | null;
 }
 
 interface StateRow {
@@ -32,6 +37,45 @@ function groupBy<T>(items: T[], keyOf: (item: T) => string): Map<string, T[]> {
 }
 
 const rowKey = (table: string, id: string) => `${table}/${id}`;
+
+const toPending = (change: ChangeRow, data: Row | null): PendingChange => ({
+  seq: change.seq,
+  table: change.table_name,
+  id: change.row_id,
+  changedAt: change.changed_at,
+  data,
+});
+
+const deleteBySeq = (db: Pick<SqlDatabase, 'run'>, table: string, changes: PendingChange[]) =>
+  db.run(`DELETE FROM ${table} WHERE ${inList('seq')}`, [JSON.stringify(changes.map((c) => c.seq))]);
+
+/** Mudanças por enviar, na ordem em que foram feitas, com a linha como está agora. */
+async function changesAfter(tx: SqlDatabase, seq: number, limit: number): Promise<PendingChange[]> {
+  const changes = await tx.all<ChangeRow>('SELECT * FROM sync_changes WHERE seq > ? ORDER BY seq LIMIT ?', [seq, limit]);
+  const rows = new Map<string, Row>();
+  for (const [table, group] of groupBy(changes, (c) => c.table_name)) {
+    const found = await tx.all<Row>(`SELECT * FROM ${table} WHERE ${inList('id')}`, [listParam(group.map((c) => c.row_id))]);
+    found.forEach((row) => rows.set(rowKey(table, String(row.id)), row));
+  }
+  return changes.map((c) => toPending(c, rows.get(rowKey(c.table_name, c.row_id)) ?? null));
+}
+
+const SHELF_BATCH = 500;
+
+async function copyToShelf(tx: SqlDatabase, owner: { account_id: string; device_id: string }): Promise<void> {
+  let batch = await changesAfter(tx, 0, SHELF_BATCH);
+  while (batch.length > 0) {
+    await insert(tx, 'sync_shelf', batch.map(({ table, id, changedAt, data }) => ({
+      ...owner,
+      table_name: table,
+      row_id: id,
+      changed_at: changedAt,
+      // Texto dentro do JSON do lote: a linha volta exatamente como estava.
+      data: data && JSON.stringify(data),
+    })));
+    batch = await changesAfter(tx, batch.at(-1)!.seq, SHELF_BATCH);
+  }
+}
 
 /** O sync mexe em todas as tabelas do usuário, linha a linha, sem conhecer o domínio. */
 export class SqliteSyncStore implements SyncStore {
@@ -62,28 +106,9 @@ export class SqliteSyncStore implements SyncStore {
     });
   }
 
-  pending(limit: number): Promise<PendingChange[]> {
-    return this.db.transaction(async (tx) => {
-      const changes = await tx.all<ChangeRow>('SELECT * FROM sync_changes ORDER BY seq LIMIT ?', [limit]);
-      const rows = new Map<string, Row>();
-      for (const [table, group] of groupBy(changes, (c) => c.table_name)) {
-        const found = await tx.all<Row>(`SELECT * FROM ${table} WHERE ${inList('id')}`, [listParam(group.map((c) => c.row_id))]);
-        found.forEach((row) => rows.set(rowKey(table, String(row.id)), row));
-      }
-      return changes.map((c) => ({
-        seq: c.seq,
-        table: c.table_name,
-        id: c.row_id,
-        changedAt: c.changed_at,
-        data: rows.get(rowKey(c.table_name, c.row_id)) ?? null,
-      }));
-    });
-  }
+  pending = (limit: number): Promise<PendingChange[]> => this.db.transaction((tx) => changesAfter(tx, 0, limit));
 
-  confirm = (changes: PendingChange[]) =>
-    this.db.run('DELETE FROM sync_changes WHERE seq IN (SELECT value FROM json_each(?))', [
-      JSON.stringify(changes.map((c) => c.seq)),
-    ]);
+  confirm = (changes: PendingChange[]) => deleteBySeq(this.db, 'sync_changes', changes);
 
   apply(changes: SyncChange[], cursor: number): Promise<void> {
     return this.untracked(async (tx) => {
@@ -109,13 +134,28 @@ export class SqliteSyncStore implements SyncStore {
     });
   }
 
-  erase(): Promise<void> {
+  shelve(): Promise<void> {
     return this.untracked(async (tx) => {
+      const [owner] = await tx.all<Pick<StateRow, 'account_id' | 'device_id'>>('SELECT account_id, device_id FROM sync_state');
+      if (owner?.account_id && owner.device_id) await copyToShelf(tx, { account_id: owner.account_id, device_id: owner.device_id });
       for (const table of SYNCED_TABLES) await tx.run(`DELETE FROM ${table}`, []);
       await tx.run('DELETE FROM sync_changes', []);
       await tx.run('UPDATE sync_state SET account_id = NULL, device_id = NULL, cursor = 0, last_synced_at = NULL', []);
     });
   }
+
+  async shelved(accountId: UserId, limit: number): Promise<ShelvedChanges | null> {
+    const rows = await this.db.all<ShelfRow>(
+      `SELECT * FROM sync_shelf WHERE account_id = ?
+       AND device_id = (SELECT device_id FROM sync_shelf WHERE account_id = ? ORDER BY seq LIMIT 1) ORDER BY seq LIMIT ?`,
+      [accountId, accountId, limit],
+    );
+    const [first] = rows;
+    if (!first) return null;
+    return { deviceId: first.device_id, changes: rows.map((row) => toPending(row, row.data === null ? null : (JSON.parse(row.data) as Row))) };
+  }
+
+  unshelve = (changes: PendingChange[]) => deleteBySeq(this.db, 'sync_shelf', changes);
 
   /** Escritas que não são do usuário: os gatilhos não as registram como mudanças a enviar. */
   private untracked(work: (tx: SqlDatabase) => Promise<void>): Promise<void> {

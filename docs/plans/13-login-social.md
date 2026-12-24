@@ -7,8 +7,8 @@
 
 - Login pelo navegador (Supabase OAuth com PKCE). Na web a página vai ao serviço e volta para `/account`; no celular
   abre uma página sobre o app, que volta por `hitaru://account`.
-- Duas fases: a pessoa prova quem é e só depois o aparelho entra na conta. No meio, o app pergunta antes de apagar
-  dados de outra conta que estejam no aparelho.
+- Duas fases: a pessoa prova quem é e só depois o aparelho entra na conta. No meio, o app termina a sincronização da
+  conta anterior.
 - Conta sem senha confirma a exclusão digitando o e-mail.
 - No desktop só há e-mail: o Google recusa login dentro da janela de um app.
 

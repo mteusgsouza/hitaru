@@ -1,20 +1,15 @@
 import type { Account, AuthGateway, Credentials } from '../account/AuthGateway';
-import { assertStrongPassword, normalizeCredentials, normalizeEmail } from '../account/credentials';
+import { assertStrongPassword, normalizeCode, normalizeCredentials, normalizeEmail } from '../account/credentials';
 import { DomainError } from '../shared/errors';
 import type { UserId } from '../shared/ids';
 import type { DeckRepository } from '../decks/DeckRepository';
 import type { SyncStore } from '../sync/ports';
-import { otherAccountError, type Cloud, type SyncProgress } from './SyncProgress';
+import type { Cloud, SyncProgress } from './SyncProgress';
 
 export interface AccountDeps {
   cloud: Cloud | null;
   syncStore: SyncStore;
   syncProgress: SyncProgress;
-}
-
-export interface SignInOptions {
-  /** Aceita apagar do aparelho os dados de outra conta que entrou nele antes. */
-  replaceData?: boolean;
 }
 
 export interface SignInResult {
@@ -28,18 +23,10 @@ function authOf({ cloud }: Pick<AccountDeps, 'cloud'>): AuthGateway {
   return cloud.auth;
 }
 
-/** O aparelho guarda dados ligados a outra conta? */
-export async function belongsToOther(syncStore: SyncStore, id: UserId): Promise<boolean> {
-  const { accountId } = await syncStore.state();
-  return accountId !== null && accountId !== id;
-}
-
-/** Os dados do aparelho pertencem a uma conta só: ou são dela, ou saem. */
-export async function adopt({ syncStore, syncProgress }: AccountDeps, account: Account): Promise<SignInResult> {
+/** Traz para o aparelho os dados da conta que acabou de entrar. Se ele tinha os de outra, o `SyncProgress` faz a troca. */
+export async function adopt({ syncProgress }: Pick<AccountDeps, 'syncProgress'>, account: Account): Promise<SignInResult> {
   // Uma sincronização automática pode ter começado enquanto a pessoa entrava.
   await syncProgress.idle();
-  const { accountId } = await syncStore.state();
-  if (accountId !== null && accountId !== account.id) await syncStore.erase();
   const synced = await syncProgress.execute().then(
     () => true,
     () => false,
@@ -50,42 +37,56 @@ export async function adopt({ syncStore, syncProgress }: AccountDeps, account: A
 export class SignIn {
   constructor(private readonly deps: AccountDeps) {}
 
-  async execute(input: Credentials, { replaceData = false }: SignInOptions = {}): Promise<SignInResult> {
+  async execute(input: Credentials): Promise<SignInResult> {
     const auth = authOf(this.deps);
     const credentials = normalizeCredentials(input);
     await this.deps.syncProgress.idle();
-    const account = await auth.signIn(credentials);
-    if (!replaceData && (await belongsToOther(this.deps.syncStore, account.id))) {
-      await auth.signOut();
-      throw otherAccountError();
-    }
-    return adopt(this.deps, account);
+    return adopt(this.deps, await auth.signIn(credentials));
   }
 }
 
 export class SignUp {
   constructor(private readonly deps: AccountDeps) {}
 
-  /** null = falta confirmar o e-mail; os dados do aparelho só sobem quando a pessoa entrar. */
-  async execute(input: Credentials, { replaceData = false }: SignInOptions = {}): Promise<SignInResult | null> {
+  /** null = falta o código do e-mail (`ConfirmSignUp`); os dados do aparelho só sobem depois dele. */
+  async execute(input: Credentials): Promise<SignInResult | null> {
     const auth = authOf(this.deps);
     const credentials = normalizeCredentials(input);
     assertStrongPassword(credentials.password);
     await this.deps.syncProgress.idle();
-    // Uma conta nova nunca é a dona dos dados que já estavam ligados a outra.
-    const { accountId } = await this.deps.syncStore.state();
-    if (accountId !== null && !replaceData) throw otherAccountError();
     const account = await auth.signUp(credentials);
     return account && adopt(this.deps, account);
   }
 }
 
-/** Sai da conta sem apagar nada: dá para continuar estudando e entrar de novo depois. */
+/** Termina o cadastro com o código do e-mail e já entra na conta. */
+export class ConfirmSignUp {
+  constructor(private readonly deps: AccountDeps) {}
+
+  async execute(input: Credentials, code: string): Promise<SignInResult> {
+    const auth = authOf(this.deps);
+    const credentials = normalizeCredentials(input);
+    const digits = normalizeCode(code);
+    await this.deps.syncProgress.idle();
+    return adopt(this.deps, await auth.confirmSignUp(credentials, digits));
+  }
+}
+
+/** Sai da conta sem apagar nada. Antes envia o que falta: depois, só entrando de novo daria para enviar. */
 export class SignOut {
   constructor(private readonly deps: AccountDeps) {}
 
   async execute(): Promise<void> {
-    await this.deps.syncProgress.idle();
+    const { syncProgress, syncStore } = this.deps;
+    // A que já estava em andamento pode não ter visto as últimas mudanças.
+    await syncProgress.idle();
+    const saved = await syncProgress.execute().then(
+      () => true,
+      () => false,
+    );
+    if (!saved && (await syncStore.state()).pending > 0) {
+      throw new DomainError('not_saved', 'Seu progresso ainda não foi salvo na conta. Confira a internet e tente sair de novo.');
+    }
     await authOf(this.deps).signOut();
   }
 }
@@ -113,8 +114,7 @@ export class ResetPassword {
   async execute(input: Credentials, code: string): Promise<void> {
     const credentials = normalizeCredentials(input);
     assertStrongPassword(credentials.password);
-    const digits = code.replace(/\s/g, '');
-    if (!digits) throw new DomainError('missing_code', 'Digite o código que enviamos.');
+    const digits = normalizeCode(code);
     await this.deps.syncProgress.idle();
     await authOf(this.deps).resetPassword(credentials, digits);
   }

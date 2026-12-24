@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
+import { Icon } from './Icon';
+import type { IconName } from './icons';
 import { BUTTON_HEIGHTS, buttonColors, type ButtonSize, type ButtonVariant } from './buttonVariants';
 import { Text } from './Text';
 
@@ -10,6 +12,9 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
   size?: ButtonSize;
   loading?: boolean;
   icon?: ReactNode;
+  /** Depois do texto, na cor dele. */
+  trailingIcon?: IconName;
+  /** Sem valor, só o `compact` tem a largura do texto. */
   fullWidth?: boolean;
 }
 
@@ -20,7 +25,8 @@ export function Button({
   loading = false,
   disabled,
   icon,
-  fullWidth = true,
+  trailingIcon,
+  fullWidth = size !== 'compact',
   ...rest
 }: ButtonProps) {
   const theme = useTheme();
@@ -36,7 +42,7 @@ export function Button({
         styles.base,
         {
           height: BUTTON_HEIGHTS[size],
-          borderRadius: theme.radii.md,
+          borderRadius: size === 'compact' ? theme.radii.pill : theme.radii.md,
           backgroundColor: colors.backgroundColor,
           borderColor: colors.borderColor,
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
@@ -54,6 +60,7 @@ export function Button({
             style={size === 'lg' ? styles.large : undefined}>
             {title}
           </Text>
+          {trailingIcon ? <Icon name={trailingIcon} size={18} color={colors.foreground} /> : null}
         </View>
       )}
     </Pressable>
@@ -61,7 +68,7 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
-  base: { borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  base: { borderWidth: 1, alignItems: 'center', justifyContent: 'center', minWidth: 88, paddingHorizontal: 20 },
   content: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   large: { fontSize: 16 },
 });

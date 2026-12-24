@@ -30,6 +30,12 @@ export interface ThemeColors {
   inverseTrack: string;
   /** Barras de gráfico que não são o destaque. */
   chartBar: string;
+  /** Cena do sol no mar, nas telas de acesso. O sol é `accent`. */
+  sky: string;
+  sea: string;
+  seaDeep: string;
+  onSea: string;
+  onSeaMuted: string;
 }
 
 export type TypographyVariant = 'display' | 'title' | 'heading' | 'body' | 'label' | 'caption' | 'glyph' | 'kanji';

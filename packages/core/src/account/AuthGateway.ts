@@ -14,11 +14,15 @@ export interface Credentials {
 
 /** Porta do serviço de contas. As falhas chegam como DomainError, com texto para o usuário. */
 export interface AuthGateway {
-  /** null = ninguém entrou neste aparelho. */
+  /** null = ninguém entrou neste aparelho. Pode usar a rede, para renovar a sessão. */
   current(): Promise<Account | null>;
-  /** null = conta criada, mas falta confirmar o e-mail antes de entrar. */
+  /** Alguém entrou neste aparelho? Responde na hora, sem rede e mesmo com a sessão vencida. */
+  hasSession(): Promise<boolean>;
+  /** null = conta criada, mas falta o código enviado por e-mail (`confirmSignUp`). */
   signUp(credentials: Credentials): Promise<Account | null>;
-  /** Envia de novo o link do cadastro. Não revela se o endereço tem conta. */
+  /** Termina o cadastro e entra. A senha digitada passa a valer, mesmo que outra pessoa tenha começado o cadastro. */
+  confirmSignUp(credentials: Credentials, code: string): Promise<Account>;
+  /** Envia outro código do cadastro. Não revela se o endereço tem conta. */
   resendConfirmation(email: string): Promise<void>;
   signIn(credentials: Credentials): Promise<Account>;
   signOut(): Promise<void>;

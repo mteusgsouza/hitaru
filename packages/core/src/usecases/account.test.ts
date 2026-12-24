@@ -2,40 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createOriginalDeck } from '../decks/deckFactory';
 import type { DeckId, UserId } from '../shared/ids';
 import type { PendingChange } from '../sync/ports';
-import { FakeCloud, makeTestContext, SequentialIds } from '../testing';
-import { DeleteAccount, GetAccountStatus, RequestPasswordReset, ResendConfirmation, ResetPassword, SignIn, SignOut, SignUp } from './account';
-import { SYNC_BATCH, SyncProgress } from './SyncProgress';
-
-const ana = { email: 'ana@exemplo.com', password: 'mergulho-1' };
-const bia = { email: 'bia@exemplo.com', password: 'mergulho-2' };
-const row = (id: string, changedAt: number, title = id) => ({ table: 'decks', id, changedAt, data: { title } });
-
-let devices = 0;
-
-function aDevice(server = new FakeCloud()) {
-  const cloud = server.device();
-  const ctx = { ...makeTestContext(), cloud };
-  // Ids diferentes em cada aparelho, como os do app.
-  ctx.ids = new SequentialIds(`aparelho${++devices}`);
-  const syncProgress = new SyncProgress(ctx);
-  const deps = { ...ctx, syncProgress };
-  return {
-    server,
-    cloud,
-    store: ctx.syncStore,
-    sync: syncProgress,
-    signIn: new SignIn(deps),
-    signUp: new SignUp(deps),
-    signOut: new SignOut(deps),
-    decks: ctx.decks,
-    requestReset: new RequestPasswordReset(deps),
-    reset: new ResetPassword(deps),
-    resend: new ResendConfirmation(deps),
-    remove: new DeleteAccount(deps),
-    status: new GetAccountStatus(deps),
-    title: (id: string) => ctx.syncStore.rows.get(`decks/${id}`)?.data?.title,
-  };
-}
+import { aDevice, ana, bia, row } from '../testing/accountDevice';
+import { SYNC_BATCH } from './SyncProgress';
 
 async function twoDevices() {
   const phone = aDevice();
@@ -71,36 +39,12 @@ describe('conta', () => {
     expect(await laptop.status.execute()).toMatchObject({ account: { email: ana.email }, pending: 0 });
   });
 
-  it('com confirmação de e-mail, nada sobe até a pessoa entrar', async () => {
-    const phone = aDevice();
-    phone.server.confirmEmail = true;
-    phone.store.edit(row('kana', 10));
-    expect(await phone.signUp.execute(ana)).toBeNull();
-    expect((await phone.store.state()).accountId).toBeNull();
-  });
-
   it('entrar funciona mesmo se a primeira sincronização falhar', async () => {
     const phone = aDevice();
     await phone.signUp.execute(ana);
     const laptop = aDevice(phone.server);
     laptop.cloud.sync.pull = () => Promise.reject(new Error('caiu'));
     expect(await laptop.signIn.execute(ana)).toMatchObject({ synced: false });
-  });
-
-  it('outra conta no mesmo aparelho só entra se aceitar apagar os dados', async () => {
-    const phone = aDevice();
-    await phone.signUp.execute(ana);
-    phone.store.edit(row('segredo', 10));
-    await phone.sync.execute();
-    await phone.signOut.execute();
-    await aDevice(phone.server).signUp.execute(bia);
-
-    await expect(phone.signIn.execute(bia)).rejects.toMatchObject({ code: 'other_account' });
-    expect(await phone.cloud.auth.current()).toBeNull();
-    expect(phone.title('segredo')).toBe('segredo');
-
-    await phone.signIn.execute(bia, { replaceData: true });
-    expect(phone.store.rows.size).toBe(0);
   });
 
   it('sair mantém os dados, e voltar à mesma conta envia o que mudou', async () => {

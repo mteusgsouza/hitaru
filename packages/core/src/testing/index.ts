@@ -11,5 +11,6 @@ export * from './fakeImmersion';
 export * from './fakeExercises';
 export * from './fixtures';
 export * from './reportFixtures';
-export * from './fakeCloud';
+export { CODE, FakeCloud } from './fakeCloud';
+export * from './inMemorySyncStore';
 export * from './context';

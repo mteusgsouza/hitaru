@@ -30,13 +30,11 @@ describe('entrar com Google ou Apple', () => {
     expect(await ctx.cloud.auth.current()).toBeNull();
   });
 
-  it('não entra nem apaga os dados de outra conta sem a pessoa aceitar', async () => {
+  it('num aparelho que era de outra conta, entra direto e sem os dados dela', async () => {
     await ctx.syncStore.link('outra' as UserId, 'aparelho');
-    await expect(login.start('google')).rejects.toMatchObject({ code: 'other_account' });
-    expect(await ctx.cloud.auth.current()).toBeNull();
-    expect((await ctx.syncStore.state()).accountId).toBe('outra');
-    await login.replaceData();
-    expect(await ctx.cloud.auth.current()).toMatchObject({ email });
+    ctx.syncStore.edit({ table: 'decks', id: 'dela', changedAt: 1, data: {} });
+    await login.start('google');
+    expect(ctx.syncStore.rows.size).toBe(0);
     expect((await ctx.syncStore.state()).accountId).toBe(`user:${email}`);
   });
 

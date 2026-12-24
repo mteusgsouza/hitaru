@@ -1,39 +1,24 @@
 import { Button, HitaruLogo, IconButton, ProgressBar, Text, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
 import { Screen } from '@/components/Screen';
-import { AccountFormActions } from '@/features/account/AccountForm';
-import { useAccountForm } from '@/features/account/useAccountForm';
-import { AccountStep } from './AccountStep';
 import { GoalsStep } from './GoalsStep';
 import { LevelStep } from './LevelStep';
 import { useOnboarding, type OnboardingState } from './useOnboarding';
 
-/** Conta (opcional, se houver servidor), nível e objetivos. */
+/** Nível e objetivos, uma vez, depois das telas de acesso. */
 export function OnboardingScreen({ onDone }: { onDone: () => void }) {
   const styles = useStyles();
   const form = useOnboarding(onDone);
-  const account = useAccountForm(form.signedIn);
-
-  const footer =
-    form.step === 'account' ? (
-      <>
-        <AccountFormActions form={account} />
-        <Button title="Usar sem conta" variant="ghost" disabled={account.busy} onPress={form.next} />
-      </>
-    ) : (
-      <AnswerActions form={form} />
-    );
 
   return (
-    <Screen edges={['top', 'bottom']} footer={footer}>
+    <Screen edges={['top', 'bottom']} footer={<AnswerActions form={form} />}>
       <View style={styles.header}>
         {form.back ? <IconButton icon="back" label="Voltar" onPress={form.back} /> : null}
-        {form.step === 'level' && !form.back ? <HitaruLogo size={44} /> : null}
+        {form.back ? null : <HitaruLogo size={44} />}
         <View style={styles.progress}>
           <ProgressBar value={form.position / form.total} label={`Passo ${form.position} de ${form.total}`} />
         </View>
       </View>
-      {form.step === 'account' ? <AccountStep form={account} /> : null}
       {form.step === 'level' ? <LevelStep value={form.level} onChange={form.setLevel} /> : null}
       {form.step === 'goals' ? (
         <GoalsStep choices={form.choices} onToggle={form.toggle} dailyMinutes={form.dailyMinutes}

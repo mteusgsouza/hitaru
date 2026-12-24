@@ -51,11 +51,17 @@ function createSocial({ url, publishableKey, storage, social }: SupabaseConfig, 
   return new SupabaseSocialLogin(social.providers, auth, main.auth, social.browser);
 }
 
+/** O mesmo nome que o supabase-js daria: mudar aqui tiraria todo mundo da conta. */
+export const sessionKey = (url: string) => `sb-${new URL(url).hostname.split('.')[0]}-auth-token`;
+
 export function createSupabaseCloud(config: SupabaseConfig): SupabaseCloud {
   const { url, publishableKey, storage } = config;
+  const storageKey = sessionKey(url);
+  const hasSession = async () => Boolean(await storage.getItem(storageKey));
   const client = createClient(url, publishableKey, {
     auth: {
       storage,
+      storageKey,
       persistSession: true,
       // A sessão é renovada quando usada; um temporizador só gastaria bateria.
       autoRefreshToken: false,
@@ -64,7 +70,7 @@ export function createSupabaseCloud(config: SupabaseConfig): SupabaseCloud {
     },
   });
   return {
-    auth: new SupabaseAuth(client.auth, client),
+    auth: new SupabaseAuth(client.auth, client, hasSession),
     social: createSocial(config, client),
     sync: new SupabaseSync(client),
     catalog: new SupabaseCatalog(client),

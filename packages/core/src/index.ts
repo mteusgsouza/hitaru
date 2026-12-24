@@ -123,4 +123,5 @@ export * from './usecases/ExportAnkiDeck';
 export * from './usecases/SyncAnkiDeck';
 export * from './usecases/SyncProgress';
 export * from './usecases/account';
+export * from './usecases/GetAccess';
 export * from './usecases/SocialSignIn';

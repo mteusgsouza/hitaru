@@ -80,15 +80,31 @@ it('uma edição daqui ainda não enviada resiste a uma versão mais antiga', as
   expect((await syncStore.state()).pending).toBe(1);
 });
 
-it('trocar de conta apaga os dados e a ligação', async () => {
-  const { decks, reviewLogs, syncStore } = await open();
+it('trocar de conta tira os dados do aparelho e guarda à parte só o que faltava enviar', async () => {
+  const { decks, notes, reviewLogs, syncStore } = await open();
   await decks.save(deck);
   await syncStore.link(user, 'aparelho');
+  await syncStore.confirm(await syncStore.pending(10));
+  // Mais de um lote, com uma linha apagada no meio.
+  await notes.saveMany(Array.from({ length: 501 }, (_, i) => aNote(deck.id, i)));
+  await decks.delete(deck.id);
+  const waiting = await syncStore.pending(1000);
+  expect(waiting.some((c) => c.table === 'decks' && c.data === null)).toBe(true);
   await syncStore.finish(new Date(5));
-  await syncStore.erase();
+
+  await syncStore.shelve();
   expect(await decks.findAll()).toEqual([]);
   expect(await reviewLogs.listSince(new Date(0))).toEqual([]);
   expect(await syncStore.state()).toEqual({ accountId: null, deviceId: null, cursor: 0, lastSyncedAt: null, pending: 0 });
+
+  expect(await syncStore.shelved('bia' as UserId, 1000)).toBeNull();
+  const shelf = await syncStore.shelved(user, 1000);
+  const content = (changes: typeof waiting) => changes.map(({ table, id, changedAt, data }) => ({ table, id, changedAt, data }));
+  expect(shelf?.deviceId).toBe('aparelho');
+  expect(content(shelf!.changes)).toEqual(content(waiting));
+
+  await syncStore.unshelve((await syncStore.shelved(user, 500))!.changes);
+  expect((await syncStore.shelved(user, 1000))?.changes).toHaveLength(waiting.length - 500);
 });
 
 it('esquecer a conta guarda os dados e os deixa prontos para outra', async () => {

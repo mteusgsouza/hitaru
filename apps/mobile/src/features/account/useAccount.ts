@@ -1,7 +1,8 @@
 import type { AccountStatus } from '@hitaru/core';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { LOCAL_USER_ID } from '@/di/currentUser';
 import { useServices } from '@/di/ServicesProvider';
+import { useRecheckAccess } from '@/features/access/recheckAccess';
 import { useAction } from '@/shared/useAction';
 import { useAsyncData } from '@/shared/useAsyncData';
 
@@ -11,19 +12,26 @@ export function useAccount() {
   const load = useCallback(() => getAccountStatus.execute(), [getAccountStatus]);
   const { data: status, error, reload } = useAsyncData<AccountStatus>(load);
   const action = useAction();
+  /** O que está em andamento, para a tela dizer. */
+  const [doing, setDoing] = useState<'sync' | 'leave' | 'remove' | null>(null);
+  const recheckAccess = useRecheckAccess();
 
-  const act = async (work: () => Promise<unknown>) => {
+  const act = async (name: NonNullable<typeof doing>, work: () => Promise<unknown>) => {
+    setDoing(name);
     await action.run(work);
     await reload();
+    setDoing(null);
   };
 
   return {
     status,
     error: action.error ?? error,
     busy: action.busy,
+    doing,
+    clearError: action.clearError,
     reload,
-    syncNow: () => act(() => syncProgress.execute()),
-    leave: () => act(() => signOut.execute()),
-    remove: (confirmation: string) => act(() => deleteAccount.execute(confirmation, LOCAL_USER_ID)),
+    syncNow: () => act('sync', () => syncProgress.execute()),
+    leave: () => act('leave', () => signOut.execute().then(recheckAccess)),
+    remove: (confirmation: string) => act('remove', () => deleteAccount.execute(confirmation, LOCAL_USER_ID).then(recheckAccess)),
   };
 }

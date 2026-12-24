@@ -18,6 +18,13 @@ export interface PendingChange extends SyncChange {
   seq: number;
 }
 
+/** O que uma conta deixou por enviar neste aparelho quando outra entrou nele. */
+export interface ShelvedChanges {
+  /** O aparelho, como a conta o conhecia: com outro nome, o servidor devolve estas mudanças a ele. */
+  deviceId: string;
+  changes: PendingChange[];
+}
+
 export interface SyncState {
   /** A conta dona dos dados deste aparelho; continua aqui depois de sair. null = nunca entrou. */
   accountId: UserId | null;
@@ -45,8 +52,12 @@ export interface SyncStore {
   finish(at: Date): Promise<void>;
   /** Esquece a conta e guarda os dados, prontos para subir inteiros se a pessoa entrar em outra. */
   unlink(): Promise<void>;
-  /** Apaga do aparelho os dados do usuário e a ligação com a conta. */
-  erase(): Promise<void>;
+  /** Tira do aparelho os dados da conta e guarda à parte o que ela ainda não enviou. */
+  shelve(): Promise<void>;
+  /** Um lote do que a conta deixou à parte. null = nada. */
+  shelved(accountId: UserId, limit: number): Promise<ShelvedChanges | null>;
+  /** Estas já foram enviadas. */
+  unshelve(changes: PendingChange[]): Promise<void>;
 }
 
 export interface SyncPage {

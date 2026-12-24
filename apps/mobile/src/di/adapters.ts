@@ -62,6 +62,8 @@ export interface Adapters {
   printer: ReportPrinter;
   /** null = build sem servidor: o app funciona sem contas. */
   cloud: Cloud | null;
+  /** false = é preciso entrar numa conta para usar o app. */
+  guestAccess: boolean;
   syncStore: SyncStore;
   scheduler: SrsScheduler;
   ids: IdGenerator;

@@ -5,7 +5,7 @@ import { SupabaseAuth } from './SupabaseAuth';
 const user = { id: 'u1', email: 'ana@exemplo.com' };
 type Auth = ConstructorParameters<typeof SupabaseAuth>[0];
 const calls: string[] = [];
-const authWith = (methods: Record<string, unknown>) => new SupabaseAuth(methods as unknown as Auth, { rpc: async (name) => (calls.push(name), { data: null, error: null }) });
+const authWith = (methods: Record<string, unknown>, hasSession = false) => new SupabaseAuth(methods as unknown as Auth, { rpc: async (name) => (calls.push(name), { data: null, error: null }) }, async () => hasSession);
 
 it('traduz as falhas do servidor e reconhece a falta de conexão', () => {
   expect(toDomainError({ message: 'x', code: 'invalid_credentials', status: 400 }).message).toBe('E-mail ou senha incorretos.');
@@ -29,7 +29,40 @@ it('criar conta devolve null enquanto o e-mail não é confirmado', async () => 
   expect(await ready.signUp({ email: user.email, password: 'x' })).toEqual(user);
 });
 
-it('reenvia o link do cadastro e explica o limite de envios', async () => {
+it('avisa que o e-mail já tem conta, em vez de esperar um código que não chega', async () => {
+  const known = authWith({ signUp: async () => ({ data: { user: { ...user, identities: [] }, session: null }, error: null }) });
+  await expect(known.signUp({ email: user.email, password: 'x' })).rejects.toMatchObject({ code: 'email_exists' });
+});
+
+describe('terminar o cadastro com o código', () => {
+  const credentials = { email: user.email, password: 'mergulho-1' };
+  const confirm = (updateError: object | null, otpError: object | null = null) => {
+    const updateUser = vi.fn(async () => ({ error: updateError }));
+    const signOut = vi.fn(async () => ({ error: null }));
+    const verifyOtp = vi.fn(async () => ({ data: { user: otpError ? null : user }, error: otpError }));
+    return { updateUser, signOut, verifyOtp, run: () => authWith({ updateUser, signOut, verifyOtp }).confirmSignUp(credentials, '123456') };
+  };
+
+  it('entra e grava a senha digitada', async () => {
+    const { run, verifyOtp, updateUser, signOut } = confirm(null);
+    expect(await run()).toEqual(user);
+    expect(verifyOtp).toHaveBeenCalledWith({ email: user.email, token: '123456', type: 'email' });
+    expect(updateUser).toHaveBeenCalledWith({ password: credentials.password });
+    expect(signOut).not.toHaveBeenCalled();
+    expect(await confirm({ message: 'x', code: 'same_password', status: 422 }).run()).toEqual(user);
+  });
+
+  it('código errado não mexe na senha; sem gravar a senha, manda entrar de novo', async () => {
+    const wrong = confirm(null, { message: 'x', code: 'otp_expired', status: 403 });
+    await expect(wrong.run()).rejects.toMatchObject({ code: 'otp_expired' });
+    expect(wrong.updateUser).not.toHaveBeenCalled();
+    const dropped = confirm({ message: 'fetch failed', name: 'AuthRetryableFetchError' });
+    await expect(dropped.run()).rejects.toMatchObject({ code: 'sign_in_again' });
+    expect(dropped.signOut).toHaveBeenCalled();
+  });
+});
+
+it('reenvia o código do cadastro e explica o limite de envios', async () => {
   const resend = vi.fn(async () => ({ error: null }));
   await authWith({ resend }).resendConfirmation(user.email);
   expect(resend).toHaveBeenCalledWith({ type: 'signup', email: user.email });
@@ -41,6 +74,12 @@ it('sair vale só para este aparelho', async () => {
   const signOut = vi.fn(async () => ({ error: null }));
   await authWith({ signOut }).signOut();
   expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+});
+
+it('sair sem internet vale, desde que a sessão tenha saído do aparelho', async () => {
+  const signOut = async () => ({ error: { message: 'fetch failed', name: 'AuthRetryableFetchError' } });
+  await expect(authWith({ signOut }).signOut()).resolves.toBeUndefined();
+  await expect(authWith({ signOut }, true).signOut()).rejects.toMatchObject({ code: 'offline' });
 });
 
 describe('trocar a senha com o código', () => {
@@ -56,7 +95,7 @@ describe('trocar a senha com o código', () => {
     const { run, verifyOtp, signOut } = reset(null);
     await run();
     expect(verifyOtp).toHaveBeenCalledWith({ email: user.email, token: '123456', type: 'recovery' });
-    expect(signOut).toHaveBeenCalled();
+    expect(signOut).toHaveBeenCalledWith({ scope: 'global' });
     await expect(reset({ message: 'x', code: 'same_password', status: 422 }).run()).resolves.toBeUndefined();
   });
 
@@ -66,7 +105,7 @@ describe('trocar a senha com o código', () => {
     expect(expired.updateUser).not.toHaveBeenCalled();
     const weak = reset({ message: 'x', code: 'weak_password', status: 422 });
     await expect(weak.run()).rejects.toMatchObject({ code: 'weak_password' });
-    expect(weak.signOut).toHaveBeenCalled();
+    expect(weak.signOut).toHaveBeenCalledWith({ scope: 'local' });
   });
 });
 

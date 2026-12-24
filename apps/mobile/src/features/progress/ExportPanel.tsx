@@ -1,8 +1,11 @@
 import type { ReportFormat, ReportSpan } from '@hitaru/core';
 import { ListItem, Text, makeStyles } from '@hitaru/ui';
+import { useCallback } from 'react';
 import { View } from 'react-native';
 import { useServices } from '@/di/ServicesProvider';
+import { SignInPrompt } from '@/features/community/SignInPrompt';
 import { useAction } from '@/shared/useAction';
+import { useAsyncData } from '@/shared/useAsyncData';
 
 const FORMATS: { format: ReportFormat; glyph: string; title: string; meta: string }[] = [
   { format: 'pdf', glyph: '紙', title: 'PDF', meta: 'Resumo, calendário e gráficos, para ler ou imprimir' },
@@ -12,7 +15,8 @@ const FORMATS: { format: ReportFormat; glyph: string; title: string; meta: strin
 /** Exporta o período que está na tela. */
 export function ExportPanel({ span, onDone }: { span: ReportSpan; onDone: () => void }) {
   const styles = useStyles();
-  const { exportStudyReport } = useServices();
+  const { exportStudyReport, hasSession, hasAccounts } = useServices();
+  const { data: signedIn } = useAsyncData(useCallback(() => hasSession.execute(), [hasSession]));
   const { run, error, busy } = useAction();
 
   const start = async (format: ReportFormat) => {
@@ -28,9 +32,13 @@ export function ExportPanel({ span, onDone }: { span: ReportSpan; onDone: () => 
         Exportar relatório
       </Text>
       {error ? <Text color="accent">Não foi possível exportar. {error}</Text> : null}
-      {FORMATS.map(({ format, ...item }) => (
-        <ListItem key={format} {...item} onPress={busy ? undefined : () => void start(format)} />
-      ))}
+      {hasAccounts && signedIn === false ? (
+        <SignInPrompt reason="Para exportar, entre na sua conta." />
+      ) : (
+        FORMATS.map(({ format, ...item }) => (
+          <ListItem key={format} {...item} onPress={busy ? undefined : () => void start(format)} />
+        ))
+      )}
     </View>
   );
 }

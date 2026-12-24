@@ -23,6 +23,12 @@ const PAIRS: [keyof ThemeColors, keyof ThemeColors][] = [
   ['text', 'chartBar'],
   ['inverseMuted', 'inverse'],
   ['inverseAccent', 'inverse'],
+  ['text', 'sky'],
+  ['onSea', 'sea'],
+  ['onSea', 'seaDeep'],
+  ['onSeaMuted', 'sea'],
+  ['onSeaMuted', 'seaDeep'],
+  ['accent', 'background'],
 ];
 
 describe.each(Object.entries(themes))('tema %s', (_, theme) => {

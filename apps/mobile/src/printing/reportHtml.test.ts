@@ -13,7 +13,7 @@ async function documentOf(period: 'month' | 'year', filled = true): Promise<Repo
     await ctx.immersion.save(anEntry('e1', dec(19), { title: '<img src=x onerror=alert(1)>' }));
     await ctx.exams.save(anExam('s1', dec(19)));
   }
-  await new ExportStudyReport({ ...ctx, csvLabels: CSV_LABELS }).execute(periodAt(period, dec(20)), 'pdf');
+  await new ExportStudyReport({ ...ctx, cloud: null, csvLabels: CSV_LABELS }).execute(periodAt(period, dec(20)), 'pdf');
   return ctx.printer.printed[0]!;
 }
 

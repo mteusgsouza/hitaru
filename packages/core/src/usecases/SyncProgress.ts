@@ -1,9 +1,8 @@
 import type { SocialLogin } from '../account/SocialLogin';
 import type { AuthGateway } from '../account/AuthGateway';
 import type { Clock } from '../shared/clock';
-import { DomainError } from '../shared/errors';
 import type { IdGenerator, UserId } from '../shared/ids';
-import type { SyncGateway, SyncStore } from '../sync/ports';
+import type { PendingChange, SyncChange, SyncGateway, SyncStore } from '../sync/ports';
 
 /** A conta na nuvem; null no app quando o build não tem servidor configurado. */
 export interface Cloud {
@@ -27,8 +26,7 @@ export interface SyncResult {
 
 export const SYNC_BATCH = 500;
 
-export const otherAccountError = () =>
-  new DomainError('other_account', 'Este aparelho guarda o progresso de outra conta.');
+const toSyncChange = ({ table, id, changedAt, data }: PendingChange): SyncChange => ({ table, id, changedAt, data });
 
 /** Envia o que mudou no aparelho e recebe o que mudou nos outros. */
 export class SyncProgress {
@@ -54,20 +52,33 @@ export class SyncProgress {
 
     const deviceId = await this.link(account.id);
     // Envia antes: assim o servidor já resolve os conflitos, e a versão que valeu volta no recebimento.
-    const sent = await this.push(cloud.sync, deviceId);
+    const sent = (await this.pushShelved(cloud.sync, account.id)) + (await this.push(cloud.sync, deviceId));
     const received = await this.pull(cloud.sync, deviceId);
     await syncStore.finish(clock.now());
     return { sent, received };
   }
 
+  /** Os dados do aparelho são de uma conta só. Se outra entrou, os da anterior saem, sem perder o que faltava enviar. */
   private async link(accountId: UserId): Promise<string> {
     const { syncStore, ids } = this.deps;
     const state = await syncStore.state();
-    if (state.accountId !== null && state.accountId !== accountId) throw otherAccountError();
-    if (state.accountId !== null && state.deviceId !== null) return state.deviceId;
+    if (state.accountId === accountId && state.deviceId !== null) return state.deviceId;
+    if (state.accountId !== null) await syncStore.shelve();
     const deviceId = ids.next();
     await syncStore.link(accountId, deviceId);
     return deviceId;
+  }
+
+  /** O que esta conta deixou aqui, sem enviar, quando outra entrou no aparelho. */
+  private async pushShelved(gateway: SyncGateway, accountId: UserId): Promise<number> {
+    let sent = 0;
+    for (;;) {
+      const shelf = await this.deps.syncStore.shelved(accountId, SYNC_BATCH);
+      if (!shelf) return sent;
+      await gateway.push(shelf.deviceId, shelf.changes.map(toSyncChange));
+      await this.deps.syncStore.unshelve(shelf.changes);
+      sent += shelf.changes.length;
+    }
   }
 
   private async push(gateway: SyncGateway, deviceId: string): Promise<number> {
@@ -75,7 +86,7 @@ export class SyncProgress {
     for (;;) {
       const batch = await this.deps.syncStore.pending(SYNC_BATCH);
       if (batch.length === 0) return sent;
-      await gateway.push(deviceId, batch.map(({ table, id, changedAt, data }) => ({ table, id, changedAt, data })));
+      await gateway.push(deviceId, batch.map(toSyncChange));
       await this.deps.syncStore.confirm(batch);
       sent += batch.length;
     }

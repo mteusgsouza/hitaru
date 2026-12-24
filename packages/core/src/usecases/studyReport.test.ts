@@ -147,6 +147,16 @@ describe('ExportStudyReport', () => {
     media: { anime: 'Anime', series: 'Série', manga: 'Mangá', audio: '', book: '' },
   };
   const exporter = () => new ExportStudyReport({ ...ctx, csvLabels });
+  beforeEach(async () => void (await ctx.cloud.auth.signUp({ email: 'ana@exemplo.com', password: 'mergulho-1' })));
+
+  it('pede conta, mas não internet; num build sem servidor fica livre', async () => {
+    ctx.cloud.server.offline = true;
+    await exporter().execute(periodAt('month', dec(1)), 'csv');
+    await ctx.cloud.auth.signOut();
+    await expect(exporter().execute(periodAt('month', dec(1)), 'csv')).rejects.toMatchObject({ code: 'signed_out' });
+    await new ExportStudyReport({ ...ctx, csvLabels, cloud: null }).execute(periodAt('month', dec(1)), 'csv');
+    expect(ctx.files.delivered).toHaveLength(2);
+  });
 
   it('CSV: uma linha por atividade, com acentos e sem fórmulas', async () => {
     await exporter().execute(periodAt('month', dec(1)), 'csv');

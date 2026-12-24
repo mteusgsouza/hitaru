@@ -22,6 +22,10 @@ export const iconPaths = {
   next: 'M9 6l6 6-6 6',
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   chart: 'M5 20V11M12 20V4M19 20v-6',
+  sync: 'M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5',
+  leave: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
+  eye: 'M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  eyeOff: 'M4 4l16 16M9.900 5.200A10 10 0 0 1 12 5c6.500 0 10 7 10 7a17 17 0 0 1-3 3.800M6.500 7.300A16 16 0 0 0 2 12s3.500 7 10 7a10 10 0 0 0 4.500-1M9.900 9.900a3 3 0 0 0 4.200 4.200',
 } as const;
 
 export type IconName = keyof typeof iconPaths;

@@ -11,6 +11,7 @@ import { createAnkiClient } from './ankiClient';
 import { createCloud } from './cloud';
 import type { Adapters } from './adapters';
 import { fileExchange } from './fileExchange';
+import { guestAccess } from './guestAccess';
 import { createReminderScheduler } from './reminders';
 import { reportPrinter } from './reportPrinter';
 import { seedCatalog } from './seed/catalog';
@@ -34,6 +35,7 @@ async function build(): Promise<Adapters> {
     files: fileExchange,
     printer: reportPrinter,
     cloud,
+    guestAccess: guestAccess(),
     scheduler: await FsrsScheduler.create(),
     ids: { next: randomUUID },
   };

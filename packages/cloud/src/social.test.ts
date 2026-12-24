@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createSupabaseCloud, type SessionStorage } from './createSupabaseCloud';
+import { createClient } from '@supabase/supabase-js';
+import { createSupabaseCloud, sessionKey, type SessionStorage } from './createSupabaseCloud';
 import type { AuthBrowser } from './SupabaseSocialLogin';
 
 const user = { id: 'u1', email: 'ana@exemplo.com', app_metadata: { providers: ['google'] } };
@@ -76,4 +77,14 @@ describe('login pelo navegador', () => {
     const cloud = createSupabaseCloud({ url: 'https://x.supabase.co', publishableKey: 'k', storage, social: { providers: [], browser } });
     expect(cloud.social).toBeNull();
   });
+});
+
+it('reconhece a sessão guardada sem usar a rede, com o mesmo nome que o supabase-js dá', async () => {
+  const { cloud, storage } = setup(() => null);
+  const url = 'https://exemplo.supabase.co';
+  expect((createClient(url, 'k').auth as unknown as { storageKey: string }).storageKey).toBe(sessionKey(url));
+  expect(await cloud.auth.hasSession()).toBe(false);
+  await storage.setItem(sessionKey(url), JSON.stringify({ ...session, expires_at: 1 }));
+  vi.stubGlobal('fetch', () => Promise.reject(new Error('sem rede')));
+  expect(await cloud.auth.hasSession()).toBe(true);
 });

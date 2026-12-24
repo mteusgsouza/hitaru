@@ -158,6 +158,13 @@
       "w": 860,
       "x": 1880,
       "y": 3400
+    },
+    "Access.dc.html": {
+      "h": 3500,
+      "title": "Entrar, criar conta e e-mail",
+      "w": 1720,
+      "x": 0,
+      "y": 9200
     }
   },
   "createdOnFiles": {
@@ -208,6 +215,14 @@
       "w": 240,
       "x": 0,
       "y": 5900
+    },
+    "t6": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Entrar e criar conta",
+      "w": 240,
+      "x": 0,
+      "y": 8900
     }
   },
   "order": [
@@ -230,6 +245,7 @@
     "Entry.dc.html",
     "Challenge.dc.html",
     "Reports.dc.html",
+    "Access.dc.html",
     "BrandTsuzuku.dc.html"
   ],
   "pages": [],

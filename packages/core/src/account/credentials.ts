@@ -18,6 +18,13 @@ export function normalizeCredentials({ email, password }: Credentials): Credenti
   return { email: trimmed, password };
 }
 
+/** O código do e-mail, com ou sem espaços. */
+export function normalizeCode(code: string): string {
+  const digits = code.replace(/\s/g, '');
+  if (!digits) throw new DomainError('missing_code', 'Digite o código que enviamos.');
+  return digits;
+}
+
 /** Só ao criar a conta: quem já tem senha entra com a que tiver. */
 export function assertStrongPassword(password: string): void {
   if (password.length < MIN_PASSWORD_LENGTH) {

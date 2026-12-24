@@ -7,6 +7,7 @@ import { AppSideNav } from '@/components/AppSideNav';
 import { createAppAdapters } from '@/di/appAdapters';
 import { ServicesProvider } from '@/di/ServicesProvider';
 import { holdDatabaseTab } from '@/di/tabLock';
+import { AccessGate } from '@/features/access/AccessGate';
 import { AutoSync } from '@/features/account/AutoSync';
 import { OpenError } from '@/features/boot/OpenError';
 import { TabGate } from '@/features/boot/TabGate';
@@ -44,9 +45,11 @@ export default function RootLayout() {
           <TabGate hold={holdDatabaseTab}>
             <ServicesProvider createAdapters={createAppAdapters} errorFallback={<OpenError />}>
               <AutoSync>
-                <OnboardingGate>
-                  <ThemedStack />
-                </OnboardingGate>
+                <AccessGate>
+                  <OnboardingGate>
+                    <ThemedStack />
+                  </OnboardingGate>
+                </AccessGate>
               </AutoSync>
             </ServicesProvider>
           </TabGate>

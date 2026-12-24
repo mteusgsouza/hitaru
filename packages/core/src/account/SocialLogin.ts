@@ -5,7 +5,7 @@ export type SocialProvider = (typeof SOCIAL_PROVIDERS)[number];
 
 /**
  * Porta para entrar com a conta de outro serviço. Tem duas fases: primeiro a pessoa prova quem é,
- * depois o aparelho entra na conta. Entre uma e outra dá para perguntar sobre os dados que já estão nele.
+ * depois o aparelho entra na conta. Entre uma e outra o app espera a sincronização em andamento, que é da conta anterior.
  */
 export interface SocialLogin {
   /** Os serviços configurados neste build. */

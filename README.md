@@ -23,7 +23,7 @@ assistir, ler ou ouvir  →  registrar no diário  →  guardar frases  →  vir
   contam para a meta da semana.
 - **Repetição espaçada.** Cada card volta perto da hora em que seria esquecido, com o algoritmo FSRS-6.
 - **Um modo por sessão.** Você escolhe o que treinar antes de começar, e cada habilidade tem seu próprio progresso.
-- **Funciona offline.** Tudo fica no aparelho. A conta é opcional e serve para sincronizar.
+- **Funciona offline.** Tudo fica no aparelho. A conta sincroniza, e só o primeiro acesso precisa de internet.
 - **Seus dados são seus.** Os decks entram e saem no formato do Anki, com agendamento e histórico.
 
 ## Funcionalidades
@@ -59,7 +59,7 @@ assistir, ler ou ouvir  →  registrar no diário  →  guardar frases  →  vir
 
 ### Conta e aparência
 
-- Conta opcional por e-mail, com sincronização entre aparelhos
+- Conta por e-mail, confirmada por código, com sincronização entre aparelhos
 - Temas claro e escuro
 - No desktop, navegação lateral e atalhos de teclado
 

@@ -7,6 +7,7 @@ import { ankiSchema } from './006_anki';
 import { syncSchema } from './007_sync';
 import { remindersSchema } from './008_reminders';
 import { examDurationSchema } from './009_exam_duration';
+import { syncShelfSchema } from './010_sync_shelf';
 
 /**
  * Um arquivo por versão: a posição na lista é a versão do schema.
@@ -22,4 +23,5 @@ export const MIGRATIONS: readonly string[] = [
   syncSchema,
   remindersSchema,
   examDurationSchema,
+  syncShelfSchema,
 ];

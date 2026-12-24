@@ -2,7 +2,7 @@ import { DomainError } from '@hitaru/core';
 
 const MESSAGES: Record<string, string> = {
   invalid_credentials: 'E-mail ou senha incorretos.',
-  email_not_confirmed: 'Confirme seu e-mail pelo link que enviamos e tente de novo.',
+  email_not_confirmed: 'Falta confirmar seu e-mail com o código que enviamos.',
   user_already_exists: 'Já existe uma conta com este e-mail. Tente entrar.',
   email_exists: 'Já existe uma conta com este e-mail. Tente entrar.',
   email_address_invalid: 'Confira o e-mail digitado.',

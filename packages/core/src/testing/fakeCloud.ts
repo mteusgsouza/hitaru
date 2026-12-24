@@ -2,23 +2,28 @@ import type { Account, AuthGateway, Credentials } from '../account/AuthGateway';
 import type { SocialLogin } from '../account/SocialLogin';
 import { DomainError } from '../shared/errors';
 import type { UserId } from '../shared/ids';
-import type { PendingChange, SyncChange, SyncGateway, SyncState, SyncStore } from '../sync/ports';
+import type { SyncChange, SyncGateway } from '../sync/ports';
 
 interface ServerRow extends SyncChange {
   seq: number;
   deviceId: string;
 }
 
-const keyOf = ({ table, id }: SyncChange) => `${table}/${id}`;
+/** O código de todos os e-mails do servidor em memória. */
+export const CODE = '123456';
+
+export const keyOf = ({ table, id }: SyncChange) => `${table}/${id}`;
 
 /** Servidor em memória, com as mesmas regras de conflito do real. Cada `device()` é um aparelho. */
 export class FakeCloud {
-  /** Imita o servidor que exige confirmar o e-mail. */
+  /** Imita o servidor que pede o código do e-mail para terminar o cadastro. O código é sempre `CODE`. */
   confirmEmail = false;
   offline = false;
-  /** Para quem o link do cadastro foi reenviado. */
+  /** Para quem o código do cadastro foi reenviado. */
   readonly resent: string[] = [];
   private readonly passwords = new Map<string, string>();
+  /** Cadastros à espera do código, com a senha de quem começou. */
+  private readonly unconfirmed = new Map<string, string>();
   private readonly rows = new Map<UserId, Map<string, ServerRow>>();
   /** Códigos de troca de senha enviados. */
   private readonly codes = new Map<string, string>();
@@ -28,7 +33,6 @@ export class FakeCloud {
 
   device(): { auth: AuthGateway; sync: SyncGateway; social: SocialLogin; server: FakeCloud } {
     let account: Account | null = null;
-    let proven: Account | null = null;
     const signedIn = () => {
       this.assertOnline();
       if (!account) throw new DomainError('signed_out', 'Entre na sua conta.');
@@ -36,9 +40,14 @@ export class FakeCloud {
     };
     const auth: AuthGateway = {
       current: async () => account,
+      hasSession: async () => account !== null,
       signUp: async (credentials) => {
         this.register(credentials);
         return this.confirmEmail ? null : (account = this.authenticate(credentials));
+      },
+      confirmSignUp: async (credentials, code) => {
+        this.confirm(credentials, code);
+        return (account = this.authenticate(credentials));
       },
       resendConfirmation: async (email) => {
         this.assertOnline();
@@ -48,7 +57,7 @@ export class FakeCloud {
       signOut: async () => void (account = null),
       requestPasswordReset: async (email) => {
         this.assertOnline();
-        this.codes.set(email, '123456');
+        this.codes.set(email, CODE);
       },
       resetPassword: async ({ email, password }, code) => {
         this.assertOnline();
@@ -68,21 +77,24 @@ export class FakeCloud {
       push: async (deviceId, changes) => this.receive(signedIn(), deviceId, changes),
       pull: async (deviceId, after, limit) => this.since(signedIn(), deviceId, after, limit),
     };
-    const prove = async (): Promise<Account | null> => {
-      this.assertOnline();
-      const email = this.socialEmail;
-      return (proven = email === null ? null : { id: `user:${email}` as UserId, email, passwordless: true });
-    };
-    const social: SocialLogin = {
+    return { auth, sync, social: this.social((entered) => (account = entered)), server: this };
+  }
+
+  private social(enter: (account: Account) => Account): SocialLogin {
+    let proven: Account | null = null;
+    return {
       providers: ['google', 'apple'],
-      start: prove,
+      start: async () => {
+        this.assertOnline();
+        const email = this.socialEmail;
+        return (proven = email === null ? null : { id: `user:${email}` as UserId, email, passwordless: true });
+      },
       resume: async () => null,
       enter: async () => {
         if (!proven) throw new DomainError('signed_out', 'Entre na sua conta.');
-        return (account = proven);
+        return enter(proven);
       },
     };
-    return { auth, sync, social, server: this };
   }
 
   private assertOnline() {
@@ -91,12 +103,21 @@ export class FakeCloud {
 
   private register({ email, password }: Credentials) {
     this.assertOnline();
-    if (this.passwords.has(email)) throw new DomainError('email_taken', 'Já existe uma conta com este e-mail.');
+    if (this.passwords.has(email)) throw new DomainError('email_exists', 'Já existe uma conta com este e-mail.');
+    if (!this.confirmEmail) this.passwords.set(email, password);
+    // Como no servidor real, repetir o cadastro não troca a senha de quem começou.
+    else if (!this.unconfirmed.has(email)) this.unconfirmed.set(email, password);
+  }
+
+  private confirm({ email, password }: Credentials, code: string) {
+    this.assertOnline();
+    if (code !== CODE || !this.unconfirmed.delete(email)) throw new DomainError('otp_expired', 'Código errado ou vencido.');
     this.passwords.set(email, password);
   }
 
   private authenticate({ email, password }: Credentials): Account {
     this.assertOnline();
+    if (this.unconfirmed.get(email) === password) throw new DomainError('email_not_confirmed', 'Falta confirmar seu e-mail.');
     if (this.passwords.get(email) !== password) throw new DomainError('bad_credentials', 'E-mail ou senha incorretos.');
     return { id: `user:${email}` as UserId, email };
   }
@@ -125,54 +146,4 @@ export class FakeCloud {
     const changes = rows.map(({ table, id, changedAt, data }) => ({ table, id, changedAt, data }));
     return { changes, cursor: rows.at(-1)?.seq ?? after };
   }
-}
-
-const NOT_LINKED = { accountId: null, deviceId: null, cursor: 0, lastSyncedAt: null };
-
-/** Linhas soltas, sem ligação com os repositórios em memória. */
-export class InMemorySyncStore implements SyncStore {
-  readonly rows = new Map<string, SyncChange>();
-  private readonly changed = new Map<string, PendingChange>();
-  private link_: Omit<SyncState, 'pending'> = NOT_LINKED;
-  private seq = 0;
-
-  /** Uma edição feita no aparelho. */
-  edit(change: SyncChange) {
-    this.rows.set(keyOf(change), change);
-    this.changed.set(keyOf(change), { ...change, seq: ++this.seq });
-  }
-
-  state = async (): Promise<SyncState> => ({ ...this.link_, pending: this.changed.size });
-
-  link = async (accountId: UserId, deviceId: string) => {
-    this.link_ = { ...NOT_LINKED, accountId, deviceId };
-    this.changed.forEach((change, key) => this.changed.set(key, { ...change, changedAt: 0 }));
-  };
-
-  pending = async (limit: number) => [...this.changed.values()].slice(0, limit);
-
-  confirm = async (changes: PendingChange[]) =>
-    changes.forEach((c) => this.changed.get(keyOf(c))?.seq === c.seq && this.changed.delete(keyOf(c)));
-
-  apply = async (changes: SyncChange[], cursor: number) => {
-    for (const change of changes) {
-      if ((this.changed.get(keyOf(change))?.changedAt ?? -1) > change.changedAt) continue;
-      this.changed.delete(keyOf(change));
-      this.rows.set(keyOf(change), change);
-    }
-    this.link_ = { ...this.link_, cursor };
-  };
-
-  finish = async (at: Date) => void (this.link_ = { ...this.link_, lastSyncedAt: at });
-
-  unlink = async () => {
-    this.link_ = NOT_LINKED;
-    this.rows.forEach((row) => this.edit({ ...row, changedAt: 0 }));
-  };
-
-  erase = async () => {
-    this.rows.clear();
-    this.changed.clear();
-    this.link_ = NOT_LINKED;
-  };
 }

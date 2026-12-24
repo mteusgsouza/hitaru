@@ -1,9 +1,12 @@
 import {
   CheckDeckUpdate,
+  ConfirmSignUp,
   DeleteAccount,
+  GetAccess,
   GetAccountStatus,
   GetPublishPreview,
   GetReminderStatus,
+  HasSession,
   PublishDeck,
   RefreshReminders,
   ReportDeck,
@@ -54,6 +57,7 @@ export function accountServices(deps: Deps) {
     syncProgress,
     signIn: new SignIn(accountDeps),
     signUp: new SignUp(accountDeps),
+    confirmSignUp: new ConfirmSignUp(accountDeps),
     socialSignIn: new SocialSignIn(accountDeps),
     signOut: new SignOut(accountDeps),
     resendConfirmation: new ResendConfirmation(deps),
@@ -61,6 +65,9 @@ export function accountServices(deps: Deps) {
     resetPassword: new ResetPassword(accountDeps),
     deleteAccount: new DeleteAccount(accountDeps),
     getAccountStatus: new GetAccountStatus(deps),
+    getAccess: new GetAccess(deps),
+    hasSession: new HasSession(deps),
     hasAccounts: deps.cloud !== null,
+    guestAccess: deps.guestAccess,
   };
 }

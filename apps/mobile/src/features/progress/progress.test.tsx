@@ -1,6 +1,7 @@
 import type { DeckId } from '@hitaru/core';
 import { aReviewLog, anEntry, anExam, makeTestContext, type TestContext } from '@hitaru/core/testing';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { renderServiceHook } from '@/testing/renderServiceHook';
 import { renderWithServices } from '@/testing/renderWithServices';
 import { DayDetail } from './DayDetail';
@@ -98,8 +99,21 @@ describe('detalhe do dia', () => {
 describe('exportar', () => {
   const span = { period: 'month' as const, start: dec(1, 0), end: new Date(2027, 0, 1) };
 
-  it('entrega o CSV e o PDF do período e fecha', async () => {
+  const signedIn = async () => {
     const ctx = await history();
+    await ctx.cloud.auth.signUp({ email: 'ana@exemplo.com', password: 'mergulho-1' });
+    return ctx;
+  };
+
+  it('sem conta, convida a entrar em vez de exportar', async () => {
+    await renderWithServices(<ExportPanel span={span} onDone={jest.fn()} />, await history());
+    await fireEvent.press(await screen.findByText('Entrar ou criar conta'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/account', params: { back: '1' } });
+    expect(screen.queryByText('CSV')).toBeNull();
+  });
+
+  it('entrega o CSV e o PDF do período e fecha', async () => {
+    const ctx = await signedIn();
     const onDone = jest.fn();
     await renderWithServices(<ExportPanel span={span} onDone={onDone} />, ctx);
     await fireEvent.press(await screen.findByText('CSV'));
@@ -110,7 +124,7 @@ describe('exportar', () => {
   });
 
   it('se falhar, diz o motivo e continua aberto', async () => {
-    const ctx = await history();
+    const ctx = await signedIn();
     ctx.printer.print = () => Promise.reject(new Error('Sem impressora.'));
     const onDone = jest.fn();
     await renderWithServices(<ExportPanel span={span} onDone={onDone} />, ctx);

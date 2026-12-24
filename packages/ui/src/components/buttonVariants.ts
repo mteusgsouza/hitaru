@@ -1,7 +1,8 @@
 import type { Theme, ThemeColors } from '../theme/types';
 
-export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost';
-export type ButtonSize = 'md' | 'lg';
+export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'sea' | 'seaOutline';
+/** compact = pílula com a largura do texto. */
+export type ButtonSize = 'compact' | 'md' | 'lg';
 
 interface VariantTokens {
   background: keyof ThemeColors | 'transparent';
@@ -15,9 +16,12 @@ export const BUTTON_VARIANTS: Record<ButtonVariant, VariantTokens> = {
   accent: { background: 'accent', foreground: 'onAccent', border: 'transparent' },
   secondary: { background: 'surface', foreground: 'text', border: 'borderStrong' },
   ghost: { background: 'transparent', foreground: 'text', border: 'transparent' },
+  // Sobre a cena do mar (`SeaScene`).
+  sea: { background: 'onSea', foreground: 'seaDeep', border: 'transparent' },
+  seaOutline: { background: 'transparent', foreground: 'onSea', border: 'onSeaMuted' },
 };
 
-export const BUTTON_HEIGHTS: Record<ButtonSize, number> = { md: 48, lg: 56 };
+export const BUTTON_HEIGHTS: Record<ButtonSize, number> = { compact: 44, md: 48, lg: 56 };
 
 const resolve = (theme: Theme, token: keyof ThemeColors | 'transparent') =>
   token === 'transparent' ? 'transparent' : theme.colors[token];
