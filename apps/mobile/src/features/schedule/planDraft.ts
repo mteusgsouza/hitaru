@@ -16,6 +16,12 @@ export const emptyDraft: PlanDraft = { name: '', time: '19:00', durationMinutes:
 export const toggle = <T>(list: T[], item: T) =>
   list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 
+/** O lembrete é um só para todos os treinos. */
+export const remindsOf = (plans: TrainingPlan[]) => plans.some((p) => p.remindBeforeMinutes !== null);
+
+export const withReminder = (plans: TrainingPlan[], on: boolean): TrainingPlan[] =>
+  plans.map((plan) => ({ ...plan, remindBeforeMinutes: on ? REMIND_BEFORE_MINUTES : null }));
+
 /** Lança um erro legível quando o formulário está incompleto. */
 export function planFromDraft(draft: PlanDraft, id: string, remind: boolean): TrainingPlan {
   if (!draft.name.trim()) throw new Error('Dê um nome ao treino.');

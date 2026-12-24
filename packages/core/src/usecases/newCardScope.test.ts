@@ -12,9 +12,8 @@ const DECK = 'deck-n5' as DeckId;
 let ctx: TestContext;
 
 beforeEach(async () => {
-  const pkg = aDeckPackage(3);
-  pkg.deck.limits = { ...pkg.deck.limits, newPerDay: 2 };
-  ctx = makeTestContext([pkg]);
+  ctx = makeTestContext([aDeckPackage(3)]);
+  await ctx.studySettings.save({ newPerDay: 2 });
   await new AddCatalogDeck(ctx).execute(DECK);
 });
 

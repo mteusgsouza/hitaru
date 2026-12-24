@@ -41,7 +41,7 @@ export function GoalsForm({ draft, onChange, onToggleInterest }: GoalsFormProps)
         </View>
       </View>
       <Text variant="caption" color="textMuted">
-        A meta de minutos de imersão por semana fica no Diário.
+        A meta de minutos de imersão por semana fica no Diário e em Configurações.
       </Text>
     </>
   );

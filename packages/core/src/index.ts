@@ -57,6 +57,7 @@ export * from './jlpt/MockExam';
 export * from './jlpt/dailyPlan';
 
 export * from './review/session';
+export * from './review/studySettings';
 export * from './progress/DeckOverview';
 export * from './progress/streak';
 
@@ -80,6 +81,7 @@ export * from './usecases/GetStudySession';
 export * from './usecases/GetTodaySummary';
 export * from './usecases/SearchCatalog';
 export * from './usecases/SetNewCardScope';
+export { GetStudySettings, SetStudySettings } from './usecases/StudySettings';
 export * from './usecases/AddCatalogDeck';
 export * from './usecases/UpdateCatalogDeck';
 export * from './usecases/AddStudyMode';

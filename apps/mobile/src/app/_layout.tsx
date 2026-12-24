@@ -1,6 +1,7 @@
 import { Reveal, ThemeProvider, makeStyles, useTheme } from '@hitaru/ui';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -17,6 +18,7 @@ import { RemindersKeeper } from '@/features/reminders/RemindersKeeper';
 import { pageLayout } from '@/navigation/pageLayout';
 import { nativeAnimation } from '@/navigation/pageMotion';
 import { FontGate } from '@/theme/FontGate';
+import { loadThemePreference, saveThemePreference } from '@/theme/themePreference';
 
 function ThemedStack() {
   const theme = useTheme();
@@ -44,9 +46,10 @@ function ThemedStack() {
 }
 
 export default function RootLayout() {
+  const [savedTheme] = useState(loadThemePreference);
   return (
     <SafeAreaProvider>
-      <ThemeProvider>
+      <ThemeProvider initialPreference={savedTheme} onPreferenceChange={saveThemePreference}>
         <FontGate>
           <TabGate hold={holdDatabaseTab}>
             <ServicesProvider createAdapters={createAppAdapters} errorFallback={<OpenError />}>

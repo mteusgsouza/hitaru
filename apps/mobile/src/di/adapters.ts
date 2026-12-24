@@ -27,6 +27,7 @@ import type {
   ReportPrinter,
   ReviewLogRepository,
   SrsScheduler,
+  StudySettingsRepository,
   TrainingPlanRepository,
   UnitOfWork,
 } from '@hitaru/core';
@@ -45,6 +46,7 @@ export interface Adapters {
   goals: GoalRepository;
   learner: LearnerProfileRepository;
   exams: MockExamRepository;
+  studySettings: StudySettingsRepository;
   handwriting: HandwritingLibrary;
   speech: SpeechRecognizer;
   voice: SpeechSynthesizer;

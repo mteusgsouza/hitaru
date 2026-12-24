@@ -19,6 +19,9 @@ export interface DeckRow {
   updated_at: number;
 }
 
+/** O limite já foi de cada deck; a coluna continua porque é obrigatória e aparelhos desatualizados a leem. */
+const LEGACY_NEW_PER_DAY = 10;
+
 export function deckToRow(deck: Deck): DeckRow {
   const fork = deck.origin.kind === 'fork' ? deck.origin : null;
   return {
@@ -33,7 +36,7 @@ export function deckToRow(deck: Deck): DeckRow {
     parent_deck_id: fork?.parentDeckId ?? null,
     parent_version: fork?.parentVersion ?? null,
     version: deck.version,
-    new_per_day: deck.limits.newPerDay,
+    new_per_day: LEGACY_NEW_PER_DAY,
     new_scope: deck.limits.newScope,
     reviews_per_day: deck.limits.reviewsPerDay,
     created_at: deck.createdAt.getTime(),
@@ -58,7 +61,6 @@ export function deckFromRow(row: DeckRow): Deck {
     origin: originOf(row),
     version: row.version,
     limits: {
-      newPerDay: row.new_per_day,
       newScope: row.new_scope as NewCardScope,
       reviewsPerDay: row.reviews_per_day,
     },

@@ -8,6 +8,7 @@ import { syncSchema } from './007_sync';
 import { remindersSchema } from './008_reminders';
 import { examDurationSchema } from './009_exam_duration';
 import { syncShelfSchema } from './010_sync_shelf';
+import { studySettingsSchema } from './011_study_settings';
 
 /**
  * Um arquivo por versão: a posição na lista é a versão do schema.
@@ -24,4 +25,5 @@ export const MIGRATIONS: readonly string[] = [
   remindersSchema,
   examDurationSchema,
   syncShelfSchema,
+  studySettingsSchema,
 ];

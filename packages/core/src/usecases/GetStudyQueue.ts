@@ -2,6 +2,7 @@ import type { Card, CardTemplate } from '../cards/Card';
 import type { CardRepository } from '../cards/CardRepository';
 import { DEFAULT_LIMITS, type DeckLimits } from '../decks/Deck';
 import type { ReviewLogRepository } from '../review/ReviewLog';
+import { DEFAULT_STUDY_SETTINGS, type StudySettings } from '../review/studySettings';
 import { startOfDay, type Clock } from '../shared/clock';
 import type { DeckId } from '../shared/ids';
 
@@ -10,6 +11,10 @@ export interface GetStudyQueueDeps {
   reviewLogs: ReviewLogRepository;
   clock: Clock;
 }
+
+export type DailyLimits = DeckLimits & StudySettings;
+
+const DEFAULT_DAILY_LIMITS: DailyLimits = { ...DEFAULT_LIMITS, ...DEFAULT_STUDY_SETTINGS };
 
 export interface StudyQueue {
   reviews: Card[];
@@ -20,7 +25,7 @@ export interface StudyQueue {
 export class GetStudyQueue {
   constructor(private readonly deps: GetStudyQueueDeps) {}
 
-  async execute(deckIds: DeckId[], limits: DeckLimits = DEFAULT_LIMITS, template?: CardTemplate): Promise<StudyQueue> {
+  async execute(deckIds: DeckId[], limits: DailyLimits = DEFAULT_DAILY_LIMITS, template?: CardTemplate): Promise<StudyQueue> {
     const now = this.deps.clock.now();
     const introducedToday = await this.deps.reviewLogs.countNewIntroduced(
       deckIds,

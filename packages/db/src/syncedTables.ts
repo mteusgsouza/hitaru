@@ -13,6 +13,7 @@ export const SYNCED_TABLES = [
   'captured_phrases',
   'weekly_challenges',
   'immersion_settings',
+  'study_settings',
   'goals',
   'learner_profile',
   'mock_exams',

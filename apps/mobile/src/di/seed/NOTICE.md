@@ -9,4 +9,4 @@ alguns itens retirados. Não são listas oficiais do JLPT, que não publica nenh
 
 O resto é original do Hitaru: decks por tema, gramática e todas as frases de exemplo.
 
-O crédito aparece no app em Perfil → Créditos (`src/app/credits.tsx`).
+O crédito aparece no app em Perfil → Configurações → Créditos (`src/app/credits.tsx`).

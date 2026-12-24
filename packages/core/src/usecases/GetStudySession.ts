@@ -4,9 +4,11 @@ import type { Note } from '../cards/Note';
 import type { Deck } from '../decks/Deck';
 import type { DeckRepository } from '../decks/DeckRepository';
 import type { ReviewLogRepository } from '../review/ReviewLog';
+import type { StudySettings } from '../review/studySettings';
 import type { Clock } from '../shared/clock';
 import type { DeckId } from '../shared/ids';
 import { GetStudyQueue } from './GetStudyQueue';
+import { GetStudySettings, type StudySettingsDeps } from './StudySettings';
 
 export interface StudyItem {
   card: Card;
@@ -14,7 +16,7 @@ export interface StudyItem {
   deckTitle: string;
 }
 
-export interface GetStudySessionDeps {
+export interface GetStudySessionDeps extends StudySettingsDeps {
   decks: DeckRepository;
   notes: NoteRepository;
   cards: CardRepository;
@@ -39,12 +41,13 @@ export class GetStudySession {
 
   async execute({ deckId, template }: StudySessionInput): Promise<StudyItem[]> {
     const decks = (await this.deps.decks.findAll()).filter((d) => !deckId || d.id === deckId);
-    const perDeck = await Promise.all(decks.map((deck) => this.deckQueue(deck, template)));
+    const settings = await new GetStudySettings(this.deps).execute();
+    const perDeck = await Promise.all(decks.map((deck) => this.deckQueue(deck, settings, template)));
     return [...perDeck.flatMap((q) => q.reviews), ...perDeck.flatMap((q) => q.newCards)];
   }
 
-  private async deckQueue(deck: Deck, template: CardTemplate) {
-    const { reviews, newCards } = await this.queue.execute([deck.id], deck.limits, template);
+  private async deckQueue(deck: Deck, settings: StudySettings, template: CardTemplate) {
+    const { reviews, newCards } = await this.queue.execute([deck.id], { ...deck.limits, ...settings }, template);
     const notes = new Map((await this.deps.notes.findByDeck(deck.id)).map((n) => [n.id, n]));
     const toItems = (cards: Card[]) =>
       cards.flatMap((card): StudyItem[] => {

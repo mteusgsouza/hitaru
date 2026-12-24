@@ -31,7 +31,7 @@ function deckContract(make: MakeRepositories): void {
     it('guarda o limite de novos por deck inteiro', async () => {
       const { decks } = await make();
       const deck = anOfficialDeck();
-      const limits = { newPerDay: 5, newScope: 'deck' as const, reviewsPerDay: 50 };
+      const limits = { newScope: 'deck' as const, reviewsPerDay: 50 };
       await decks.save(deck);
       await decks.save({ ...deck, limits });
 

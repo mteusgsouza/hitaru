@@ -85,7 +85,8 @@ export function NewCardLimit({ perDay, value, onChange }: NewLimitProps) {
       <Text variant="heading">Cards novos por dia</Text>
       <SegmentedControl options={options} value={value} onChange={onChange} />
       <Text variant="caption" color="textMuted">
-        {value === 'mode' ? 'Cada modo de estudo tem os seus.' : 'Os modos dividem o mesmo limite.'}
+        {value === 'mode' ? 'Cada modo de estudo tem os seus.' : 'Os modos dividem o mesmo limite.'} A quantidade muda em
+        Configurações.
       </Text>
     </>
   );

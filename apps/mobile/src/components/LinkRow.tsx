@@ -1,18 +1,27 @@
-import { Card, Icon, Text, makeStyles } from '@hitaru/ui';
-import { router } from 'expo-router';
+import { Card, Icon, Text, makeStyles, type IconName } from '@hitaru/ui';
 import { View } from 'react-native';
 
-export function ReportsLink() {
+interface LinkRowProps {
+  icon: IconName;
+  title: string;
+  meta: string;
+  onPress: () => void;
+}
+
+/** Linha que leva a outra tela. */
+export function LinkRow({ icon, title, meta, onPress }: LinkRowProps) {
   const styles = useStyles();
   return (
-    <Card onPress={() => router.push('/progress')} padding={10} style={styles.row}>
+    <Card onPress={onPress} padding={10} style={styles.row}>
       <View style={styles.tile}>
-        <Icon name="chart" size={20} color="onPrimarySoft" />
+        <Icon name={icon} size={20} color="onPrimarySoft" />
       </View>
       <View style={styles.body}>
-        <Text weight="semibold">Relatórios</Text>
+        <Text weight="semibold" numberOfLines={1}>
+          {title}
+        </Text>
         <Text variant="caption" color="textMuted">
-          Horas, calendário e notas
+          {meta}
         </Text>
       </View>
       <Icon name="next" size={18} />

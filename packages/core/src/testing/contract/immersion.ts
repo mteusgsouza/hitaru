@@ -30,6 +30,7 @@ const phrase: CapturedPhrase = {
 export function immersionContract(make: MakeRepositories): void {
   logContract(make);
   challengeContract(make);
+  preferencesContract(make);
 }
 
 function logContract(make: MakeRepositories): void {
@@ -68,7 +69,7 @@ function logContract(make: MakeRepositories): void {
 }
 
 function challengeContract(make: MakeRepositories): void {
-  describe('desafio e preferências', () => {
+  describe('desafio da semana', () => {
     it('guarda os desafios de cada semana, na ordem do sorteio', async () => {
       const { challenges } = await make();
       const first: WeeklyChallenge = {
@@ -91,7 +92,11 @@ function challengeContract(make: MakeRepositories): void {
       await challenges.saveMany([earlier]);
       expect(await challenges.findAll()).toEqual([earlier, written, second]);
     });
+  });
+}
 
+function preferencesContract(make: MakeRepositories): void {
+  describe('preferências', () => {
     it('começa sem preferências e guarda a última', async () => {
       const { settings } = await make();
       const base = { weeklyGoalMinutes: 60, level: 'beginner' as const, challengesEnabled: true, challengeCount: null };
@@ -109,6 +114,14 @@ function challengeContract(make: MakeRepositories): void {
       await reminderSettings.save({ streak: true, challenge: false });
       await reminderSettings.save({ streak: false, challenge: true });
       expect(await reminderSettings.load()).toEqual({ streak: false, challenge: true });
+    });
+
+    it('guarda quantos cards novos por dia', async () => {
+      const { studySettings } = await make();
+      expect(await studySettings.load()).toBeNull();
+      await studySettings.save({ newPerDay: 5 });
+      await studySettings.save({ newPerDay: 20 });
+      expect(await studySettings.load()).toEqual({ newPerDay: 20 });
     });
   });
 }

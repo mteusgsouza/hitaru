@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 import { themes, type ThemeName } from './themes';
 import type { Theme } from './types';
@@ -17,18 +17,27 @@ export interface ThemeProviderProps {
   children: ReactNode;
   /** Preferência inicial (padrão: seguir o sistema). */
   initialPreference?: ThemePreference;
+  /** A pessoa trocou de tema: quem monta o app guarda a escolha. */
+  onPreferenceChange?: (preference: ThemePreference) => void;
   /** Força um tema específico (útil em testes e no Storybook). */
   theme?: Theme;
 }
 
-export function ThemeProvider({ children, initialPreference = 'system', theme: forced }: ThemeProviderProps) {
+export function ThemeProvider({ children, initialPreference = 'system', onPreferenceChange, theme: forced }: ThemeProviderProps) {
   const scheme = useColorScheme();
-  const [preference, setPreference] = useState<ThemePreference>(initialPreference);
+  const [preference, setCurrent] = useState<ThemePreference>(initialPreference);
+  const setPreference = useCallback(
+    (next: ThemePreference) => {
+      setCurrent(next);
+      onPreferenceChange?.(next);
+    },
+    [onPreferenceChange],
+  );
 
   const value = useMemo<ThemeContextValue>(() => {
     const name: ThemeName = preference === 'system' ? (scheme === 'dark' ? 'dark' : 'light') : preference;
     return { theme: forced ?? themes[name], preference, setPreference };
-  }, [forced, preference, scheme]);
+  }, [forced, preference, scheme, setPreference]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

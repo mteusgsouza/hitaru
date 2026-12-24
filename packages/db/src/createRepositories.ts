@@ -14,6 +14,7 @@ import { SqliteDeckRepository } from './repositories/SqliteDeckRepository';
 import { SqliteNoteRepository } from './repositories/SqliteNoteRepository';
 import { SqliteReminderSettingsRepository } from './repositories/SqliteReminderSettingsRepository';
 import { SqliteReviewLogRepository } from './repositories/SqliteReviewLogRepository';
+import { SqliteStudySettingsRepository } from './repositories/SqliteStudySettingsRepository';
 import { SqliteTrainingPlanRepository } from './repositories/SqliteTrainingPlanRepository';
 import { serialize } from './serializedDatabase';
 import { SqliteSyncStore } from './SqliteSyncStore';
@@ -46,6 +47,7 @@ export async function createSqliteRepositories(connection: SqlDatabase) {
     reminderSettings: new SqliteReminderSettingsRepository(db),
     challenges: new SqliteChallengeRepository(db),
     exams: new SqliteMockExamRepository(db),
+    studySettings: new SqliteStudySettingsRepository(db),
     syncStore: new SqliteSyncStore(db),
   };
 }

@@ -10,6 +10,7 @@ import type {
 import type { MockExamRepository } from '../../jlpt/MockExam';
 import type { GoalRepository, LearnerProfileRepository } from '../../profile/repositories';
 import type { ReviewLogRepository } from '../../review/ReviewLog';
+import type { StudySettingsRepository } from '../../review/studySettings';
 import type { UnitOfWork } from '../../shared/UnitOfWork';
 import type { ReminderSettingsRepository, TrainingPlanRepository } from '../../training/ReminderScheduler';
 
@@ -28,6 +29,7 @@ export interface Repositories {
   learner: LearnerProfileRepository;
   anki: AnkiLinkRepository;
   exams: MockExamRepository;
+  studySettings: StudySettingsRepository;
   unitOfWork: UnitOfWork;
 }
 

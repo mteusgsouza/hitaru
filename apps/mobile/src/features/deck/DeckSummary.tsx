@@ -33,15 +33,15 @@ export function DeckTitle({ detail }: { detail: DeckDetail }) {
 
 export function DeckStats({ detail }: { detail: DeckDetail }) {
   const styles = useStyles();
-  const { deck, noteCount, overview, preview } = detail;
+  const { deck, noteCount, newPerDay, overview, preview } = detail;
   // Com o limite dividido pelo deck, cada modo é um card a mais na mesma cota.
   const cardsPerQuota = deck.limits.newScope === 'deck' ? noteCount * detail.templates.length : noteCount;
-  const days = Math.ceil(cardsPerQuota / Math.max(1, deck.limits.newPerDay));
+  const days = Math.ceil(cardsPerQuota / newPerDay);
   return (
     <>
       <View style={styles.row}>
         <Stat value={String(noteCount)} label="itens" />
-        <Stat value={`${deck.limits.newPerDay}/dia`} label="novos" />
+        <Stat value={`${newPerDay}/dia`} label="novos" />
         <Stat value={`~${plural(days, 'dia', 'dias')}`} label="para ver tudo" />
       </View>
       {overview ? (

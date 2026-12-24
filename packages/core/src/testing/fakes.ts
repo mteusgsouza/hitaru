@@ -6,6 +6,7 @@ import type { SrsScheduler } from '../review/SrsScheduler';
 import type { SrsState } from '../review/SrsState';
 import type { Clock } from '../shared/clock';
 import type { DeckId, IdGenerator } from '../shared/ids';
+import type { StudySettings, StudySettingsRepository } from '../review/studySettings';
 import type { Reminder, ReminderScheduler, ReminderSettings, ReminderSettingsRepository } from '../training/ReminderScheduler';
 
 export class FixedClock implements Clock {
@@ -81,6 +82,12 @@ export class FakeReminderScheduler implements ReminderScheduler {
 export class FakeReportPrinter implements ReportPrinter {
   readonly printed: ReportDocument[] = [];
   print = async (document: ReportDocument) => void this.printed.push(document);
+}
+
+export class InMemoryStudySettingsRepository implements StudySettingsRepository {
+  settings: StudySettings | null = null;
+  load = async () => this.settings;
+  save = async (settings: StudySettings) => void (this.settings = settings);
 }
 
 export class InMemoryReminderSettingsRepository implements ReminderSettingsRepository {

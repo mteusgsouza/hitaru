@@ -2,7 +2,7 @@ import { weekOf } from '@hitaru/core';
 import { useCallback, useState } from 'react';
 import { useServices } from '@/di/ServicesProvider';
 import { errorMessage, useAsyncData } from '@/shared/useAsyncData';
-import { planFromDraft, REMIND_BEFORE_MINUTES, type PlanDraft } from './planDraft';
+import { planFromDraft, remindsOf, withReminder, type PlanDraft } from './planDraft';
 
 export function useAgenda() {
   const { getAgenda, getDeckOverviews, scheduleTraining, ids, clock } = useServices();
@@ -17,7 +17,7 @@ export function useAgenda() {
   const { data, error, reload } = useAsyncData(load);
 
   const plans = data?.agenda.plans ?? [];
-  const remind = plans.length > 0 ? plans.some((p) => p.remindBeforeMinutes !== null) : remindChoice;
+  const remind = plans.length > 0 ? remindsOf(plans) : remindChoice;
 
   const addPlan = async (draft: PlanDraft) => {
     try {
@@ -33,8 +33,7 @@ export function useAgenda() {
 
   const setRemind = async (on: boolean) => {
     setRemindChoice(on);
-    const remindBeforeMinutes = on ? REMIND_BEFORE_MINUTES : null;
-    await scheduleTraining.execute(...plans.map((plan) => ({ ...plan, remindBeforeMinutes })));
+    await scheduleTraining.execute(...withReminder(plans, on));
     await reload();
   };
 

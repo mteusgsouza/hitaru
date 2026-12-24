@@ -137,3 +137,22 @@ it('a duração do simulado chega ao outro aparelho, e quem já sincronizava a r
   await desktop.syncStore.apply([sent!], 8);
   expect(await desktop.exams.findAll()).toEqual([exam]);
 });
+
+it('o limite de cards novos chega ao outro aparelho, mesmo que ele já tivesse passado por ele', async () => {
+  const phone = await open();
+  await phone.studySettings.save({ newPerDay: 20 });
+  const [sent] = await phone.syncStore.pending(10);
+  expect(sent).toMatchObject({ table: 'study_settings', data: { new_per_day: 20 } });
+
+  // Um aparelho com o schema 010 ignorou a tabela e avançou o cursor.
+  const db = openNodeDatabase();
+  await migrate(db, MIGRATIONS.slice(0, 10));
+  await db.run('UPDATE sync_state SET cursor = 7', []);
+  const desktop = await createSqliteRepositories(db);
+  expect(await desktop.studySettings.load()).toBeNull();
+  expect((await desktop.syncStore.state()).cursor).toBe(0);
+
+  await desktop.syncStore.apply([sent!], 8);
+  expect(await desktop.studySettings.load()).toEqual({ newPerDay: 20 });
+  expect((await desktop.syncStore.state()).pending).toBe(0);
+});

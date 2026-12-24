@@ -1,12 +1,11 @@
 import type { WeeklyImmersion } from '@hitaru/core';
-import { Chip, Reveal, StatBars, Surface, Text, dimOnPress, makeStyles } from '@hitaru/ui';
+import { Reveal, StatBars, Surface, Text, dimOnPress, makeStyles } from '@hitaru/ui';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { plural } from '@/shared/format';
 import { formatMinutes } from '@/shared/immersionLabels';
 import { WEEKDAY_SHORT } from '@/shared/labels';
-
-export const GOAL_OPTIONS = [30, 60, 120, 180, 300];
+import { WeeklyGoalPicker } from './WeeklyGoalPicker';
 
 interface WeekCardProps {
   week: WeeklyImmersion;
@@ -46,11 +45,8 @@ export function WeekCard({ week, now, onGoal }: WeekCardProps) {
         </Pressable>
       </Surface>
       {editing ? (
-        <Reveal style={styles.goals}>
-          {GOAL_OPTIONS.map((minutes) => (
-            <Chip key={minutes} label={formatMinutes(minutes)} selected={week.goalMinutes === minutes}
-              onPress={() => onGoal(minutes)} />
-          ))}
+        <Reveal>
+          <WeeklyGoalPicker value={week.goalMinutes} onChange={onGoal} />
         </Reveal>
       ) : null}
     </View>
@@ -61,5 +57,4 @@ const useStyles = makeStyles((t) => ({
   root: { gap: t.spacing(2) },
   card: { gap: t.spacing(3) },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  goals: { flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing(2) },
 }));

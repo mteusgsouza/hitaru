@@ -45,13 +45,13 @@ describe('atualizar um deck do catálogo', () => {
     await new AnswerCard(ctx).execute({ cardId: card!.id, rating: 'good', durationMs: 1 });
     const answered = await ctx.cards.findById(card!.id);
     const deck = (await ctx.decks.findById(id))!;
-    await ctx.decks.save({ ...deck, limits: { ...deck.limits, newPerDay: 3 } });
+    await ctx.decks.save({ ...deck, limits: { ...deck.limits, newScope: 'deck' } });
 
     offer(4, (pkg) => ({
       ...pkg,
       notes: [...aDeckPackage(4).notes].map((n) => (n.id === 'note-1' ? { ...n, fields: { ...n.fields, meaning: 'dia' } } : n)),
     }));
-    expect(await update()).toMatchObject({ version: 4, limits: { newPerDay: 3 } });
+    expect(await update()).toMatchObject({ version: 4, limits: { newScope: 'deck' } });
     expect((await ctx.notes.findById('note-1' as NoteId))?.fields.meaning).toBe('dia');
     expect(await ctx.cards.findById(card!.id)).toEqual(answered);
     expect((await cardsOf('note-4')).map((c) => c.template)).toEqual(['recognition', 'writing']);

@@ -38,7 +38,7 @@ END;`;
 }
 
 /** Marca tudo o que já existia e passa a registrar o que mudar. */
-const track = (table: string) => `
+export const track = (table: string) => `
 INSERT INTO sync_changes (table_name, row_id, changed_at) SELECT '${table}', id, 0 FROM ${table} ORDER BY rowid;
 ${table === 'review_logs' ? '' : trigger(table, 'INSERT', BIRTH[table] ?? NOW)}
 ${trigger(table, 'UPDATE', NOW, CHANGED[table])}

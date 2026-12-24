@@ -1,38 +1,54 @@
+import type { ReminderSettings, ReminderStatus } from '@hitaru/core';
 import { Button, Text, ToggleRow } from '@hitaru/ui';
 import { Linking } from 'react-native';
-import { SectionHeader } from '@/components/Headers';
+import { Section } from '@/components/Section';
 import { REMIND_BEFORE_MINUTES } from '@/features/schedule/planDraft';
 import { useReminders } from './useReminders';
 
 interface RemindersSectionProps {
-  /** Lembrete dos treinos: faz parte de cada treino, e vale em todos os aparelhos. */
-  remind: boolean;
+  /** Lembrete dos treinos: faz parte de cada treino, e vale em todos os aparelhos. null = ainda não há treinos. */
+  remind: boolean | null;
   onRemind: (on: boolean) => Promise<void>;
+  /** Com os desafios desligados, não há do que avisar. */
+  challenges?: boolean;
 }
 
-export function RemindersSection({ remind, onRemind }: RemindersSectionProps) {
+export function RemindersSection({ remind, onRemind, challenges = true }: RemindersSectionProps) {
   const { status, change, reload, error } = useReminders();
-  if (!status) return null;
-  const { supported, permitted, streak, challenge } = status;
+  if (!status || (!status.supported && remind === null)) return null;
   const setRemind = async (on: boolean) => {
     await onRemind(on);
     await reload();
   };
   return (
-    <>
-      <SectionHeader title="Lembretes" />
-      <ToggleRow title={`Lembrar ${REMIND_BEFORE_MINUTES} min antes`} checked={remind} onChange={setRemind}
-        description={supported ? 'Notificação em cada treino' : 'Chega no app do celular, com a mesma conta'} />
-      {supported ? (
-        <>
-          <ToggleRow title="Aviso de sequência" description="Às 21:00 se ainda não estudou nem registrou nada no dia" checked={streak}
-            onChange={(on) => change({ streak: on })} />
-          <ToggleRow title="Desafio da semana" description="Sexta, 20:00, se ainda faltar" checked={challenge}
-            onChange={(on) => change({ challenge: on })} />
-        </>
-      ) : null}
-      {supported && !permitted ? <PermissionHint /> : null}
+    <Section title="Lembretes">
+      {remind === null ? null : (
+        <ToggleRow title={`Lembrar ${REMIND_BEFORE_MINUTES} min antes`} checked={remind} onChange={setRemind}
+          description={status.supported ? 'Notificação em cada treino' : 'Notificação em cada treino, no app do celular com a mesma conta'} />
+      )}
+      {status.supported ? <DeviceReminders status={status} onChange={change} challenges={challenges} /> : null}
       {error ? <Text color="accent">{error}</Text> : null}
+    </Section>
+  );
+}
+
+interface DeviceRemindersProps {
+  status: ReminderStatus;
+  onChange: (patch: Partial<ReminderSettings>) => void;
+  challenges: boolean;
+}
+
+/** Os avisos só deste aparelho. */
+function DeviceReminders({ status, onChange, challenges }: DeviceRemindersProps) {
+  return (
+    <>
+      <ToggleRow title="Aviso de sequência" description="Às 21:00 se ainda não estudou nem registrou nada no dia" checked={status.streak}
+        onChange={(streak) => onChange({ streak })} />
+      {challenges ? (
+        <ToggleRow title="Desafio da semana" description="Sexta, 20:00, se ainda faltar" checked={status.challenge}
+          onChange={(challenge) => onChange({ challenge })} />
+      ) : null}
+      {status.permitted ? null : <PermissionHint />}
     </>
   );
 }

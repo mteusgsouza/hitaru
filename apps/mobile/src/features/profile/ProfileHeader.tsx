@@ -1,4 +1,5 @@
-import { KanjiTile, Text, makeStyles } from '@hitaru/ui';
+import { IconButton, KanjiTile, Text, makeStyles } from '@hitaru/ui';
+import { router } from 'expo-router';
 import { View } from 'react-native';
 import { formatMonthYear, plural } from '@/shared/format';
 
@@ -22,6 +23,7 @@ export function ProfileHeader({ since, streak }: ProfileHeaderProps) {
           {started + days}
         </Text>
       </View>
+      <IconButton icon="settings" label="Configurações" onPress={() => router.push('/settings')} />
     </View>
   );
 }

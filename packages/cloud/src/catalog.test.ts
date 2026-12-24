@@ -24,7 +24,7 @@ beforeEach(async () => {
 function aPackage(overrides: Partial<DeckPackage['deck']> = {}): DeckPackage {
   const now = new Date();
   const base = createOriginalDeck({ id, ownerId: 'local' as UserId, title: 'Viagem', category: 'vocabulary', tags: ['n5'], now });
-  const deck = { ...base, limits: { ...DEFAULT_LIMITS, newPerDay: 99 }, ...overrides };
+  const deck = { ...base, limits: { ...DEFAULT_LIMITS, reviewsPerDay: 99 }, ...overrides };
   const [first, second] = [aNote(deck.id, 1, '駅'), aNote(deck.id, 2, '水')];
   first.fields.extra = { example: '駅はどこですか。' };
   return { deck, notes: [first, second], templates: ['recognition', 'recall', 'listening'] };

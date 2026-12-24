@@ -41,12 +41,11 @@ export default function DeckScreen() {
 function Modes({ state }: { state: ReturnType<typeof useDeckDetail> }) {
   const { detail, offered, selected, toggleMode, studyMode, pickStudyMode, setNewScope, missing, addMode } = state;
   if (!detail?.overview) return <ModePicker offered={offered} selected={selected} onToggle={toggleMode} />;
-  const { limits } = detail.deck;
   return (
     <>
       {studyMode ? <SessionMode offered={offered} value={studyMode} onChange={pickStudyMode} /> : null}
       {detail.templates.length > 1 ? (
-        <NewCardLimit perDay={limits.newPerDay} value={limits.newScope} onChange={setNewScope} />
+        <NewCardLimit perDay={detail.newPerDay} value={detail.deck.limits.newScope} onChange={setNewScope} />
       ) : null}
       <MoreModes missing={missing} onAdd={addMode} />
     </>

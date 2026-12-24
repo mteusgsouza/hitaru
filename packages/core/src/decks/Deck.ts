@@ -14,8 +14,8 @@ export type DeckCategory = 'kana' | 'kanji' | 'vocabulary' | 'grammar' | 'other'
 /** Se o limite de novos vale para cada modo de estudo ou é dividido entre os modos do deck. */
 export type NewCardScope = 'mode' | 'deck';
 
+/** Quantos cards novos por dia é preferência do usuário, igual em todos os decks (`StudySettings`). */
 export interface DeckLimits {
-  newPerDay: number;
   newScope: NewCardScope;
   reviewsPerDay: number;
 }
@@ -37,7 +37,7 @@ export interface Deck {
   updatedAt: Date;
 }
 
-export const DEFAULT_LIMITS: DeckLimits = { newPerDay: 10, newScope: 'mode', reviewsPerDay: 200 };
+export const DEFAULT_LIMITS: DeckLimits = { newScope: 'mode', reviewsPerDay: 200 };
 
 /** Decks trazidos do Anki podem ter conteúdo de terceiros: ficam só no aparelho do usuário. */
 export const canPublish = (deck: Deck): boolean => deck.origin.kind !== 'imported';

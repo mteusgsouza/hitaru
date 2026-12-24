@@ -54,7 +54,7 @@ describe('criar deck a partir do registro', () => {
     const deck = await create.execute({ entryId: entry.id, phraseIds: [known.id], userId: me });
 
     expect(deck).toMatchObject({ title: 'Obra', ownerId: me, visibility: 'private' });
-    const queue = await new GetStudyQueue(ctx).execute([deck.id], deck.limits, 'recognition');
+    const queue = await new GetStudyQueue(ctx).execute([deck.id], undefined, 'recognition');
     expect(queue.newCards).toHaveLength(1);
 
     const detail = await new GetEntryDetail(ctx).execute(entry.id, me);
