@@ -40,6 +40,7 @@ describe('publicar e baixar', () => {
     expect(await as(ana).publish(aPackage(), 'Yuki')).toBe(1);
     expect(await as(null).search({})).toEqual({
       complete: true,
+      next: null,
       decks: [{ id, title: 'Viagem', description: '', category: 'vocabulary', official: false, authorName: 'Yuki', cardCount: 2, version: 1 }],
     });
     const pkg = await as(null).download(id);
@@ -68,6 +69,24 @@ describe('publicar e baixar', () => {
     expect(await count({ category: 'kana' })).toBe(0);
     expect(await count({ tag: 'n4' })).toBe(0);
     expect(await count({ officialOnly: true })).toBe(0);
+  });
+
+  it('entrega o catálogo em páginas', async () => {
+    const names = ['a', 'b', 'c'].map((n) => `deck-${n}` as DeckId);
+    for (const deckId of names) await as(ana).publish(aPackage({ id: deckId }), 'Yuki');
+    const paged = new SupabaseCatalog(server.clientOf(null), undefined, 2);
+    const first = await paged.search({});
+    const second = await paged.search({ offset: first.next! });
+    expect([first.decks.length, first.next, second.decks.length, second.next]).toEqual([2, 2, 1, null]);
+    expect([...first.decks, ...second.decks].map((d) => d.id).sort()).toEqual(names);
+  });
+
+  it('diz a versão atual só do que está no catálogo', async () => {
+    await as(ana).publish(aPackage(), 'Yuki');
+    await as(ana).publish(aPackage(), 'Yuki');
+    expect(await as(null).latestVersion(id)).toBe(2);
+    await as(ana).unpublish(id);
+    expect(await as(null).latestVersion(id)).toBeNull();
   });
 
   it('republicar troca o conteúdo e soma a versão', async () => {

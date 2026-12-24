@@ -73,6 +73,7 @@ export * from './usecases/GetTodaySummary';
 export * from './usecases/SearchCatalog';
 export * from './usecases/SetNewCardScope';
 export * from './usecases/AddCatalogDeck';
+export * from './usecases/UpdateCatalogDeck';
 export * from './usecases/AddStudyMode';
 export * from './usecases/SaveDeck';
 export { DeleteDeck } from './usecases/DeleteDeck';

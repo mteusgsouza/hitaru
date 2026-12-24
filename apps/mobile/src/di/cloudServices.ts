@@ -1,0 +1,62 @@
+import {
+  CheckDeckUpdate,
+  DeleteAccount,
+  GetAccountStatus,
+  GetPublishPreview,
+  GetReminderStatus,
+  PublishDeck,
+  RefreshReminders,
+  ReportDeck,
+  RequestPasswordReset,
+  ResetPassword,
+  ScheduleTrainingReminders,
+  SetReminderSettings,
+  SignIn,
+  SignOut,
+  SignUp,
+  SyncProgress,
+  UnpublishDeck,
+  UpdateCatalogDeck,
+  type Clock,
+  type GetWeeklyChallenge,
+} from '@hitaru/core';
+import type { Adapters } from './adapters';
+
+type Deps = Adapters & { clock: Clock };
+
+export function reminderServices(deps: Deps, challenge: GetWeeklyChallenge) {
+  const refresh = new RefreshReminders({ ...deps, challenge });
+  return {
+    refreshReminders: refresh,
+    scheduleTraining: new ScheduleTrainingReminders({ ...deps, refresh }),
+    getReminderStatus: new GetReminderStatus(deps),
+    setReminderSettings: new SetReminderSettings({ ...deps, refresh }),
+  };
+}
+
+export function communityServices(deps: Deps) {
+  return {
+    getPublishPreview: new GetPublishPreview(deps),
+    publishDeck: new PublishDeck(deps),
+    unpublishDeck: new UnpublishDeck(deps),
+    reportDeck: new ReportDeck(deps),
+    checkDeckUpdate: new CheckDeckUpdate(deps),
+    updateCatalogDeck: new UpdateCatalogDeck(deps),
+  };
+}
+
+export function accountServices(deps: Deps) {
+  const syncProgress = new SyncProgress(deps);
+  const accountDeps = { ...deps, syncProgress };
+  return {
+    syncProgress,
+    signIn: new SignIn(accountDeps),
+    signUp: new SignUp(accountDeps),
+    signOut: new SignOut(accountDeps),
+    requestPasswordReset: new RequestPasswordReset(deps),
+    resetPassword: new ResetPassword(accountDeps),
+    deleteAccount: new DeleteAccount(accountDeps),
+    getAccountStatus: new GetAccountStatus(deps),
+    hasAccounts: deps.cloud !== null,
+  };
+}

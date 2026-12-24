@@ -27,17 +27,6 @@ import {
   GetStudyQueue,
   GetStudySession,
   GetTodaySummary,
-  PublishDeck,
-  UnpublishDeck,
-  GetPublishPreview,
-  ReportDeck,
-  ScheduleTrainingReminders,
-  RefreshReminders,
-  GetReminderStatus,
-  SetReminderSettings,
-  RequestPasswordReset,
-  ResetPassword,
-  DeleteAccount,
   SearchCatalog,
   SetNewCardScope,
   CompleteOnboarding,
@@ -50,15 +39,11 @@ import {
   ImportAnkiPackage,
   ExportAnkiDeck,
   SyncAnkiDeck,
-  SyncProgress,
-  SignIn,
-  SignOut,
-  SignUp,
-  GetAccountStatus,
   systemClock,
   type Clock,
 } from '@hitaru/core';
 import type { Adapters } from './adapters';
+import { accountServices, communityServices, reminderServices } from './cloudServices';
 
 /**
  * Composition root: o ÚNICO lugar que conhece todas as implementações.
@@ -154,41 +139,6 @@ function ankiServices(deps: Adapters & { clock: Clock }) {
     /** Com qual Anki este aparelho sincroniza. */
     ankiApp: deps.ankiClient?.app ?? null,
     files: deps.files,
-  };
-}
-
-function reminderServices(deps: Adapters & { clock: Clock }, challenge: GetWeeklyChallenge) {
-  const refresh = new RefreshReminders({ ...deps, challenge });
-  return {
-    refreshReminders: refresh,
-    scheduleTraining: new ScheduleTrainingReminders({ ...deps, refresh }),
-    getReminderStatus: new GetReminderStatus(deps),
-    setReminderSettings: new SetReminderSettings({ ...deps, refresh }),
-  };
-}
-
-function communityServices(deps: Adapters & { clock: Clock }) {
-  return {
-    getPublishPreview: new GetPublishPreview(deps),
-    publishDeck: new PublishDeck(deps),
-    unpublishDeck: new UnpublishDeck(deps),
-    reportDeck: new ReportDeck(deps),
-  };
-}
-
-function accountServices(deps: Adapters & { clock: Clock }) {
-  const syncProgress = new SyncProgress(deps);
-  const accountDeps = { ...deps, syncProgress };
-  return {
-    syncProgress,
-    signIn: new SignIn(accountDeps),
-    signUp: new SignUp(accountDeps),
-    signOut: new SignOut(accountDeps),
-    requestPasswordReset: new RequestPasswordReset(deps),
-    resetPassword: new ResetPassword(accountDeps),
-    deleteAccount: new DeleteAccount(accountDeps),
-    getAccountStatus: new GetAccountStatus(deps),
-    hasAccounts: deps.cloud !== null,
   };
 }
 

@@ -30,12 +30,16 @@ export interface CatalogQuery {
   /** Etiqueta exata, ex.: "n5". */
   tag?: string;
   officialOnly?: boolean;
+  /** De onde continuar: o `next` da página anterior. */
+  offset?: number;
 }
 
 export interface CatalogPage {
   decks: CatalogDeckSummary[];
   /** false = o servidor não respondeu: faltam os decks da comunidade. */
   complete: boolean;
+  /** Onde começa a próxima página; null = acabou. */
+  next: number | null;
 }
 
 export const REPORT_REASONS = ['copyright', 'offensive', 'incorrect', 'spam'] as const;
@@ -51,6 +55,8 @@ export interface DeckReport {
 export interface CatalogReader {
   search(query: CatalogQuery): Promise<CatalogPage>;
   download(id: DeckId): Promise<DeckPackage>;
+  /** null = não está (mais) no catálogo. */
+  latestVersion(id: DeckId): Promise<number | null>;
 }
 
 /** Porta para o catálogo (decks oficiais e da comunidade). Publicar e denunciar exigem conta. */

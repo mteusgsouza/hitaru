@@ -1,5 +1,5 @@
 import type { CatalogResult, DeckCategory, DeckId } from '@hitaru/core';
-import { Chip, EmptyState, Text, TextField, makeStyles } from '@hitaru/ui';
+import { Button, Chip, EmptyState, Text, TextField, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
 import { SectionHeader } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
@@ -12,7 +12,7 @@ import { CATEGORY_LABELS } from '@/shared/labels';
 const FILTERS: (DeckCategory | null)[] = [null, 'kana', 'kanji', 'vocabulary', 'grammar'];
 
 export default function ExploreScreen() {
-  const { text, setText, category, setCategory, results, partial, error, add } = useCatalogSearch();
+  const { text, setText, category, setCategory, results, partial, showMore, error, add } = useCatalogSearch();
   const styles = useStyles();
   const featured = !text && !category ? results?.find((r) => r.category === 'kana') : undefined;
 
@@ -36,6 +36,7 @@ export default function ExploreScreen() {
       {featured ? <FeaturedDeck result={featured} /> : null}
       <SectionHeader title="Decks" />
       <Results results={results} partial={partial} onAdd={add} />
+      {showMore ? <Button title="Mostrar mais" variant="secondary" onPress={showMore} /> : null}
     </Screen>
   );
 }

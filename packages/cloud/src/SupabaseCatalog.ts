@@ -32,28 +32,39 @@ const summaryOf = ({ id, author_name, card_count, ...row }: SummaryRow): Catalog
 
 /** Com sinal ruim, melhor mostrar logo os decks do app do que esperar sem fim. */
 const READ_TIMEOUT_MS = 8000;
+const PAGE_SIZE = 50;
 
 export class SupabaseCatalog implements CatalogGateway {
   constructor(
     private readonly client: RpcClient,
     private readonly timeoutMs = READ_TIMEOUT_MS,
+    private readonly pageSize = PAGE_SIZE,
   ) {}
 
-  async search({ text, category, tag, officialOnly }: CatalogQuery): Promise<CatalogPage> {
+  async search({ text, category, tag, officialOnly, offset = 0 }: CatalogQuery): Promise<CatalogPage> {
     const args = {
       search_text: text?.trim() ?? '',
       only_category: category ?? null,
       only_tag: tag ?? null,
       only_official: officialOnly ?? false,
+      skip: offset,
+      // Um a mais, só para saber se há outra página.
+      page_size: this.pageSize + 1,
     };
-    const rows = (await this.read('search_catalog', args)) as SummaryRow[];
-    return { decks: rows.map(summaryOf), complete: true };
+    const rows = (await this.read('search_catalog_page', args)) as SummaryRow[];
+    const next = rows.length > this.pageSize ? offset + this.pageSize : null;
+    return { decks: rows.slice(0, this.pageSize).map(summaryOf), complete: true, next };
   }
 
   async download(id: DeckId): Promise<DeckPackage> {
     const [row] = (await this.read('get_catalog_deck', { deck: id })) as CatalogDeckRow[];
     if (!row) throw new NotFoundError('Deck do catálogo', id);
     return packageOf(row);
+  }
+
+  async latestVersion(id: DeckId): Promise<number | null> {
+    const [row] = (await this.read('catalog_deck_version', { deck: id })) as { version: number }[];
+    return row?.version ?? null;
   }
 
   async publish(pkg: DeckPackage, authorName: string): Promise<number> {

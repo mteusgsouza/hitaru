@@ -14,9 +14,14 @@ export function useCatalogSearch() {
   const [category, setCategory] = useState<DeckCategory | null>(null);
   const [addError, setAddError] = useState<string | null>(null);
 
+  // Outra busca volta à primeira página.
+  const key = `${category ?? ''}/${query}`;
+  const [shown, setShown] = useState({ key, pages: 1 });
+  const pages = shown.key === key ? shown.pages : 1;
+
   const load = useCallback(
-    () => searchCatalog.execute({ text: query, category: category ?? undefined }),
-    [searchCatalog, query, category],
+    () => searchCatalog.execute({ text: query, category: category ?? undefined }, pages),
+    [searchCatalog, query, category, pages],
   );
   const { data, error, reload } = useAsyncData(load);
 
@@ -38,6 +43,7 @@ export function useCatalogSearch() {
     results: data?.results ?? null,
     /** O servidor não respondeu: só os decks do app aparecem. */
     partial: data?.complete === false,
+    showMore: data?.more ? () => setShown({ key, pages: pages + 1 }) : null,
     error: addError ?? error,
   };
 }

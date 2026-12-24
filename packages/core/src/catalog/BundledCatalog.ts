@@ -33,7 +33,10 @@ export class BundledCatalog implements CatalogReader {
   search = async (query: CatalogQuery = {}): Promise<CatalogPage> => ({
     decks: this.packages.filter((p) => matchesQuery(p.deck, query)).map(summaryOf),
     complete: true,
+    next: null,
   });
+
+  latestVersion = async (id: DeckId) => this.packages.find((p) => p.deck.id === id)?.deck.version ?? null;
 
   download = async (id: DeckId): Promise<DeckPackage> => {
     const pkg = this.packages.find((p) => p.deck.id === id);

@@ -2,13 +2,12 @@ import type { Card } from '../cards/Card';
 import type { Note, NoteFields } from '../cards/Note';
 import { SENTENCE_FIELDS } from '../exercises/buildSentence';
 import type { HandwritingLibrary } from '../exercises/HandwritingLibrary';
-import { supportsMode } from '../exercises/studyModes';
 import { templatesOf } from '../progress/DeckOverview';
 import type { Clock } from '../shared/clock';
 import { DomainError, NotFoundError } from '../shared/errors';
 import type { DeckId, IdGenerator, NoteId, UserId } from '../shared/ids';
 import type { TransactionalRepositories, UnitOfWork } from '../shared/UnitOfWork';
-import { buildCards } from './buildCards';
+import { cardChanges } from './noteCards';
 import { findOwnDeck, templatesForNewNotes } from './ownDeck';
 
 export interface SaveNoteInput {
@@ -75,20 +74,11 @@ export class SaveNote {
     });
   }
 
-  /**
-   * Os cards que faltam para a nota e os que mudam. Um modo que o novo conteúdo não aceita fica
-   * suspenso, em vez de apagado: o progresso volta se o conteúdo voltar a servir.
-   */
   private cardsFor(note: Note, before: Note, deckCards: Card[]): Card[] {
     const { handwriting, clock } = this.deps;
-    const own = deckCards.filter((c) => c.noteId === note.id);
-    const toggled = own.flatMap((card): Card[] => {
-      const [had, has] = [before, note].map((n) => supportsMode(n, card.template, handwriting));
-      return had === has ? [] : [{ ...card, suspended: !has }];
-    });
-    const covered = new Set(own.map((c) => c.template));
-    const missing = templatesForNewNotes(templatesOf(deckCards)).filter((t) => !covered.has(t));
-    return [...toggled, ...buildCards([note], missing, handwriting, clock.now())];
+    const own = deckCards.filter((card) => card.noteId === note.id);
+    const templates = templatesForNewNotes(templatesOf(deckCards));
+    return cardChanges({ before, note, own, templates }, handwriting, clock.now());
   }
 
   private async find(tx: TransactionalRepositories, id: NoteId, deckId: DeckId): Promise<Note> {

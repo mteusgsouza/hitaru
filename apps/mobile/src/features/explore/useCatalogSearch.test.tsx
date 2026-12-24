@@ -1,3 +1,4 @@
+import type { DeckId } from '@hitaru/core';
 import { act, waitFor } from '@testing-library/react-native';
 import { newContext, renderServiceHook } from '@/testing/renderServiceHook';
 import { useCatalogSearch } from './useCatalogSearch';
@@ -16,9 +17,27 @@ describe('useCatalogSearch', () => {
     expect(result.current.results?.[0]?.added).toBe(true);
   });
 
+  it('mostra mais decks e volta à primeira página em outra busca', async () => {
+    const ctx = newContext();
+    const [deck] = (await ctx.catalog.search({})).decks;
+    ctx.catalog.search = async ({ offset = 0 } = {}) => ({
+      decks: [{ ...deck!, id: `deck-${offset}` as DeckId }], complete: true, next: offset < 2 ? offset + 1 : null,
+    });
+    const { result } = await renderServiceHook(useCatalogSearch, ctx);
+    const ids = () => result.current?.results?.map((r) => r.id);
+    await waitFor(() => expect(ids()).toEqual(['deck-0']));
+    await act(async () => result.current.showMore!());
+    await waitFor(() => expect(ids()).toEqual(['deck-0', 'deck-1']));
+    await act(async () => result.current.showMore!());
+    await waitFor(() => expect(ids()).toHaveLength(3));
+    expect(result.current.showMore).toBeNull();
+    await act(async () => result.current.setCategory('kana'));
+    await waitFor(() => expect(ids()).toEqual(['deck-0']));
+  });
+
   it('avisa quando faltam os decks da comunidade', async () => {
     const ctx = newContext();
-    ctx.catalog.search = async () => ({ decks: [], complete: false });
+    ctx.catalog.search = async () => ({ decks: [], complete: false, next: null });
     const { result } = await renderServiceHook(useCatalogSearch, ctx);
     await waitFor(() => expect(result.current?.partial).toBe(true));
   });
