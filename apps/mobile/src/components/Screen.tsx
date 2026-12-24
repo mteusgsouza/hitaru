@@ -11,15 +11,17 @@ export interface ScreenProps {
   edges?: Edge[];
   /** Desligue enquanto o dedo desenha, para a tela não rolar junto. */
   scrollEnabled?: boolean;
+  /** Coluna larga, para telas que põem blocos lado a lado no desktop. */
+  wide?: boolean;
 }
 
 /** Moldura das telas: área segura, rolagem e largura de leitura na web. */
-export function Screen({ children, footer, edges = ['top'], scrollEnabled = true }: ScreenProps) {
+export function Screen({ children, footer, edges = ['top'], scrollEnabled = true, wide = false }: ScreenProps) {
   const styles = useStyles();
   return (
     <SafeAreaView edges={edges} style={styles.root}>
       <ScrollView scrollEnabled={scrollEnabled} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <View style={styles.column}>{children}</View>
+        <View style={[styles.column, wide && styles.wide]}>{children}</View>
       </ScrollView>
       {footer ? (
         <View style={styles.footer}>
@@ -34,6 +36,7 @@ const useStyles = makeStyles((t) => ({
   root: { flex: 1, backgroundColor: t.colors.background },
   scroll: { flexGrow: 1, alignItems: 'center', padding: t.spacing(5) },
   column: { width: '100%', maxWidth: 560, gap: t.spacing(4), flexGrow: 1 },
+  wide: { maxWidth: 1080 },
   footer: { alignItems: 'center', padding: t.spacing(5), paddingTop: t.spacing(3), borderTopWidth: 1, borderTopColor: t.colors.border },
   footerColumn: { width: '100%', maxWidth: 560, gap: t.spacing(2.5) },
 }));

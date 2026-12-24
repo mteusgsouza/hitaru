@@ -32,6 +32,10 @@ import {
   CompleteOnboarding,
   EstimateJlptReadiness,
   GetEvolution,
+  GetStudyReport,
+  GetStudyCalendar,
+  GetDayActivity,
+  ExportStudyReport,
   GetLearnerProfile,
   GetProfileSummary,
   SetGoals,
@@ -42,6 +46,7 @@ import {
   systemClock,
   type Clock,
 } from '@hitaru/core';
+import { CSV_LABELS } from '@/shared/activityLabels';
 import type { Adapters } from './adapters';
 import { accountServices, communityServices, reminderServices } from './cloudServices';
 
@@ -57,6 +62,7 @@ export function createServices(adapters: Adapters, clock: Clock = systemClock) {
     ...immersionServices(deps),
     ...profileServices(deps),
     ...jlptServices(deps, overviews),
+    ...reportServices(deps),
     ...ankiServices(deps),
     ...accountServices(deps),
     ...communityServices(deps),
@@ -118,6 +124,15 @@ function profileServices(deps: Adapters & { clock: Clock }) {
     getProfileSummary: new GetProfileSummary({ ...deps, estimate, weekly }),
     getEvolution: new GetEvolution(deps),
     setGoals: new SetGoals(deps),
+  };
+}
+
+function reportServices(deps: Adapters & { clock: Clock }) {
+  return {
+    getStudyReport: new GetStudyReport(deps),
+    getStudyCalendar: new GetStudyCalendar(deps),
+    getDayActivity: new GetDayActivity({ ...deps, agenda: new GetAgenda(deps) }),
+    exportStudyReport: new ExportStudyReport({ ...deps, csvLabels: CSV_LABELS }),
   };
 }
 

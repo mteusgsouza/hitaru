@@ -4,8 +4,10 @@ import { estimateSkill, overallLevel, readinessFor } from '../profile/SkillEstim
 import type { SrsScheduler } from '../review/SrsScheduler';
 import { newSrsState } from '../review/SrsState';
 import type { CardId, DeckId } from '../shared/ids';
+import { addDays } from '../shared/week';
 import { makeTestContext, type TestContext } from '../testing/context';
 import { aNote, anOfficialDeck } from '../testing/fixtures';
+import { aReviewLog, anEntry } from '../testing/reportFixtures';
 import { CompleteOnboarding, SKIPPED_ONBOARDING } from './CompleteOnboarding';
 import { EstimateJlptReadiness } from './EstimateJlptReadiness';
 import { GetEvolution } from './GetEvolution';
@@ -149,6 +151,13 @@ describe('GetProfileSummary', () => {
     const summary = await profileSummary().execute();
     expect(summary).toMatchObject({ since: null, streak: 0, templates: [], goals: [] });
     expect(summary.week).toEqual({ totalMinutes: 0, goalMinutes: 60 });
+  });
+
+  it('um dia só com registro no diário mantém a sequência', async () => {
+    const now = ctx.clock.now();
+    await ctx.reviewLogs.append(aReviewLog(addDays(now, -2)));
+    await ctx.immersion.save(anEntry('ontem', addDays(now, -1)));
+    expect((await profileSummary().execute()).streak).toBe(2);
   });
 
   it('mede os objetivos com o que foi estudado', async () => {

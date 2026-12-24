@@ -37,7 +37,14 @@
         "base-uri": "'self'"
       },
       "dangerousDisableAssetCspModification": ["style-src"],
-      "capabilities": []
+      "capabilities": [
+        {
+          "identifier": "main",
+          "description": "Imprimir os relatórios: no macOS, window.print() passa pelo Tauri.",
+          "windows": ["main"],
+          "permissions": ["core:webview:allow-print"]
+        }
+      ]
     }
   },
   "bundle": {

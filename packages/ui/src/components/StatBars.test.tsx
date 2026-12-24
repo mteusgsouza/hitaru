@@ -17,6 +17,18 @@ describe('StatBars', () => {
     expect(screen.getByLabelText('Cards dominados. jul: 0, ago: 100')).toBeOnTheScreen();
   });
 
+  it('escreve os valores sem passar da altura', async () => {
+    const data = [
+      { label: 'S', value: 0 },
+      { label: 'T', value: 42 },
+    ];
+    await renderWithTheme(<StatBars data={data} label="Minutos" height={80} showValues highlight={-1} />);
+
+    expect(screen.getByText('42')).toBeOnTheScreen();
+    expect(screen.queryByText('0')).toBeNull();
+    expect(screen.getAllByTestId('stat-bar')[1]).toHaveStyle({ height: 40, backgroundColor: lightTheme.colors.chartBar });
+  });
+
   it('destaca a barra pedida com as cores de superfície escura', async () => {
     const data = [
       { label: 'S', value: 10 },

@@ -32,6 +32,11 @@ export const percent = (fraction: number) => `${Math.round(fraction * 100)}%`;
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
+/** "1.560". */
+export const formatCount = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+
+export const monthName = (d: Date) => MONTHS[d.getMonth()] ?? '';
+
 /** "mar 2026". */
 export const formatMonthYear = (d: Date) => `${(MONTHS[d.getMonth()] ?? '').slice(0, 3)} ${d.getFullYear()}`;
 

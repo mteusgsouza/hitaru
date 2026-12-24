@@ -1,4 +1,4 @@
-import type { ReviewLogRepository } from '../review/ReviewLog';
+import { loadMoments, type ActivityDeps } from '../reports/activity';
 import type { Clock } from '../shared/clock';
 import { challengeReminders, streakReminder, trainingReminders, upcoming } from '../training/buildReminders';
 import {
@@ -11,9 +11,8 @@ import {
 } from '../training/ReminderScheduler';
 import type { GetWeeklyChallenge } from './GetWeeklyChallenge';
 
-export interface RefreshRemindersDeps {
+export interface RefreshRemindersDeps extends ActivityDeps {
   plans: TrainingPlanRepository;
-  reviewLogs: ReviewLogRepository;
   reminderSettings: ReminderSettingsRepository;
   reminders: ReminderScheduler;
   challenge: GetWeeklyChallenge;
@@ -22,7 +21,7 @@ export interface RefreshRemindersDeps {
 
 /**
  * Refaz todos os avisos a partir do estado atual. Chame depois de qualquer coisa que os mude:
- * treino salvo, estudo feito, dados de outro aparelho.
+ * treino salvo, estudo feito, registro no diário, simulado, frase de desafio, dados de outro aparelho.
  */
 export class RefreshReminders {
   private last: Promise<unknown> = Promise.resolve();
@@ -46,12 +45,11 @@ export class RefreshReminders {
   }
 
   private async build(now: Date): Promise<Reminder[]> {
-    const { plans, reviewLogs, reminderSettings, challenge } = this.deps;
+    const { plans, reminderSettings, challenge } = this.deps;
     const settings = (await reminderSettings.load()) ?? DEFAULT_REMINDER_SETTINGS;
     const result = (await plans.findAll()).flatMap((plan) => trainingReminders(plan, now));
     if (settings.streak) {
-      const logs = await reviewLogs.listSince(new Date(0));
-      result.push(...streakReminder(logs.map((l) => l.reviewedAt), now));
+      result.push(...streakReminder((await loadMoments(this.deps)).dates, now));
     }
     if (settings.challenge) {
       const view = await challenge.execute();

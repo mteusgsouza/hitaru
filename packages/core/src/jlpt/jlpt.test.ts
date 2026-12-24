@@ -84,12 +84,20 @@ describe('simulado', () => {
   it('corrige por seção, com questão sem resposta contando como erro', async () => {
     const exam = await start();
     const answers = exam.questions.map((q) => (q.section === 'language' ? q.answer : null));
-    const { scores } = await new SubmitMockExam(ctx).execute(exam, answers);
+    const { scores } = await new SubmitMockExam(ctx).execute(exam, answers, 0);
     expect(scores[0]).toMatchObject({ section: 'language', correct: scores[0]!.total });
     expect(scores.slice(1).every((s) => s.correct === 0)).toBe(true);
     expect(examScore(scores)).toBeCloseTo(scores[0]!.total / exam.questions.length);
     expect(examScore(gradeExam([], []))).toBe(0);
     expect(await ctx.exams.findByLevel('N5')).toHaveLength(1);
+  });
+
+  it('grava o tempo gasto, no máximo o da prova', async () => {
+    const exam = await start();
+    const submit = async (spent: number) => (await new SubmitMockExam(ctx).execute(exam, [], spent)).durationMs;
+    expect(await submit(61_000.4)).toBe(61_000);
+    expect(await submit(exam.durationMs + 5_000)).toBe(exam.durationMs);
+    expect(await submit(-1)).toBe(0);
   });
 
   it('sem voz em japonês não há audição; com ela, o texto ouvido não repete outra questão', async () => {
@@ -120,7 +128,7 @@ describe('GetJlptDashboard', () => {
 
   it('conta os dias até a prova do objetivo e guarda o último simulado', async () => {
     await ctx.goals.replaceAll([{ kind: 'jlpt', level: 'N5', targetDate: new Date(2026, 11, 30) }]);
-    await new SubmitMockExam(ctx).execute(await start(), []);
+    await new SubmitMockExam(ctx).execute(await start(), [], 0);
     expect(await dashboard().execute()).toMatchObject({ exam: { daysLeft: 10 }, lastExam: { level: 'N5' } });
     expect(await dashboard().execute('N1')).toMatchObject({ level: 'N1', exam: null, lastExam: null, examAvailable: false });
   });

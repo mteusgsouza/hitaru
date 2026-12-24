@@ -38,6 +38,8 @@ export interface MockExamResult {
   id: MockExamId;
   level: JlptLevel;
   takenAt: Date;
+  /** Tempo gasto; null nos simulados de antes de a duração ser gravada. */
+  durationMs: number | null;
   scores: SectionScore[];
 }
 
@@ -64,4 +66,6 @@ export interface MockExamRepository {
   save(result: MockExamResult): Promise<void>;
   /** Do mais recente para o mais antigo. */
   findByLevel(level: JlptLevel): Promise<MockExamResult[]>;
+  /** De todos os níveis, na mesma ordem. */
+  findAll(): Promise<MockExamResult[]>;
 }

@@ -89,6 +89,14 @@
       "x": 470,
       "y": 3400
     },
+    "Reports.dc.html": {
+      "h": 2580,
+      "is_interactive": true,
+      "title": "Relatórios, detalhe do dia e PDF",
+      "w": 1800,
+      "x": 0,
+      "y": 6200
+    },
     "Schedule.dc.html": {
       "h": 844,
       "is_interactive": true,
@@ -192,6 +200,14 @@
       "w": 240,
       "x": 0,
       "y": 4500
+    },
+    "t5": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Relatórios e calendário",
+      "w": 240,
+      "x": 0,
+      "y": 5900
     }
   },
   "order": [
@@ -213,6 +229,7 @@
     "Diary.dc.html",
     "Entry.dc.html",
     "Challenge.dc.html",
+    "Reports.dc.html",
     "BrandTsuzuku.dc.html"
   ],
   "pages": [],

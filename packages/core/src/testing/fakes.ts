@@ -1,5 +1,6 @@
 import { BundledCatalog } from '../catalog/BundledCatalog';
 import type { CatalogGateway, DeckPackage, DeckReport } from '../catalog/CatalogGateway';
+import type { ReportDocument, ReportPrinter } from '../reports/ReportPrinter';
 import type { Rating } from '../review/Rating';
 import type { SrsScheduler } from '../review/SrsScheduler';
 import type { SrsState } from '../review/SrsState';
@@ -74,6 +75,12 @@ export class FakeReminderScheduler implements ReminderScheduler {
     return this.allow;
   };
   replaceAll = async (reminders: Reminder[]) => void (this.scheduled = reminders);
+}
+
+/** Guarda o que seria impresso. */
+export class FakeReportPrinter implements ReportPrinter {
+  readonly printed: ReportDocument[] = [];
+  print = async (document: ReportDocument) => void this.printed.push(document);
 }
 
 export class InMemoryReminderSettingsRepository implements ReminderSettingsRepository {

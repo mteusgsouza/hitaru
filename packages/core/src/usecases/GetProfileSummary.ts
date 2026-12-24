@@ -1,11 +1,10 @@
 import type { CardTemplate } from '../cards/Card';
-import type { ImmersionRepository } from '../immersion/repositories';
 import type { Goal } from '../profile/Goal';
 import type { GoalRepository, LearnerProfileRepository } from '../profile/repositories';
 import { kanjiIn, notesWhere, type LibraryDeps } from '../profile/skillCounts';
 import { templatesOf } from '../progress/DeckOverview';
 import { studyStreak } from '../progress/streak';
-import type { ReviewLogRepository } from '../review/ReviewLog';
+import { loadMoments, type ActivityDeps } from '../reports/activity';
 import type { Clock } from '../shared/clock';
 import type { EstimateJlptReadiness, JlptReadiness } from './EstimateJlptReadiness';
 import type { GetWeeklyImmersion } from './GetWeeklyImmersion';
@@ -30,9 +29,7 @@ export interface ProfileSummary {
   week: { totalMinutes: number; goalMinutes: number };
 }
 
-export interface GetProfileSummaryDeps extends LibraryDeps {
-  immersion: ImmersionRepository;
-  reviewLogs: ReviewLogRepository;
+export interface GetProfileSummaryDeps extends LibraryDeps, ActivityDeps {
   goals: GoalRepository;
   learner: LearnerProfileRepository;
   estimate: EstimateJlptReadiness;
@@ -46,34 +43,23 @@ export class GetProfileSummary {
   async execute(picked?: CardTemplate): Promise<ProfileSummary> {
     const templates = await this.templates();
     const template = picked && templates.includes(picked) ? picked : (templates[0] ?? 'recognition');
-    const [logs, goals, readiness, week, written, since] = await Promise.all([
-      this.deps.reviewLogs.listSince(new Date(0)),
+    const [{ dates }, goals, readiness, week, written, profile] = await Promise.all([
+      loadMoments(this.deps),
       this.deps.goals.findAll(),
       this.deps.estimate.execute(template),
       this.deps.weekly.execute(),
       this.writtenKanji(),
-      this.since(),
+      this.deps.learner.load(),
     ]);
     return {
       template,
       templates,
-      since,
-      streak: studyStreak(logs.map((l) => l.reviewedAt), this.deps.clock.now()),
+      since: earliest(profile ? [...dates, profile.onboardedAt] : dates),
+      streak: studyStreak(dates, this.deps.clock.now()),
       readiness,
       goals: goals.map((goal) => progressOfGoal(goal, readiness, written)),
       week: { totalMinutes: week.totalMinutes, goalMinutes: week.goalMinutes },
     };
-  }
-
-  private async since(): Promise<Date | null> {
-    const [logs, entries, profile] = await Promise.all([
-      this.deps.reviewLogs.listSince(new Date(0)),
-      this.deps.immersion.findAll(),
-      this.deps.learner.load(),
-    ]);
-    const dates = [...logs.map((l) => l.reviewedAt), ...entries.map((e) => e.consumedAt)];
-    if (profile) dates.push(profile.onboardedAt);
-    return dates.length > 0 ? new Date(Math.min(...dates.map((d) => d.getTime()))) : null;
   }
 
   private async templates(): Promise<CardTemplate[]> {
@@ -88,6 +74,9 @@ export class GetProfileSummary {
     return new Set(groups.flatMap((g) => g.notes.flatMap((n) => kanjiIn(n.fields.expression)))).size;
   }
 }
+
+const earliest = (dates: Date[]): Date | null =>
+  dates.reduce<Date | null>((first, date) => (first && first <= date ? first : date), null);
 
 function progressOfGoal(goal: Goal, readiness: JlptReadiness, written: number): GoalProgress {
   if (goal.kind === 'jlpt') return { goal, progress: readiness.byLevel[goal.level], current: null };

@@ -1,4 +1,4 @@
-import { Badge, Card, ListItem, ProgressBar, StatBars, Text } from '@hitaru/ui';
+import { Badge, Card, ListItem, MonthCalendar, ProgressBar, StatBars, Text, type CalendarLevel, type CalendarMark } from '@hitaru/ui';
 import { Story } from './Story';
 
 const bars = [
@@ -9,6 +9,14 @@ const bars = [
   { label: 'nov', value: 300 },
   { label: 'dez', value: 340 },
 ];
+
+const marks: CalendarMark[] = ['circle', 'square', 'triangle', 'cross'];
+const days = Array.from({ length: 14 }, (_, i) => {
+  const level = (i % 4) as CalendarLevel;
+  const value = ['', '18m', '42m', '1h 25'][level] ?? '';
+  return { id: String(i), day: i + 1, value, level, marks: marks.slice(0, level), label: `Dia ${i + 1}`, today: i === 9 };
+});
+const ignore = () => undefined;
 
 export function DataStories() {
   return (
@@ -22,6 +30,9 @@ export function DataStories() {
       <Card>
         <StatBars data={bars} label="Cards dominados" />
         <ProgressBar value={0.83} label="Imersão da semana" tone="link" />
+      </Card>
+      <Card>
+        <MonthCalendar weekdays={['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']} offset={2} days={days} onSelect={ignore} />
       </Card>
     </Story>
   );

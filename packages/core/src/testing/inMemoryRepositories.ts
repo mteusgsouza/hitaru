@@ -51,7 +51,10 @@ export class InMemoryReviewLogRepository implements ReviewLogRepository {
   append = async (log: ReviewLog) => void this.logs.push(log);
   appendMany = async (logs: ReviewLog[]) => logs.forEach((log) => this.logs.push(log));
   findByDeck = async (deckId: DeckId) => this.logs.filter((l) => l.deckId === deckId);
-  listSince = async (since: Date) => this.logs.filter((l) => l.reviewedAt >= since);
+  listSince = async (since: Date, until?: Date) =>
+    this.logs.filter((l) => l.reviewedAt >= since && (!until || l.reviewedAt < until));
+  findByCards = async (cardIds: CardId[]) => this.logs.filter((l) => cardIds.includes(l.cardId));
+  studyMoments = async () => this.logs.map(({ template, reviewedAt }) => ({ template, at: reviewedAt }));
   countNewIntroduced = async (deckIds: DeckId[], since: Date, template?: CardTemplate) =>
     this.logs.filter(
       (l) => matches(l, deckIds, template) && l.phaseBefore === 'new' && l.reviewedAt >= since,

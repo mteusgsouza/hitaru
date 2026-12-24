@@ -86,6 +86,10 @@ function challengeContract(make: MakeRepositories): void {
 
       expect(await challenges.findByWeek('2026-12-14')).toEqual([written, second]);
       expect(await challenges.findByWeek('2026-12-21')).toEqual([]);
+
+      const earlier = { ...first, week: '2026-12-07' };
+      await challenges.saveMany([earlier]);
+      expect(await challenges.findAll()).toEqual([earlier, written, second]);
     });
 
     it('começa sem preferências e guarda a última', async () => {

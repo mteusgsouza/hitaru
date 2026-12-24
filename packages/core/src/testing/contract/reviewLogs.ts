@@ -28,6 +28,30 @@ export function reviewLogContract(make: MakeRepositories): void {
       for (const log of [old, edge, aLog()]) await reviewLogs.append(log);
 
       expect(await reviewLogs.listSince(TODAY)).toEqual([edge, aLog()]);
+      expect(await reviewLogs.listSince(old.reviewedAt, TODAY)).toEqual([old]);
+    });
+
+    it('traz todo o histórico só dos cards pedidos', async () => {
+      const { reviewLogs } = await make();
+      const other = aLog({ cardId: 'c2' as CardId });
+      const old = aLog({ reviewedAt: new Date(2025, 0, 1) });
+      await reviewLogs.appendMany([aLog(), other, old]);
+
+      expect(await reviewLogs.findByCards(['c1' as CardId])).toEqual([aLog(), old]);
+      expect(await reviewLogs.findByCards([])).toEqual([]);
+    });
+
+    it('resume quando se estudou, sem perder um dia nem um modo, mesmo na virada da meia-noite', async () => {
+      const { reviewLogs } = await make();
+      const lateNight = aLog({ reviewedAt: new Date(TODAY.getTime() - 1) });
+      const midnight = aLog({ reviewedAt: TODAY });
+      const writing = aLog({ reviewedAt: TODAY, template: 'writing' });
+      await reviewLogs.appendMany([lateNight, midnight, aLog({ reviewedAt: new Date(TODAY.getTime() + 1000) }), writing]);
+
+      const moments = await reviewLogs.studyMoments();
+      for (const { template, reviewedAt } of [lateNight, midnight, writing]) {
+        expect(moments).toContainEqual({ template, at: reviewedAt });
+      }
     });
 
     it('grava em lote e lista por deck, com o intervalo quando há', async () => {

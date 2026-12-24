@@ -28,8 +28,9 @@ export class InMemoryPhraseRepository extends Store<CapturedPhrase> implements P
 
 export class InMemoryChallengeRepository implements ChallengeRepository {
   private readonly items = new Map<string, WeeklyChallenge>();
-  findByWeek = async (week: string) =>
-    [...this.items.values()].filter((c) => c.week === week).sort((a, b) => a.position - b.position);
+  findAll = async () =>
+    [...this.items.values()].sort((a, b) => a.week.localeCompare(b.week) || a.position - b.position);
+  findByWeek = async (week: string) => (await this.findAll()).filter((c) => c.week === week);
   saveMany = async (challenges: WeeklyChallenge[]) =>
     challenges.forEach((c) => this.items.set(`${c.week}#${c.position}`, c));
 }

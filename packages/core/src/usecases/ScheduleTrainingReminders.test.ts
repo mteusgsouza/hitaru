@@ -6,6 +6,7 @@ import { MAX_REMINDERS } from '../training/buildReminders';
 import type { ReminderKind } from '../training/ReminderScheduler';
 import type { TrainingPlan } from '../training/TrainingPlan';
 import { GetWeeklyChallenge } from './GetWeeklyChallenge';
+import { LogImmersion } from './LogImmersion';
 import { GetReminderStatus, RefreshReminders, SetReminderSettings } from './RefreshReminders';
 import { ScheduleTrainingReminders } from './ScheduleTrainingReminders';
 
@@ -79,6 +80,15 @@ describe('aviso de sequência', () => {
     const { refresh, times } = setup();
     await refresh.execute();
     expect(times('streak')).toEqual([]);
+  });
+
+  it('um registro no diário mantém a sequência: o aviso passa para amanhã', async () => {
+    const { ctx, refresh, times } = setup();
+    await studied(ctx, new Date(2026, 11, 19, 9));
+    await new LogImmersion(ctx).execute({ kind: 'anime', title: 'Obra', minutes: 20 });
+    await refresh.execute();
+    expect(times('streak')).toEqual([new Date(2026, 11, 21, 21)]);
+    expect(ctx.reminders.scheduled.find((r) => r.kind === 'streak')?.title).toBe('2 dias seguidos');
   });
 
   it('avisa hoje às 21h e, depois de estudar, passa para amanhã', async () => {

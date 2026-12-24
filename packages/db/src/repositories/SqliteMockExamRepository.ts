@@ -13,4 +13,9 @@ export class SqliteMockExamRepository implements MockExamRepository {
     const rows = await this.db.all<MockExamRow>(sql, [level]);
     return rows.map(mockExamFromRow);
   }
+
+  async findAll(): Promise<MockExamResult[]> {
+    const rows = await this.db.all<MockExamRow>('SELECT * FROM mock_exams ORDER BY taken_at DESC');
+    return rows.map(mockExamFromRow);
+  }
 }

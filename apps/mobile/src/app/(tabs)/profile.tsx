@@ -7,6 +7,7 @@ import { EvolutionCard } from '@/features/profile/EvolutionCard';
 import { GoalList } from '@/features/profile/GoalList';
 import { LevelCard } from '@/features/profile/LevelCard';
 import { ProfileHeader } from '@/features/profile/ProfileHeader';
+import { ReportsLink } from '@/features/profile/ReportsLink';
 import { useProfile } from '@/features/profile/useProfile';
 import { MODE_LABELS } from '@/shared/labels';
 
@@ -39,6 +40,7 @@ export default function ProfileScreen() {
       {error ? <Text color="accent">{error}</Text> : null}
       <LevelCard readiness={summary.readiness} />
       <EvolutionCard evolution={evolution} period={period} onPeriod={pickPeriod} />
+      <ReportsLink />
       <GoalList summary={summary} />
       {hasAccounts ? <Button title="Conta e sincronização" variant="secondary" onPress={() => router.push('/account')} /> : null}
       <Button title={`Usar tema ${next === 'dark' ? 'escuro' : 'claro'}`} variant="secondary"

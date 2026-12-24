@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatórios e calendário</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:default}
+</style>
+</helmet>
+<div style="width: 1800px; height: 2580px; box-sizing: border-box; padding: 32px; background: #E6E0D4; font-family: Inter, system-ui, sans-serif; color: #1C1B19; display: flex; gap: 32px; align-items: flex-start">
+<section style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #5C564C">1. Relatórios (tela inteira, rolando)</span>
+<div style="width: 390px; box-sizing: border-box; background: #F6F3EC; border-radius: 24px; overflow: hidden; ">
+<div style="padding: 40px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center"><button type="button" aria-label="Voltar"  style="width: 44px; height: 44px; flex: none; border-radius: 12px; border: 1px solid #E6E0D4; background: #FFFFFF; color: #1C1B19; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button><button type="button" style="height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #E6E0D4; background: #FFFFFF; color: #1C1B19; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Exportar</button></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #6A655C">Seu tempo de japonês</span><h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Relatórios</h1></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; background: #EFE9DD; border-radius: 12px; padding: 3px">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="4"><button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="height: 36px; border-radius: 9px; border: 0; background: {{p.bg}}; color: #1C1B19; font-size: 13px; font-weight: {{p.weight}}">{{p.label}}</button></sc-for>
+</div>
+<sc-if value="{{notCustom}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<button type="button" aria-label="Período anterior"  style="width: 44px; height: 44px; flex: none; border-radius: 12px; border: 1px solid #E6E0D4; background: #FFFFFF; color: #1C1B19; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 1px"><span style="font-size: 16px; font-weight: 700">{{rangeTitle}}</span><span style="font-size: 12px; color: #6A655C">{{rangeNote}}</span></div>
+<button type="button" aria-label="Próximo período" disabled style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E6E0D4; background: transparent; color: #CFC6B5; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+</sc-if>
+<sc-if value="{{custom}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #6A655C">De<span style="height: 44px; box-sizing: border-box; padding: 11px 12px; border: 1px solid #CFC6B5; border-radius: 12px; background: #FFFFFF; font-size: 15px; color: #1C1B19">01/12/2026</span></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #6A655C">Até<span style="height: 44px; box-sizing: border-box; padding: 11px 12px; border: 1px solid #CFC6B5; border-radius: 12px; background: #FFFFFF; font-size: 15px; color: #1C1B19">10/12/2026</span></label>
+</div>
+</sc-if>
+<div style="background: #1C1B19; color: #F6F3EC; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #C9C2B4">Tempo total</span><span style="font-size: 34px; line-height: 38px; font-weight: 700; letter-spacing: -0.02em">{{sum.total}}</span></div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><span style="font-size: 17px; font-weight: 700">{{sum.active}}</span><span style="font-size: 12px; color: #C9C2B4">dias ativos</span></div>
+</div>
+<span style="font-size: 13px; color: #C9C2B4">{{sum.compare}}</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; border-top: 1px solid #3A3833; padding-top: 12px">
+<sc-for list="{{sum.parts}}" as="s" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; gap: 1px"><strong style="font-size: 17px">{{s.value}}</strong><span style="font-size: 12px; color: #C9C2B4">{{s.label}}</span></div></sc-for>
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Dezembro 2026</h2><div style="display: flex; gap: 6px"><button type="button" aria-label="Mês anterior"  style="width: 44px; height: 44px; flex: none; border-radius: 12px; border: 1px solid #E6E0D4; background: #FFFFFF; color: #1C1B19; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button><button type="button" aria-label="Próximo mês" disabled style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E6E0D4; background: transparent; color: #CFC6B5; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></div></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{weekdays}}" as="w" hint-placeholder-count="7"><span style="text-align: center; font-size: 10px; font-weight: 600; color: #6A655C">{{w.label}}</span></sc-for>
+<sc-for list="{{days}}" as="d" hint-placeholder-count="35">
+<button type="button" onClick="{{d.pick}}" aria-pressed="{{d.on}}" aria-label="{{d.aria}}" title="{{d.aria}}" style="box-sizing: border-box; height: 56px; min-width: 0; padding: 4px 0 5px; border-radius: 10px; border: {{d.border}}; background: {{d.bg}}; color: {{d.ink}}; opacity: {{d.opacity}}; visibility: {{d.visibility}}; display: flex; flex-direction: column; align-items: center; justify-content: space-between; font-family: inherit">
+<span style="font-size: 12px; line-height: 14px; font-weight: {{d.weight}}">{{d.n}}</span>
+<span style="font-size: 10px; line-height: 12px">{{d.time}}</span>
+<svg width="34" height="7" viewBox="0 0 34 7" fill="currentColor" aria-hidden="true"><path d="{{d.marks}}"></path></svg>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11px; color: #6A655C">
+<sc-for list="{{legend}}" as="l" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 5px"><svg width="7" height="7" viewBox="0 0 7 7" fill="#1C1B19" aria-hidden="true"><path d="{{l.path}}"></path></svg>{{l.label}}</span></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11px; color: #6A655C">
+<sc-for list="{{scale}}" as="l" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 5px"><span style="width: 12px; height: 12px; box-sizing: border-box; border-radius: 4px; background: {{l.bg}}; border: 1px solid {{l.line}}"></span>{{l.label}}</span></sc-for>
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Imersão</h2><span style="font-size: 12px; color: #6A655C">{{phrases}} frases capturadas</span></div>
+<span style="font-size: 13px; font-weight: 600">Tempo por tipo</span>
+<sc-for list="{{kinds}}" as="r" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span>{{r.label}}</span><span style="color: #6A655C; white-space: nowrap">{{r.value}}</span></div>
+<div style="height: 6px; background: #EFE9DD; border-radius: 3px; overflow: hidden"><div style="width: {{r.pct}}; height: 100%; background: #2D4778; border-radius: 0 3px 3px 0"></div></div>
+</div>
+</sc-for>
+<span style="font-size: 13px; font-weight: 600">Obras com mais tempo</span>
+<sc-for list="{{works}}" as="w" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 10px"><span style="width: 32px; height: 32px; flex: none; border-radius: 10px; background: {{w.tint}}; color: {{w.ink}}; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif JP', serif; font-size: 15px; font-weight: 700">{{w.glyph}}</span><span style="flex: 1; font-size: 14px; font-weight: 600">{{w.title}}</span><span style="font-size: 13px; color: #6A655C">{{w.time}}</span></div></sc-for>
+<span style="font-size: 13px; font-weight: 600">Compreensão por semana</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{comprehension}}" as="c" hint-placeholder-count="3"><div role="img" aria-label="{{c.aria}}" title="{{c.aria}}" style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: #6A655C"><span style="width: 54px; flex: none; white-space: nowrap">{{c.label}}</span><span style="flex: 1; display: flex; gap: 2px; height: 16px">
+<sc-for list="{{c.parts}}" as="q" hint-placeholder-count="3"><span style="flex: {{q.n}}; background: {{q.bg}}; color: {{q.ink}}; display: {{q.show}}; align-items: center; justify-content: center; border-radius: 3px; font-size: 10px; font-weight: 600">{{q.n}}</span></sc-for>
+</span></div></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11px; color: #6A655C">
+<sc-for list="{{compLegend}}" as="l" hint-placeholder-count="3"><span style="display: flex; align-items: center; gap: 5px"><span style="width: 12px; height: 12px; border-radius: 4px; background: {{l.bg}}"></span>{{l.label}}</span></sc-for>
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Estudo</h2><span style="font-size: 12px; color: #6A655C">um modo por vez</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{modes}}" as="p" hint-placeholder-count="4"><button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid {{p.line}}; background: {{p.bg}}; color: {{p.ink}}; font-size: 13px; font-weight: 600">{{p.label}}</button></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{study}}" as="s" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; gap: 1px"><strong style="font-size: 17px">{{s.value}}</strong><span style="font-size: 12px; color: #6A655C">{{s.label}}</span></div></sc-for>
+</div>
+<span style="font-size: 13px; font-weight: 600">Respostas por semana</span>
+<div role="img" aria-label="Respostas por semana no modo escolhido" style="display: flex; align-items: flex-end; gap: 6px; height: 76px">
+<sc-for list="{{weeks}}" as="b" hint-placeholder-count="3">
+<div title="{{b.title}}" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%">
+<span style="font-size: 10px; color: #1C1B19">{{b.top}}</span>
+<div style="width: 100%; max-width: 40px; height: {{b.h}}; background: {{b.color}}; border-radius: 4px 4px 0 0"></div>
+<span style="font-size: 10px; color: #6A655C; white-space: nowrap">{{b.label}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Constância</h2><span style="font-size: 12px; color: #6A655C"></span></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+<div style="background: #FBE7E2; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column"><strong style="font-size: 20px">12 dias</strong><span style="font-size: 12px; color: #8E2A1A">sequência atual</span></div>
+<div style="background: #EFE9DD; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column"><strong style="font-size: 20px">31 dias</strong><span style="font-size: 12px; color: #5C564C">maior sequência</span></div>
+</div>
+<span style="font-size: 13px; font-weight: 600">Minutos por dia da semana, em média</span>
+<div role="img" aria-label="Média de minutos por dia da semana" style="display: flex; align-items: flex-end; gap: 6px; height: 76px">
+<sc-for list="{{byWeekday}}" as="b" hint-placeholder-count="7">
+<div title="{{b.title}}" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%">
+<span style="font-size: 10px; color: #1C1B19">{{b.top}}</span>
+<div style="width: 100%; max-width: 40px; height: {{b.h}}; background: {{b.color}}; border-radius: 4px 4px 0 0"></div>
+<span style="font-size: 10px; color: #6A655C; white-space: nowrap">{{b.label}}</span>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 13px; font-weight: 600">Minutos de cards por horário</span>
+<div role="img" aria-label="Minutos de cards por faixa de horário" style="display: flex; align-items: flex-end; gap: 6px; height: 76px">
+<sc-for list="{{byHour}}" as="b" hint-placeholder-count="6">
+<div title="{{b.title}}" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%">
+<span style="font-size: 10px; color: #1C1B19">{{b.top}}</span>
+<div style="width: 100%; max-width: 40px; height: {{b.h}}; background: {{b.color}}; border-radius: 4px 4px 0 0"></div>
+<span style="font-size: 10px; color: #6A655C; white-space: nowrap">{{b.label}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h2 style="margin: 0; font-size: 17px; font-weight: 700">JLPT</h2><span style="font-size: 12px; color: #6A655C">2 simulados</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{levels}}" as="p" hint-placeholder-count="4"><button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid {{p.line}}; background: {{p.bg}}; color: {{p.ink}}; font-size: 13px; font-weight: 600">{{p.label}}</button></sc-for>
+</div>
+<sc-if value="{{hasExams}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 13px; font-weight: 600">Acertos por simulado</span>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 56px 56px; gap: 8px 6px; font-size: 13px; align-items: center">
+<sc-for list="{{exams}}" as="e" hint-placeholder-count="6"><span style="font-weight: {{e.w}}; color: {{e.c}}">{{e.label}}</span><span style="text-align: right; font-weight: {{e.w}}; color: {{e.c}}">{{e.a}}</span><span style="text-align: right; font-weight: {{e.w}}; color: {{e.c}}">{{e.b}}</span></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{noExams}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6A655C">Nenhum simulado N5 no período. Faça um simulado no Modo JLPT para acompanhar suas notas.</span></sc-if>
+</div>
+</div>
+</div>
+</section>
+<div style="display: flex; flex-direction: column; gap: 32px">
+<section style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #5C564C">2. Detalhe do dia (toque em um dia do calendário)</span>
+<div style="width: 390px; box-sizing: border-box; background: #F6F3EC; border-radius: 24px; overflow: hidden; ">
+<div style="padding: 40px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center"><button type="button" aria-label="Voltar"  style="width: 44px; height: 44px; flex: none; border-radius: 12px; border: 1px solid #E6E0D4; background: #FFFFFF; color: #1C1B19; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #6A655C">{{day.total}}</span><h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">{{day.title}}</h1></div>
+<sc-if value="{{day.hasModes}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Cards</h3>
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 16px">
+<sc-for list="{{day.modes}}" as="m" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px"><span style="font-weight: 600">{{m.label}}</span><span style="font-size: 13px; color: #6A655C">{{m.meta}}</span></div></sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{day.hasEntries}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Diário</h3>
+<sc-for list="{{day.entries}}" as="e" hint-placeholder-count="1"><a href="Entry.dc.html" style="display: block"><div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 16px; padding: 10px 14px; min-height: 60px; box-sizing: border-box"><span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: {{e.tint}}; color: {{e.ink}}; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif JP', serif; font-size: 17px; font-weight: 700">{{e.glyph}}</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{e.title}}</span><span style="font-size: 12px; color: #6A655C">{{e.meta}}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></div></a></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{day.hasPhrases}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Frases capturadas</h3>
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 16px">
+<sc-for list="{{day.phrases}}" as="p" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 2px"><span lang="ja" style="font-family: 'Noto Serif JP', serif; font-size: 16px; font-weight: 500">{{p.jp}}</span><span style="font-size: 12px; color: #6A655C">{{p.pt}}</span></div></sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{day.hasExam}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Simulado</h3>
+<div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 16px; padding: 10px 14px; min-height: 60px; box-sizing: border-box"><span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #E4EAF5; color: #2D4778; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif JP', serif; font-size: 17px; font-weight: 700">試</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Simulado N4 · {{day.examScore}}</span><span style="font-size: 12px; color: #6A655C">{{day.examMeta}}</span></span></div>
+</div>
+</sc-if>
+<sc-if value="{{day.hasChallenge}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Desafio da semana</h3>
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 16px">
+<span lang="ja" style="font-family: 'Noto Serif JP', serif; font-size: 16px; font-weight: 500">週末に友だちと映画を見ました。</span><span style="font-size: 12px; color: #6A655C">1 frase escrita</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{day.hasTraining}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Treinos feitos</h3>
+<div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 16px; padding: 10px 14px; min-height: 60px; box-sizing: border-box"><span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #E7F0E6; color: #24502A; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Treino das 19:00</span><span style="font-size: 12px; color: #6A655C">Vocabulário N4 · Agenda</span></span></div>
+</div>
+</sc-if>
+<sc-if value="{{day.empty}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6A655C">Nada registrado neste dia.</span></sc-if>
+</div>
+</div>
+</section>
+<section style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #5C564C">3. Exportar</span>
+<div style="width: 390px; box-sizing: border-box; background: #F6F3EC; border-radius: 24px; overflow: hidden; ">
+<div style="padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Exportar relatório</h2>
+<span style="font-size: 13px; color: #6A655C">{{rangeTitle}} · {{rangeNote}}</span>
+<div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 16px; padding: 10px 14px; min-height: 60px; box-sizing: border-box"><span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #FBE7E2; color: #8E2A1A; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif JP', serif; font-size: 17px; font-weight: 700">紙</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">PDF</span><span style="font-size: 12px; color: #6A655C">Resumo, calendário e gráficos, para ler ou imprimir</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></div>
+<div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 16px; padding: 10px 14px; min-height: 60px; box-sizing: border-box"><span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #E7F0E6; color: #24502A; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif JP', serif; font-size: 17px; font-weight: 700">表</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">CSV</span><span style="font-size: 12px; color: #6A655C">Uma linha por atividade, para abrir no Excel</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></div>
+</div>
+</div>
+</section>
+<section style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #5C564C">4. Sem dados no período</span>
+<div style="width: 390px; box-sizing: border-box; background: #F6F3EC; border-radius: 24px; overflow: hidden; ">
+<div style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid #E6E0D4"><span style="font-size: 15px; font-weight: 700">Imersão</span><span style="font-size: 13px; line-height: 19px; color: #6A655C">Nada no diário neste período. Registre o que você viu, ouviu ou leu em japonês.</span><span style="font-size: 13px; font-weight: 600; color: #2D4778">Registrar no diário</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid #E6E0D4"><span style="font-size: 15px; font-weight: 700">Estudo</span><span style="font-size: 13px; line-height: 19px; color: #6A655C">Nenhuma resposta neste período. Estude um deck para ver tempo e retenção.</span><span style="font-size: 13px; font-weight: 600; color: #2D4778">Ver meus decks</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid #E6E0D4"><span style="font-size: 15px; font-weight: 700">Constância</span><span style="font-size: 13px; line-height: 19px; color: #6A655C">Um card, um registro no diário, um simulado ou uma frase do desafio já conta como dia ativo.</span><span style="font-size: 13px; font-weight: 600; color: #2D4778">Ir para Hoje</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid #E6E0D4"><span style="font-size: 15px; font-weight: 700">JLPT</span><span style="font-size: 13px; line-height: 19px; color: #6A655C">Nenhum simulado neste período. Faça um para acompanhar suas notas por seção.</span><span style="font-size: 13px; font-weight: 600; color: #2D4778">Abrir o Modo JLPT</span></div>
+</div>
+</div>
+</section>
+<section style="width: 390px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #5C564C">5. Entrada pelo Perfil (abaixo de Evolução)</span>
+<div style="width: 390px; box-sizing: border-box; background: #F6F3EC; border-radius: 24px; overflow: hidden; ">
+<div style="padding: 20px"><div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 16px; padding: 10px 14px; min-height: 60px; box-sizing: border-box"><span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #E4EAF5; color: #2D4778; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"></path></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Relatórios</span><span style="font-size: 12px; color: #6A655C">Horas, calendário e notas</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></div></div>
+</div>
+</section>
+</div>
+<div style="display: flex; flex-direction: column; gap: 32px">
+<section style="width: 860px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #5C564C">6. Desktop: calendário e dia lado a lado</span>
+<div style="width: 860px; box-sizing: border-box; background: #F6F3EC; border-radius: 24px; overflow: hidden; ">
+<div style="padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start">
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Dezembro 2026</h2><div style="display: flex; gap: 6px"><button type="button" aria-label="Mês anterior"  style="width: 44px; height: 44px; flex: none; border-radius: 12px; border: 1px solid #E6E0D4; background: #FFFFFF; color: #1C1B19; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button><button type="button" aria-label="Próximo mês" disabled style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #E6E0D4; background: transparent; color: #CFC6B5; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></div></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{weekdays}}" as="w" hint-placeholder-count="7"><span style="text-align: center; font-size: 10px; font-weight: 600; color: #6A655C">{{w.label}}</span></sc-for>
+<sc-for list="{{days}}" as="d" hint-placeholder-count="35">
+<button type="button" onClick="{{d.pick}}" aria-pressed="{{d.on}}" aria-label="{{d.aria}}" title="{{d.aria}}" style="box-sizing: border-box; height: 68px; min-width: 0; padding: 4px 0 5px; border-radius: 10px; border: {{d.border}}; background: {{d.bg}}; color: {{d.ink}}; opacity: {{d.opacity}}; visibility: {{d.visibility}}; display: flex; flex-direction: column; align-items: center; justify-content: space-between; font-family: inherit">
+<span style="font-size: 12px; line-height: 14px; font-weight: {{d.weight}}">{{d.n}}</span>
+<span style="font-size: 10px; line-height: 12px">{{d.time}}</span>
+<svg width="34" height="7" viewBox="0 0 34 7" fill="currentColor" aria-hidden="true"><path d="{{d.marks}}"></path></svg>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11px; color: #6A655C">
+<sc-for list="{{legend}}" as="l" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 5px"><svg width="7" height="7" viewBox="0 0 7 7" fill="#1C1B19" aria-hidden="true"><path d="{{l.path}}"></path></svg>{{l.label}}</span></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11px; color: #6A655C">
+<sc-for list="{{scale}}" as="l" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 5px"><span style="width: 12px; height: 12px; box-sizing: border-box; border-radius: 4px; background: {{l.bg}}; border: 1px solid {{l.line}}"></span>{{l.label}}</span></sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 20px; font-weight: 700">{{day.title}}</h2><span style="font-size: 13px; color: #6A655C">{{day.total}}</span></div>
+<sc-if value="{{day.hasModes}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Cards</h3>
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 16px">
+<sc-for list="{{day.modes}}" as="m" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px"><span style="font-weight: 600">{{m.label}}</span><span style="font-size: 13px; color: #6A655C">{{m.meta}}</span></div></sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{day.hasEntries}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Diário</h3>
+<sc-for list="{{day.entries}}" as="e" hint-placeholder-count="1"><a href="Entry.dc.html" style="display: block"><div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 16px; padding: 10px 14px; min-height: 60px; box-sizing: border-box"><span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: {{e.tint}}; color: {{e.ink}}; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif JP', serif; font-size: 17px; font-weight: 700">{{e.glyph}}</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{e.title}}</span><span style="font-size: 12px; color: #6A655C">{{e.meta}}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></div></a></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{day.hasPhrases}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Frases capturadas</h3>
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 16px">
+<sc-for list="{{day.phrases}}" as="p" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 2px"><span lang="ja" style="font-family: 'Noto Serif JP', serif; font-size: 16px; font-weight: 500">{{p.jp}}</span><span style="font-size: 12px; color: #6A655C">{{p.pt}}</span></div></sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{day.hasExam}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Simulado</h3>
+<div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 16px; padding: 10px 14px; min-height: 60px; box-sizing: border-box"><span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #E4EAF5; color: #2D4778; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif JP', serif; font-size: 17px; font-weight: 700">試</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Simulado N4 · {{day.examScore}}</span><span style="font-size: 12px; color: #6A655C">{{day.examMeta}}</span></span></div>
+</div>
+</sc-if>
+<sc-if value="{{day.hasChallenge}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Desafio da semana</h3>
+<div style="background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 16px">
+<span lang="ja" style="font-family: 'Noto Serif JP', serif; font-size: 16px; font-weight: 500">週末に友だちと映画を見ました。</span><span style="font-size: 12px; color: #6A655C">1 frase escrita</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{day.hasTraining}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Treinos feitos</h3>
+<div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E6E0D4; border-radius: 16px; padding: 10px 14px; min-height: 60px; box-sizing: border-box"><span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #E7F0E6; color: #24502A; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Treino das 19:00</span><span style="font-size: 12px; color: #6A655C">Vocabulário N4 · Agenda</span></span></div>
+</div>
+</sc-if>
+<sc-if value="{{day.empty}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #6A655C">Nada registrado neste dia.</span></sc-if>
+</div>
+</div>
+</div>
+</section>
+<section style="width: 794px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #5C564C">7. Modelo do PDF (A4)</span>
+<div style="width: 794px; box-sizing: border-box; background: #F6F3EC; border-radius: 24px; overflow: hidden; border-radius: 4px; border: 1px solid #CFC6B5">
+<div style="width: 794px; height: 1123px; box-sizing: border-box; background: #FFFFFF; padding: 44px 48px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #1C1B19; padding-bottom: 12px"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #6A655C">Relatório de japonês</span><h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">{{rangeTitle}}</h1><span style="font-size: 12px; color: #6A655C">{{rangeNote}}</span></div><span style="font-size: 16px; font-weight: 700"><span lang="ja" style="font-family: 'Noto Serif JP', serif; color: #B83A26">浸る</span> Hitaru</span></div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{pdfStats}}" as="s" hint-placeholder-count="5"><div style="display: flex; flex-direction: column; gap: 1px"><strong style="font-size: 17px">{{s.value}}</strong><span style="font-size: 12px; color: #6A655C">{{s.label}}</span></div></sc-for>
+</div>
+<span style="font-size: 12px; color: #6A655C">{{sum.compare}}</span>
+<div style="display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 13px; font-weight: 700">Dezembro 2026</h2>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{weekdays}}" as="w" hint-placeholder-count="7"><span style="text-align: center; font-size: 10px; font-weight: 600; color: #6A655C">{{w.label}}</span></sc-for>
+<sc-for list="{{days}}" as="d" hint-placeholder-count="35">
+<span aria-label="{{d.aria}}" title="{{d.aria}}" style="box-sizing: border-box; height: 50px; min-width: 0; padding: 4px 0 5px; border-radius: 10px; border: {{d.plainBorder}}; background: {{d.bg}}; color: {{d.ink}}; opacity: {{d.opacity}}; visibility: {{d.visibility}}; display: flex; flex-direction: column; align-items: center; justify-content: space-between; font-family: inherit">
+<span style="font-size: 12px; line-height: 14px; font-weight: {{d.weight}}">{{d.n}}</span>
+<span style="font-size: 10px; line-height: 12px">{{d.time}}</span>
+<svg width="34" height="7" viewBox="0 0 34 7" fill="currentColor" aria-hidden="true"><path d="{{d.marks}}"></path></svg>
+</span>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11px; color: #6A655C">
+<sc-for list="{{legend}}" as="l" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 5px"><svg width="7" height="7" viewBox="0 0 7 7" fill="#1C1B19" aria-hidden="true"><path d="{{l.path}}"></path></svg>{{l.label}}</span></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11px; color: #6A655C">
+<sc-for list="{{scale}}" as="l" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 5px"><span style="width: 12px; height: 12px; box-sizing: border-box; border-radius: 4px; background: {{l.bg}}; border: 1px solid {{l.line}}"></span>{{l.label}}</span></sc-for>
+</div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 13px; font-weight: 700">Imersão por tipo</h2>
+<sc-for list="{{kinds}}" as="r" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span>{{r.label}}</span><span style="color: #6A655C; white-space: nowrap">{{r.value}}</span></div>
+<div style="height: 6px; background: #EFE9DD; border-radius: 3px; overflow: hidden"><div style="width: {{r.pct}}; height: 100%; background: #2D4778; border-radius: 0 3px 3px 0"></div></div>
+</div>
+</sc-for>
+<h2 style="margin: 0; font-size: 13px; font-weight: 700">Obras com mais tempo</h2>
+<sc-for list="{{works}}" as="w" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; font-size: 12px"><span>{{w.title}}</span><span style="color: #6A655C">{{w.time}}</span></div></sc-for></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 13px; font-weight: 700">Estudo por modo</h2>
+<div style="display: grid; grid-template-columns: 1.4fr repeat(5, 1fr); gap: 7px 8px; font-size: 12px">
+<sc-for list="{{modeTable}}" as="m" hint-placeholder-count="4"><span style="font-weight: {{m.w}}; color: {{m.c}}">{{m.label}}</span><span style="text-align: right; color: {{m.c}}">{{m.time}}</span><span style="text-align: right; color: {{m.c}}">{{m.answers}}</span><span style="text-align: right; color: {{m.c}}">{{m.fresh}}</span><span style="text-align: right; color: {{m.c}}">{{m.mastered}}</span><span style="text-align: right; color: {{m.c}}">{{m.retention}}</span></sc-for>
+</div></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 13px; font-weight: 700">Minutos por dia da semana, em média</h2>
+<div role="img" aria-label="Média de minutos por dia da semana" style="display: flex; align-items: flex-end; gap: 6px; height: 90px">
+<sc-for list="{{byWeekday}}" as="b" hint-placeholder-count="7">
+<div title="{{b.title}}" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%">
+<span style="font-size: 10px; color: #1C1B19">{{b.top}}</span>
+<div style="width: 100%; max-width: 40px; height: {{b.h}}; background: {{b.color}}; border-radius: 4px 4px 0 0"></div>
+<span style="font-size: 10px; color: #6A655C; white-space: nowrap">{{b.label}}</span>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: #6A655C">Sequência atual: 12 dias · maior: 31 dias</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 13px; font-weight: 700">Simulados N4</h2>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 56px 56px; gap: 8px 6px; font-size: 13px; align-items: center">
+<sc-for list="{{exams}}" as="e" hint-placeholder-count="6"><span style="font-weight: {{e.w}}; color: {{e.c}}">{{e.label}}</span><span style="text-align: right; font-weight: {{e.w}}; color: {{e.c}}">{{e.a}}</span><span style="text-align: right; font-weight: {{e.w}}; color: {{e.c}}">{{e.b}}</span></sc-for>
+</div></div>
+</div>
+<div style="margin-top: auto; padding-top: 10px; border-top: 1px solid #E6E0D4; display: flex; justify-content: space-between; font-size: 10px; color: #6A655C"><span>Tempo de cards: até 60 s por resposta.</span><span>Gerado em 20/12/2026 · página 1 de 1</span></div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1800,"height":2580}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { period: 'month', day: 19, mode: 'recognition', level: 'N4' }; }
+renderVals() {
+const { period, day, mode, level } = this.state;
+const muted = '#6A655C', ink = '#1C1B19';
+const time = (m) => (m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''));
+const short = (m) => (m ? (m < 60 ? m + 'm' : time(m)) : '');
+const total = (list, f) => list.reduce((n, x) => n + f(x), 0);
+const kinds = {
+anime: { label: 'Anime', glyph: 'ア', tint: '#FBE7E2', ink: '#8E2A1A' },
+series: { label: 'Série', glyph: 'ド', tint: '#E4EAF5', ink: '#2D4778' },
+manga: { label: 'Mangá', glyph: '漫', tint: '#E7F0E6', ink: '#24502A' },
+audio: { label: 'Áudio', glyph: '耳', tint: '#EFE9DD', ink: '#5C564C' }
+};
+// obra: [tipo, título, unidade, minutos, compreensão (0 quase tudo, 1 uma parte, 2 pouco)]
+const F = (ep, c) => ['anime', 'Frieren', 'ep. ' + ep, 24, c];
+const S = (ep, c) => ['series', 'Midnight Diner', 'ep. ' + ep, 25, c];
+const Y = (cap, min, c) => ['manga', 'Yotsuba&!', 'cap. ' + cap, min, c];
+const P = (min, c) => ['audio', 'Podcast de notícias', '', min, c];
+// dia: [minutos de cards, registros do diário, minutos de simulado, desafio]
+const raw = [
+[18, [F(1, 2)]], [22, []], [15, [S(4, 1), P(20, 2)]], [0, []], [30, [Y(9, 20, 1), S(5, 1)]], [12, [P(15, 2)]], [20, []], [0, []],
+[25, [F(2, 1)]], [16, []], [20, [S(6, 1), Y(10, 25, 0)]], [28, [], 32], [10, [F(3, 1), P(20, 1)], 0, true], [18, []],
+[0, [Y(11, 35, 0)]], [24, [F(4, 1)]], [15, [P(15, 1)]], [22, [Y(12, 20, 0)]], [26, [S(7, 0)], 35, true], [14, [F(5, 0)]]
+];
+const share = { recognition: 0.55, listening: 0.3, writing: 0.15 };
+const modeNames = { recognition: 'Reconhecer', listening: 'Ouvir', writing: 'Escrever' };
+const pace = { recognition: 7, listening: 11, writing: 20 };
+const split = (cards) => {
+const listening = Math.round(cards * share.listening), writing = Math.round(cards * share.writing);
+return { recognition: cards - listening - writing, listening, writing };
+};
+const all = raw.map(([cards, entries, exam = 0, challenge = false], i) => {
+const imm = total(entries, (e) => e[3]);
+return { n: i + 1, cards, entries, exam, challenge, imm, sum: cards + imm + exam, modes: split(cards) };
+});
+const ranges = {
+week: [14, 20, '14 a 20 de dezembro', 'semana atual', 'a semana anterior', 288],
+month: [1, 20, 'Dezembro 2026', '1 a 20 de dezembro', 'de 1 a 20 de novembro', 748],
+year: [1, 20, '2026', 'desde 1º de janeiro', 'o mesmo trecho de 2025', 0],
+custom: [1, 10, '1 a 10 de dezembro', '10 dias', 'de 21 a 30 de novembro', 300]
+};
+const [from, to, rangeTitle, rangeNote, before, previous] = ranges[period];
+const shown = all.filter((d) => d.n >= from && d.n <= to);
+const scale = period === 'year' ? 11 : 1;
+const cards = total(shown, (d) => d.cards) * scale, imm = total(shown, (d) => d.imm) * scale, exam = total(shown, (d) => d.exam) * scale;
+const sum = cards + imm + exam, diff = sum - previous;
+const active = shown.filter((d) => d.sum).length * scale;
+const shapes = {
+cards: (x) => 'M' + x + ' 3.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z',
+diary: (x) => 'M' + (x + 0.5) + ' 1h5v5h-5z',
+exam: (x) => 'M' + (x + 3) + ' 0.3l3.2 6h-6.4z',
+challenge: (x) => 'M' + (x + 1.8) + ' 0.5h2.4v1.8h1.8v2.4h-1.8v1.8h-2.4v-1.8h-1.8v-2.4h1.8z'
+};
+const kindsOf = (d) => [d.cards && 'cards', d.entries.length && 'diary', d.exam && 'exam', d.challenge && 'challenge'].filter(Boolean);
+const marks = (d) => { const k = kindsOf(d), x0 = 17 - (k.length * 8 - 2) / 2; return k.map((id, i) => shapes[id](x0 + i * 8)).join(''); };
+const names = { cards: 'cards', diary: 'diário', exam: 'simulado', challenge: 'desafio' };
+const tone = (m) => (m === 0 ? ['#FFFFFF', ink] : m < 30 ? ['#E4EAF5', ink] : m < 60 ? ['#B9C6E0', ink] : ['#2D4778', '#FFFFFF']);
+const cells = Array.from({ length: 35 }, (_, i) => {
+const n = i, d = all[n - 1], real = n >= 1 && n <= 31;
+const [bg, color] = tone(d ? d.sum : 0);
+return {
+n: real ? n : '', time: d ? short(d.sum) : '', marks: d ? marks(d) : '', bg: d ? bg : 'transparent', ink: color, on: n === day,
+border: n === day ? '2px solid #1C1B19' : n === 20 ? '2px solid #B83A26' : '1px solid #E6E0D4', plainBorder: '1px solid #E6E0D4',
+weight: n === 20 ? '700' : '500', opacity: d ? 1 : 0.55, visibility: real ? 'visible' : 'hidden',
+aria: d ? n + ' de dezembro: ' + (d.sum ? time(d.sum) + ', ' + kindsOf(d).map((k) => names[k]).join(', ') : 'sem atividade') : n + ' de dezembro',
+pick: () => d && this.setState({ day: n })
+};
+});
+const entries = shown.flatMap((d) => d.entries);
+const ranked = (key) => {
+const map = new Map();
+entries.forEach((e) => map.set(e[key], (map.get(e[key]) ?? 0) + e[3] * scale));
+return [...map].sort((a, b) => b[1] - a[1]);
+};
+const kindTimes = ranked(0);
+const chart = (list, unit) => {
+const max = Math.max(...list.map((x) => x[1]), 1), best = list.findIndex((x) => x[1] === max);
+return list.map(([label, v], i) => ({ label, top: v || '', h: Math.max(3, Math.round((v / max) * 42)) + 'px', color: i === best ? '#B83A26' : '#B9C6E0', title: label + ': ' + v + ' ' + unit }));
+};
+const spans = [[1, 6], [7, 13], [14, 20]].filter(([a, b]) => b >= from && a <= to);
+const inSpan = ([a, b]) => shown.filter((d) => d.n >= a && d.n <= b);
+const compBg = ['#2D4778', '#B9C6E0', '#E4EAF5'], compNames = ['quase tudo', 'uma parte', 'pouco'];
+const answers = (list, m) => Math.round((total(list, (d) => d.modes[m]) * 60 * scale) / pace[m]);
+const modeStats = { recognition: [96, 71, '91%'], listening: [34, 18, '84%'], writing: [12, 9, '78%'] };
+const week = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+const weekdayAvg = week.map((label, i) => { const list = shown.filter((d) => d.n % 7 === i); return [label, Math.round(total(list, (d) => d.sum) / Math.max(1, list.length))]; });
+const hours = [['0–4h', 0], ['4–8h', 0.22], ['8–12h', 0.06], ['12–16h', 0.17], ['16–20h', 0.34], ['20–24h', 0.21]];
+const chip = (label, on, pick) => ({ label, on, pick, bg: on ? ink : '#FFFFFF', ink: on ? '#F6F3EC' : ink, line: on ? ink : '#CFC6B5' });
+const d = all[day - 1], weekdayNames = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+const phraseList = [{ jp: '急がなくても大丈夫だよ。', pt: 'Não precisa ter pressa.' }, { jp: 'いつものをお願いします。', pt: 'O de sempre, por favor.' }];
+const header = { label: 'Modo', time: 'Tempo', answers: 'Respostas', fresh: 'Novos', mastered: 'Dominados', retention: 'Retenção', w: '600', c: muted };
+return {
+periods: [['week', 'Semana'], ['month', 'Mês'], ['year', 'Ano'], ['custom', 'Período']].map(([id, label]) => ({ label, on: id === period, pick: () => this.setState({ period: id }), bg: id === period ? '#FFFFFF' : 'transparent', weight: id === period ? '700' : '500' })),
+custom: period === 'custom', notCustom: period !== 'custom', rangeTitle, rangeNote,
+sum: {
+total: time(sum), active, compare: previous ? time(Math.abs(diff)) + (diff < 0 ? ' a menos' : ' a mais') + ' que ' + before : 'Sem dados de 2025 para comparar',
+parts: [{ label: 'Cards', value: time(cards) }, { label: 'Imersão', value: time(imm) }, { label: 'Simulados', value: time(exam) }]
+},
+pdfStats: [{ label: 'Tempo total', value: time(sum) }, { label: 'Cards', value: time(cards) }, { label: 'Imersão', value: time(imm) }, { label: 'Simulados', value: time(exam) }, { label: 'dias ativos', value: active }],
+weekdays: ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map((label) => ({ label })),
+days: cells,
+legend: [['cards', 'Cards'], ['diary', 'Diário'], ['exam', 'Simulado'], ['challenge', 'Desafio']].map(([id, label]) => ({ label, path: shapes[id](0.5) })),
+scale: [['Sem tempo', '#FFFFFF'], ['Até 29 min', '#E4EAF5'], ['30 a 59 min', '#B9C6E0'], ['1h ou mais', '#2D4778']].map(([label, bg]) => ({ label, bg, line: bg === '#FFFFFF' ? '#CFC6B5' : bg })),
+phrases: entries.length * scale,
+kinds: kindTimes.map(([id, m]) => ({ label: kinds[id].label, value: time(m), pct: Math.round((m / kindTimes[0][1]) * 100) + '%' })),
+works: ranked(1).slice(0, 3).map(([title, m]) => ({ ...kinds[entries.find((e) => e[1] === title)[0]], title, time: time(m) })),
+comprehension: spans.map((s) => {
+const parts = [0, 1, 2].map((c) => ({ n: inSpan(s).flatMap((x) => x.entries).filter((e) => e[4] === c).length, bg: compBg[c], ink: c ? ink : '#FFFFFF' })).map((q) => ({ ...q, show: q.n ? 'flex' : 'none' }));
+return { label: s[0] + '–' + s[1] + '/12', parts, aria: parts.map((q, c) => q.n + ' ' + compNames[c]).join(', ') };
+}),
+compLegend: [['Entendi quase tudo', 0], ['Uma parte', 1], ['Pouco', 2]].map(([label, c]) => ({ label, bg: compBg[c] })),
+modes: Object.keys(modeNames).map((id) => chip(modeNames[id], id === mode, () => this.setState({ mode: id }))),
+study: [
+{ label: 'tempo', value: time(total(shown, (x) => x.modes[mode]) * scale) }, { label: 'respostas', value: answers(shown, mode).toLocaleString('pt-BR') }, { label: 'retenção', value: modeStats[mode][2] },
+{ label: 'cards novos', value: modeStats[mode][0] }, { label: 'dominados', value: modeStats[mode][1] }
+],
+weeks: chart(spans.map((s) => [s[0] + '–' + s[1] + '/12', answers(inSpan(s), mode)]), 'respostas'),
+byWeekday: chart(weekdayAvg, 'min'),
+byHour: chart(hours.map(([label, f]) => [label, Math.round(cards * f)]), 'min'),
+levels: ['N5', 'N4'].map((id) => chip(id, id === level, () => this.setState({ level: id }))),
+hasExams: level === 'N4', noExams: level !== 'N4',
+exams: [['', '12/12', '19/12', '500', muted], ['Vocabulário e kanji', '70%', '80%'], ['Gramática', '60%', '60%'], ['Leitura', '50%', '60%'], ['Audição', '40%', '50%'], ['Total', '58%', '66%', '700']].map(([label, a, b, w = '400', c = ink]) => ({ label, a, b, w, c })),
+modeTable: [header, ...Object.keys(modeNames).map((id) => ({ label: modeNames[id], time: time(total(shown, (x) => x.modes[id]) * scale), answers: answers(shown, id).toLocaleString('pt-BR'), fresh: modeStats[id][0], mastered: modeStats[id][1], retention: modeStats[id][2], w: '600', c: ink }))],
+day: {
+title: weekdayNames[day % 7] + ', ' + day + ' de dezembro', total: d.sum ? time(d.sum) + ' de japonês' : 'Sem atividade',
+modes: Object.keys(modeNames).filter((id) => d.modes[id]).map((id) => ({ label: modeNames[id], meta: time(d.modes[id]) + ' · ' + answers([d], id) / scale + ' respostas' })),
+entries: d.entries.map((e) => ({ ...kinds[e[0]], title: e[1], meta: [kinds[e[0]].label, e[2], time(e[3])].filter(Boolean).join(' · ') })),
+phrases: phraseList.slice(0, d.entries.length), examScore: day === 12 ? '58%' : '66%', examMeta: time(d.exam) + ' · melhor seção: Vocabulário e kanji',
+hasModes: d.cards > 0, hasEntries: d.entries.length > 0, hasPhrases: d.entries.length > 0, hasExam: d.exam > 0, hasChallenge: d.challenge, hasTraining: d.cards > 0, empty: d.sum === 0
+}
+};
+}
+}
+</script>
+</body>
+</html>

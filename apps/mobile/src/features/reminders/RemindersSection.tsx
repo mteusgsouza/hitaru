@@ -25,7 +25,7 @@ export function RemindersSection({ remind, onRemind }: RemindersSectionProps) {
         description={supported ? 'Notificação em cada treino' : 'Chega no app do celular, com a mesma conta'} />
       {supported ? (
         <>
-          <ToggleRow title="Aviso de sequência" description="Às 21:00 se não estudou hoje" checked={streak}
+          <ToggleRow title="Aviso de sequência" description="Às 21:00 se ainda não estudou nem registrou nada no dia" checked={streak}
             onChange={(on) => change({ streak: on })} />
           <ToggleRow title="Desafio da semana" description="Sexta, 20:00, se ainda faltar" checked={challenge}
             onChange={(on) => change({ challenge: on })} />

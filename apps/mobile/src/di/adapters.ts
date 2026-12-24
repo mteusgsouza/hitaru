@@ -24,6 +24,7 @@ import type {
   NoteRepository,
   ReminderScheduler,
   ReminderSettingsRepository,
+  ReportPrinter,
   ReviewLogRepository,
   SrsScheduler,
   TrainingPlanRepository,
@@ -57,6 +58,8 @@ export interface Adapters {
   /** null = não há Anki para sincronizar neste aparelho. */
   ankiClient: AnkiClient | null;
   files: FileExchange;
+  /** Gera o PDF dos relatórios. */
+  printer: ReportPrinter;
   /** null = build sem servidor: o app funciona sem contas. */
   cloud: Cloud | null;
   syncStore: SyncStore;

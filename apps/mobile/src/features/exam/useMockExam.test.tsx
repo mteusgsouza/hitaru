@@ -28,15 +28,16 @@ describe('useMockExam', () => {
     await act(async () => result.current.next());
     await act(async () => result.current.back());
     expect(result.current.selected).toBe(result.current.question!.answer);
+    ctx.clock.set(new Date(ctx.clock.now().getTime() + 90_000));
     for (let i = 0; i < 5; i++) await act(async () => result.current.next());
     expect(result.current.result?.scores).toEqual([{ section: 'language', correct: 1, total: 5 }]);
-    expect(await ctx.exams.findByLevel('N5')).toHaveLength(1);
+    expect(await ctx.exams.findByLevel('N5')).toMatchObject([{ durationMs: 90_000 }]);
   });
 
   it('entrega sozinho quando o tempo acaba, uma vez só', async () => {
     const { ctx, result } = await open();
     ctx.clock.set(new Date(ctx.clock.now().getTime() + 5 * 45_000));
     await waitFor(() => expect(result.current.result).toBeTruthy(), { timeout: 3000 });
-    expect(await ctx.exams.findByLevel('N5')).toHaveLength(1);
+    expect(await ctx.exams.findByLevel('N5')).toMatchObject([{ durationMs: 5 * 45_000 }]);
   });
 });

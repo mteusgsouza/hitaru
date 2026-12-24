@@ -2,7 +2,8 @@ import type { CardTemplate } from '../cards/Card';
 import { templatesOf, type DeckOverview, type ModeCount } from '../progress/DeckOverview';
 import { studyStreak } from '../progress/streak';
 import { estimatedMinutes } from '../progress/studyTime';
-import type { ReviewLog, ReviewLogRepository } from '../review/ReviewLog';
+import { loadMoments, type ActivityDeps } from '../reports/activity';
+import type { ReviewLog } from '../review/ReviewLog';
 import { startOfDay, type Clock } from '../shared/clock';
 import type { GetDeckOverviews } from './GetDeckOverviews';
 
@@ -30,19 +31,19 @@ function summarize(template: CardTemplate, decks: DeckOverview[], logs: ReviewLo
 /** Tela "Hoje": carga do dia por modo, decks e sequência. */
 export class GetTodaySummary {
   constructor(
-    private readonly deps: { overviews: GetDeckOverviews; reviewLogs: ReviewLogRepository; clock: Clock },
+    private readonly deps: ActivityDeps & { overviews: GetDeckOverviews; clock: Clock },
   ) {}
 
   async execute(): Promise<TodaySummary> {
     const now = this.deps.clock.now();
     const decks = await this.deps.overviews.execute();
-    const logs = await this.deps.reviewLogs.listSince(new Date(0));
-    const todayLogs = logs.filter((l) => l.reviewedAt >= startOfDay(now));
+    const { dates } = await loadMoments(this.deps);
+    const todayLogs = await this.deps.reviewLogs.listSince(startOfDay(now));
     const templates = templatesOf(decks.flatMap((d) => d.templates.map((template) => ({ template }))));
     return {
       decks,
       modes: templates.map((t) => summarize(t, decks, todayLogs)),
-      streak: studyStreak(logs.map((l) => l.reviewedAt), now),
+      streak: studyStreak(dates, now),
     };
   }
 }

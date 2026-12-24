@@ -6,9 +6,9 @@ const previousDay = (day: Date) => {
   return d;
 };
 
-/** Dias seguidos com estudo. Um dia ainda em aberto (hoje sem estudo) não quebra a sequência. */
-export function studyStreak(reviewDates: Date[], now: Date): number {
-  const days = new Set(reviewDates.map((d) => startOfDay(d).getTime()));
+/** Dias seguidos com atividade. Um dia ainda em aberto (hoje sem nada) não quebra a sequência. */
+export function studyStreak(activityDates: Date[], now: Date): number {
+  const days = new Set(activityDates.map((d) => startOfDay(d).getTime()));
   let cursor = startOfDay(now);
   if (!days.has(cursor.getTime())) cursor = previousDay(cursor);
 

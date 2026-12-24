@@ -13,6 +13,8 @@ export * from './ListItem';
 export * from './ProgressBar';
 export * from './SegmentedControl';
 export * from './StatBars';
+export * from './MonthCalendar';
+export * from './calendarMarks';
 export * from './TabBar';
 export * from './SideNav';
 export * from './TextField';

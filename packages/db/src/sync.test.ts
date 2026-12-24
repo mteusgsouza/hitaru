@@ -1,4 +1,4 @@
-import type { DeckId, UserId } from '@hitaru/core';
+import type { DeckId, MockExamId, UserId } from '@hitaru/core';
 import { aNote, anOfficialDeck } from '@hitaru/core/testing';
 import { expect, it } from 'vitest';
 import { createSqliteRepositories } from './createRepositories';
@@ -100,4 +100,24 @@ it('esquecer a conta guarda os dados e os deixa prontos para outra', async () =>
   await syncStore.unlink();
   expect(await decks.findAll()).toEqual([deck]);
   expect(await syncStore.state()).toEqual({ accountId: null, deviceId: null, cursor: 0, lastSyncedAt: null, pending: 2 });
+});
+
+it('a duração do simulado chega ao outro aparelho, e quem já sincronizava a recebe de novo', async () => {
+  const exam = { id: 's1' as MockExamId, level: 'N5' as const, takenAt: new Date(5), durationMs: 90_000, scores: [] };
+  const phone = await open();
+  await phone.exams.save(exam);
+  const [sent] = await phone.syncStore.pending(10);
+
+  // Um aparelho com o schema 008 recebeu a linha sem a coluna nova e avançou o cursor.
+  const db = openNodeDatabase();
+  await migrate(db, MIGRATIONS.slice(0, 8));
+  await db.run(`INSERT INTO mock_exams VALUES ('s1', 'N5', 5, '[]')`, []);
+  await db.run('UPDATE sync_state SET cursor = 7', []);
+  const desktop = await createSqliteRepositories(db);
+  expect(await desktop.exams.findAll()).toEqual([{ ...exam, durationMs: null }]);
+  expect((await desktop.syncStore.state()).cursor).toBe(0);
+
+  await db.run('DELETE FROM sync_changes', []);
+  await desktop.syncStore.apply([sent!], 8);
+  expect(await desktop.exams.findAll()).toEqual([exam]);
 });

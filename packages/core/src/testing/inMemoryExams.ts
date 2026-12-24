@@ -5,6 +5,6 @@ import { Store } from './Store';
 export class InMemoryMockExamRepository implements MockExamRepository {
   readonly store = new Store<MockExamResult>();
   save = (result: MockExamResult) => this.store.put(result);
-  findByLevel = async (level: JlptLevel) =>
-    this.store.where((r) => r.level === level).sort((a, b) => b.takenAt.getTime() - a.takenAt.getTime());
+  findAll = async () => this.store.where(() => true).sort((a, b) => b.takenAt.getTime() - a.takenAt.getTime());
+  findByLevel = async (level: JlptLevel) => (await this.findAll()).filter((r) => r.level === level);
 }

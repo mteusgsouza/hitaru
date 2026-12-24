@@ -18,13 +18,26 @@ export interface ReviewLog {
   intervalMs?: number;
 }
 
+/** Um instante em que se estudou num modo. */
+export interface StudyMoment {
+  template: CardTemplate;
+  at: Date;
+}
+
 export interface ReviewLogRepository {
   append(log: ReviewLog): Promise<void>;
   appendMany(logs: ReviewLog[]): Promise<void>;
   /** Todo o histórico do deck. */
   findByDeck(deckId: DeckId): Promise<ReviewLog[]>;
-  /** Respostas a partir de `since` (sequência de dias e progresso do dia). */
-  listSince(since: Date): Promise<ReviewLog[]>;
+  /** Respostas a partir de `since` e, se dado, antes de `until`. */
+  listSince(since: Date, until?: Date): Promise<ReviewLog[]>;
+  /** Todo o histórico destes cards. */
+  findByCards(cardIds: CardId[]): Promise<ReviewLog[]>;
+  /**
+   * Quando se estudou, em todo o histórico, sem trazer cada resposta: a primeira de cada quarto de
+   * hora em cada modo. Basta para saber os dias com estudo em qualquer fuso.
+   */
+  studyMoments(): Promise<StudyMoment[]>;
   /** Quantos cards novos foram apresentados desde `since` (para respeitar o limite diário). Com `template`, só os daquele modo. */
   countNewIntroduced(deckIds: DeckId[], since: Date, template?: CardTemplate): Promise<number>;
 }

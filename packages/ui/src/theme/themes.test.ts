@@ -19,6 +19,8 @@ const PAIRS: [keyof ThemeColors, keyof ThemeColors][] = [
   ['link', 'surface'],
   ['accent', 'surface'],
   ['text', 'surfaceMuted'],
+  ['text', 'primarySoft'],
+  ['text', 'chartBar'],
   ['inverseMuted', 'inverse'],
   ['inverseAccent', 'inverse'],
 ];

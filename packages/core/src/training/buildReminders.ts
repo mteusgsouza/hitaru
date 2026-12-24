@@ -32,18 +32,18 @@ export function trainingReminders(plan: TrainingPlan, now: Date): Reminder[] {
   }));
 }
 
-/** Um só: hoje, se ainda não estudou, ou amanhã. Sem sequência não há o que perder. */
-export function streakReminder(reviewDates: Date[], now: Date): Reminder[] {
-  const streak = studyStreak(reviewDates, now);
+/** Um só: hoje, se ainda não houve atividade, ou amanhã. Sem sequência não há o que perder. */
+export function streakReminder(activityDates: Date[], now: Date): Reminder[] {
+  const streak = studyStreak(activityDates, now);
   if (streak === 0) return [];
   const today = startOfDay(now);
-  const studiedToday = reviewDates.some((d) => d >= today);
+  const activeToday = activityDates.some((d) => d >= today);
   return [{
     id: 'streak',
     kind: 'streak',
-    fireAt: at(studiedToday ? addDays(now, 1) : now, STREAK_HOUR),
-    title: streak === 1 ? 'Você estudou ontem' : `${streak} dias seguidos`,
-    body: 'Ainda dá tempo de estudar hoje e manter a sequência.',
+    fireAt: at(activeToday ? addDays(now, 1) : now, STREAK_HOUR),
+    title: streak === 1 ? 'Um dia de sequência' : `${streak} dias seguidos`,
+    body: 'Ainda dá tempo: estude um card ou registre algo no diário para manter.',
   }];
 }
 

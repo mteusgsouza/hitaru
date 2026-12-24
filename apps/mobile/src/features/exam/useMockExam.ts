@@ -38,14 +38,16 @@ export function useMockExam(level: JlptLevel) {
   const submit = useCallback(async () => {
     if (!running || submitting.current) return;
     submitting.current = true;
+    const startedAt = running.deadline - running.exam.durationMs;
+    const spentMs = clock.now().getTime() - startedAt;
     try {
-      setResult(await submitMockExam.execute(running.exam, answers));
+      setResult(await submitMockExam.execute(running.exam, answers, spentMs));
       setError(null);
     } catch (e) {
       submitting.current = false;
       setError(errorMessage(e));
     }
-  }, [running, answers, submitMockExam]);
+  }, [running, answers, submitMockExam, clock]);
 
   const ticking = running !== null && result === null;
   const remainingMs = useCountdown(ticking ? running.deadline : null);

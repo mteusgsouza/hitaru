@@ -12,6 +12,11 @@ export class SqliteChallengeRepository implements ChallengeRepository {
     return rows.map(challengeFromRow);
   }
 
+  async findAll(): Promise<WeeklyChallenge[]> {
+    const rows = await this.db.all<WeeklyChallengeRow>('SELECT * FROM weekly_challenges ORDER BY week, position');
+    return rows.map(challengeFromRow);
+  }
+
   saveMany = (challenges: WeeklyChallenge[]) =>
     upsert(this.db, 'weekly_challenges', challenges.map(challengeToRow));
 }

@@ -12,7 +12,9 @@ export interface StatBarsProps {
   /** Descrição do gráfico para leitores de tela. */
   label: string;
   height?: number;
-  /** Barra destacada; padrão: a última. */
+  /** Escreve o valor sobre cada barra; o zero fica em branco. */
+  showValues?: boolean;
+  /** Barra destacada; padrão: a última (-1 = nenhuma). */
   highlight?: number;
   /** Use dentro de uma superfície `inverse`. */
   onInverse?: boolean;
@@ -20,6 +22,7 @@ export interface StatBarsProps {
 
 const MIN_BAR = 4;
 const LABEL_SPACE = 20;
+const VALUE_SPACE = 20;
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: t.spacing(1.5) },
@@ -30,9 +33,10 @@ const useStyles = makeStyles((t) => ({
 }));
 
 /** Barras simples; a última (período atual) vem destacada. */
-export function StatBars({ data, label, height = 80, highlight, onInverse }: StatBarsProps) {
+export function StatBars({ data, label, height = 80, highlight, onInverse, showValues }: StatBarsProps) {
   const styles = useStyles();
   const current = highlight ?? data.length - 1;
+  const barSpace = height - LABEL_SPACE - (showValues ? VALUE_SPACE : 0);
   const max = Math.max(1, ...data.map((d) => d.value));
   const summary = data.map((d) => `${d.label}: ${d.value}`).join(', ');
 
@@ -40,15 +44,16 @@ export function StatBars({ data, label, height = 80, highlight, onInverse }: Sta
     <View accessible accessibilityLabel={`${label}. ${summary}`} style={[styles.row, { height }]}>
       {data.map((item, index) => (
         <View key={`${item.label}-${index}`} style={styles.column}>
+          {showValues ? <Text variant="caption">{item.value > 0 ? item.value : ''}</Text> : null}
           <View
             testID="stat-bar"
             style={[
               styles.bar,
               index === current && (onInverse ? styles.currentOnInverse : styles.current),
-              { height: Math.max(MIN_BAR, Math.round((item.value / max) * (height - LABEL_SPACE))) },
+              { height: Math.max(MIN_BAR, Math.round((item.value / max) * barSpace)) },
             ]}
           />
-          <Text variant="caption" color={onInverse ? 'inverseMuted' : 'textMuted'}>
+          <Text variant="caption" numberOfLines={1} color={onInverse ? 'inverseMuted' : 'textMuted'}>
             {item.label}
           </Text>
         </View>

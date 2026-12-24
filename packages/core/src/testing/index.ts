@@ -10,5 +10,6 @@ export * from './inMemoryUnitOfWork';
 export * from './fakeImmersion';
 export * from './fakeExercises';
 export * from './fixtures';
+export * from './reportFixtures';
 export * from './fakeCloud';
 export * from './context';

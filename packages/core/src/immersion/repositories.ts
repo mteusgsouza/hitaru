@@ -24,6 +24,8 @@ export interface PhraseRepository {
 export interface ChallengeRepository {
   /** Na ordem do sorteio. */
   findByWeek(week: string): Promise<WeeklyChallenge[]>;
+  /** Todas as semanas, da mais antiga para a mais recente. */
+  findAll(): Promise<WeeklyChallenge[]>;
   /** Insere ou atualiza pela semana e posição. */
   saveMany(challenges: WeeklyChallenge[]): Promise<void>;
 }

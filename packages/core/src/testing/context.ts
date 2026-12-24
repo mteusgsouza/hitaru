@@ -1,7 +1,7 @@
 import type { DeckPackage } from '../catalog/CatalogGateway';
 import { FakeHandwriting, FakeSpeechRecognizer, FakeVoice } from './fakeExercises';
 import { FakeDictionary, FakeSentenceCorrector } from './fakeImmersion';
-import { FakeCatalog, FakeReminderScheduler, FakeScheduler, FixedClock, InMemoryReminderSettingsRepository, SequentialIds } from './fakes';
+import { FakeCatalog, FakeReminderScheduler, FakeReportPrinter, FakeScheduler, FixedClock, InMemoryReminderSettingsRepository, SequentialIds } from './fakes';
 import {
   InMemoryCardRepository,
   InMemoryDeckRepository,
@@ -53,6 +53,7 @@ export function makeTestContext(catalogPackages: DeckPackage[] = []) {
     ankiCodec: new FakeAnkiCodec(),
     ankiClient: new FakeAnkiClient(),
     files: new FakeFiles(),
+    printer: new FakeReportPrinter(),
     cloud: new FakeCloud().device(),
     syncStore: new InMemorySyncStore(),
     scheduler: new FakeScheduler(),

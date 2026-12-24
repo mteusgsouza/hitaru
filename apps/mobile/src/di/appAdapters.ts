@@ -12,6 +12,7 @@ import { createCloud } from './cloud';
 import type { Adapters } from './adapters';
 import { fileExchange } from './fileExchange';
 import { createReminderScheduler } from './reminders';
+import { reportPrinter } from './reportPrinter';
 import { seedCatalog } from './seed/catalog';
 import { createSpeechRecognizer } from './speechRecognizer';
 import { createSpeechSynthesizer } from './speechSynthesizer';
@@ -31,6 +32,7 @@ async function build(): Promise<Adapters> {
     ankiCodec: createAnkiCodec(openExpoSqlite),
     ankiClient: createAnkiClient(),
     files: fileExchange,
+    printer: reportPrinter,
     cloud,
     scheduler: await FsrsScheduler.create(),
     ids: { next: randomUUID },

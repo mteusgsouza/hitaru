@@ -60,6 +60,13 @@ export * from './review/session';
 export * from './progress/DeckOverview';
 export * from './progress/streak';
 
+export { ACTIVITY_KINDS, type ActivityKind, type TimeTotals } from './reports/activity';
+export type { CsvLabels } from './reports/activityCsv';
+export type * from './reports/calendar';
+export * from './reports/periods';
+export type * from './reports/ReportPrinter';
+export type * from './reports/StudyReport';
+
 export type * from './account/AuthGateway';
 export * from './account/SocialLogin';
 export { MIN_PASSWORD_LENGTH } from './account/credentials';
@@ -105,6 +112,10 @@ export * from './usecases/CompleteOnboarding';
 export * from './usecases/EstimateJlptReadiness';
 export * from './usecases/GetEvolution';
 export * from './usecases/GetProfileSummary';
+export * from './usecases/GetStudyReport';
+export * from './usecases/GetStudyCalendar';
+export * from './usecases/GetDayActivity';
+export * from './usecases/ExportStudyReport';
 export * from './usecases/SetGoals';
 export * from './usecases/PreviewAnkiImport';
 export * from './usecases/ImportAnkiPackage';
