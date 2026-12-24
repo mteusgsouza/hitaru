@@ -55,7 +55,7 @@ export function useAccess(onSignedIn: () => void | Promise<void>, initial: Acces
     ...registration, ...recovery, ...useSocial({ enter }),
     resend: steps.step === 'reset' ? recovery.requestReset : resendConfirmation,
     resendIn: cooldown.seconds,
-    canGoBack: steps.canGoBack,
+    position: steps.position,
     back: () => move(steps.pop),
     push: (next: AccessStep) => move(() => steps.push(next)),
     swap: (next: AccessStep) => move(() => steps.swap(next)),

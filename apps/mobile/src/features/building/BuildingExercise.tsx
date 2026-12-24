@@ -1,7 +1,7 @@
 import { buildingRating, sentenceOf, type SentenceExercise, type Tile } from '@hitaru/core';
-import { Button, Text, makeStyles } from '@hitaru/ui';
+import { Button, PressableScale, Reveal, Text, makeStyles } from '@hitaru/ui';
 import { useMemo } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { FeedbackBox } from '@/components/FeedbackBox';
 import { Screen } from '@/components/Screen';
 import { numberKeys, primaryKeys } from '@/features/shortcuts/keys';
@@ -50,7 +50,9 @@ function Builder({ item, header, onRate, exercise }: ExerciseProps & { exercise:
       </Text>
       <View style={styles.answer}>
         {picked.map((tile) => (
-          <TileButton key={tile.id} tile={tile} label={`Remover ${tile.text}`} right={grade?.correct} onPress={() => toggle(tile)} />
+          <Reveal key={tile.id} motion="pop">
+            <TileButton tile={tile} label={`Remover ${tile.text}`} right={grade?.correct} onPress={() => toggle(tile)} />
+          </Reveal>
         ))}
       </View>
       <View style={styles.bank}>
@@ -81,18 +83,18 @@ interface TileButtonProps {
 function TileButton({ tile, label, used, right, onPress }: TileButtonProps) {
   const styles = useStyles();
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!used }}
       disabled={used}
       onPress={onPress}
-      style={[styles.tile, right && styles.right, used && styles.used]}
+      faceStyle={[styles.tile, right && styles.right, used && styles.used]}
     >
       <Text variant="glyph" style={used && styles.hidden}>
         {tile.text}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

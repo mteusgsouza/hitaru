@@ -1,6 +1,6 @@
 import { occursOn, type TrainingPlan } from '@hitaru/core';
-import { Text, makeStyles } from '@hitaru/ui';
-import { Pressable, View } from 'react-native';
+import { PressableScale, Text, makeStyles } from '@hitaru/ui';
+import { View } from 'react-native';
 import { WEEKDAY_SHORT } from '@/shared/labels';
 
 interface WeekStripProps {
@@ -19,13 +19,14 @@ export function WeekStrip({ week, selected, plans, onSelect }: WeekStripProps) {
         const color = on ? 'onPrimary' : 'text';
         const planned = plans.some((p) => occursOn(p, day));
         return (
-          <Pressable
+          <PressableScale
             key={day.getTime()}
             accessibilityRole="button"
             accessibilityLabel={`${WEEKDAY_SHORT[day.getDay()]} ${day.getDate()}`}
             accessibilityState={{ selected: on }}
             onPress={() => onSelect(day)}
-            style={[styles.day, on && styles.selected]}
+            style={styles.cell}
+            faceStyle={[styles.day, on && styles.selected]}
           >
             <Text variant="caption" weight="semibold" color={color}>
               {WEEKDAY_SHORT[day.getDay()]}
@@ -34,7 +35,7 @@ export function WeekStrip({ week, selected, plans, onSelect }: WeekStripProps) {
               {day.getDate()}
             </Text>
             <View style={[styles.dot, planned && (on ? styles.dotOn : styles.dotOff)]} />
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>
@@ -43,8 +44,8 @@ export function WeekStrip({ week, selected, plans, onSelect }: WeekStripProps) {
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', gap: t.spacing(1.5) },
+  cell: { flex: 1 },
   day: {
-    flex: 1,
     minHeight: 68,
     alignItems: 'center',
     justifyContent: 'center',

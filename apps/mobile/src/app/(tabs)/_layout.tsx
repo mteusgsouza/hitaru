@@ -8,7 +8,8 @@ export default function TabsLayout() {
   return (
     <Tabs
       tabBar={(props) => <AppTabBar {...props} />}
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
+      // As abas são vizinhas, não níveis: trocam no lugar, sem deslizar.
+      screenOptions={{ headerShown: false, animation: 'fade', sceneStyle: { backgroundColor: colors.background } }}
     >
       {TABS.map((tab) => (
         <Tabs.Screen key={tab.key} name={tab.key} options={{ title: tab.label }} />

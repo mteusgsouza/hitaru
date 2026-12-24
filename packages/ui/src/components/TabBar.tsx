@@ -1,4 +1,5 @@
 import { Pressable, View } from 'react-native';
+import { dimOnPress } from '../motion/PressableScale';
 import { makeStyles } from '../theme/makeStyles';
 import { Icon } from './Icon';
 import type { IconName } from './icons';
@@ -45,7 +46,7 @@ export function TabBar({ items, activeKey, onSelect, bottomInset = 0 }: TabBarPr
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => onSelect(item.key)}
-            style={styles.item}
+            style={dimOnPress(styles.item)}
           >
             <Icon name={item.icon} color={color} />
             <Text variant="caption" weight={selected ? 'bold' : 'medium'} color={color} numberOfLines={1} style={styles.label}>

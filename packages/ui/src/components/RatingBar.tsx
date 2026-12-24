@@ -1,4 +1,5 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
+import { PressableScale } from '../motion/PressableScale';
 import { makeStyles } from '../theme/makeStyles';
 import { useTheme } from '../theme/ThemeProvider';
 import type { ThemeColors } from '../theme/types';
@@ -30,8 +31,8 @@ const RATING_LOOKS: RatingLook[] = [
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', gap: t.spacing(2) },
-  button: {
-    flex: 1,
+  area: { flex: 1 },
+  face: {
     height: 60,
     borderRadius: t.radii.md,
     borderWidth: 1,
@@ -47,8 +48,8 @@ export function RatingBar({ intervals, onRate, disabled }: RatingBarProps) {
   return (
     <View style={styles.row}>
       {RATING_LOOKS.map((look) => (
-        <RatingButton key={look.value} look={look} interval={intervals[look.value]} style={styles.button}
-          disabled={disabled} onPress={() => onRate(look.value)} />
+        <RatingButton key={look.value} look={look} interval={intervals[look.value]} disabled={disabled}
+          onPress={() => onRate(look.value)} />
       ))}
     </View>
   );
@@ -57,20 +58,21 @@ export function RatingBar({ intervals, onRate, disabled }: RatingBarProps) {
 interface RatingButtonProps {
   look: RatingLook;
   interval: string;
-  style: ReturnType<typeof useStyles>['button'];
   disabled?: boolean;
   onPress: () => void;
 }
 
-function RatingButton({ look, interval, style, disabled, onPress }: RatingButtonProps) {
+function RatingButton({ look, interval, disabled, onPress }: RatingButtonProps) {
+  const styles = useStyles();
   const { colors } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={`${look.label}, ${interval}`}
       disabled={disabled}
       onPress={onPress}
-      style={[style, { backgroundColor: colors[look.background], borderColor: colors[look.border] }]}
+      style={styles.area}
+      faceStyle={[styles.face, { backgroundColor: colors[look.background], borderColor: colors[look.border] }]}
     >
       <Text variant="label" weight="bold" color={look.foreground}>
         {look.label}
@@ -78,6 +80,6 @@ function RatingButton({ look, interval, style, disabled, onPress }: RatingButton
       <Text variant="caption" color={look.foreground}>
         {interval}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }

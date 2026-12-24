@@ -70,7 +70,7 @@ describe('criar conta', () => {
     await press((a) => a.signUp());
     expect(result.current).toMatchObject({ errorCode: 'email_exists', errors: { email: expect.any(String) as string } });
     await press((a) => a.swap('signIn'));
-    expect(result.current).toMatchObject({ step: 'signIn', email: ana.email, errors: {}, canGoBack: false });
+    expect(result.current).toMatchObject({ step: 'signIn', email: ana.email, errors: {}, position: 0 });
     await press((a) => a.signIn());
     expect(onSignedIn).toHaveBeenCalled();
   });

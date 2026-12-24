@@ -1,4 +1,5 @@
 import { Pressable, View } from 'react-native';
+import { dimOnPress } from '../motion/PressableScale';
 import { makeStyles } from '../theme/makeStyles';
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -49,7 +50,7 @@ export function ToggleRow({ title, description, checked, onChange, disabled }: T
       aria-checked={checked}
       disabled={disabled}
       onPress={() => onChange(!checked)}
-      style={[styles.row, disabled && styles.disabled]}
+      style={dimOnPress([styles.row, disabled && styles.disabled])}
     >
       <View style={styles.body}>
         <Text variant="label">{title}</Text>

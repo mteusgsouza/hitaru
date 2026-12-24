@@ -1,5 +1,4 @@
-import { Text, makeStyles } from '@hitaru/ui';
-import { View } from 'react-native';
+import { Reveal, Text, makeStyles } from '@hitaru/ui';
 
 interface FeedbackBoxProps {
   tone: 'success' | 'error';
@@ -12,14 +11,14 @@ export function FeedbackBox({ tone, title, message }: FeedbackBoxProps) {
   const styles = useStyles();
   const color = tone === 'success' ? 'success' : 'onAccentSoft';
   return (
-    <View accessibilityRole="alert" style={[styles.box, styles[tone]]}>
+    <Reveal motion="rise" accessibilityRole="alert" style={[styles.box, styles[tone]]}>
       {title ? (
         <Text weight="bold" color={color}>
           {title}
         </Text>
       ) : null}
       {message ? <Text color={color}>{message}</Text> : null}
-    </View>
+    </Reveal>
   );
 }
 

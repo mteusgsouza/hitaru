@@ -12,12 +12,14 @@ interface StudyHeaderProps {
 export function StudyHeader({ position, total, badges }: StudyHeaderProps) {
   const styles = useStyles();
   useShortcuts({ Escape: goBack });
+  const progressAt = (place: number) => (total === 0 ? 0 : (place - 1) / total);
   return (
     <>
       <View style={styles.row}>
         <IconButton icon="close" label="Sair do estudo" onPress={goBack} />
         <View style={styles.bar}>
-          <ProgressBar label="Progresso da sessão" value={total === 0 ? 0 : (position - 1) / total} />
+          {/* A tela é refeita a cada card: a barra parte de onde estava no anterior. */}
+          <ProgressBar label="Progresso da sessão" value={progressAt(position)} from={progressAt(position - 1)} />
         </View>
         <Text variant="label" color="textMuted">
           {position}/{total}

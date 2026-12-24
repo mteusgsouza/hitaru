@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import { dimOnPress } from '../motion/PressableScale';
 import { makeStyles } from '../theme/makeStyles';
 import { Icon } from './Icon';
 import type { TabBarProps } from './TabBar';
@@ -51,7 +52,7 @@ export function SideNav({ items, activeKey, onSelect, header, topInset = 0, left
             accessibilityState={{ selected }}
             aria-selected={selected}
             onPress={() => onSelect(item.key)}
-            style={[styles.item, selected && styles.selected]}
+            style={dimOnPress([styles.item, selected && styles.selected])}
           >
             <Icon name={item.icon} color={color} />
             <Text variant="label" weight={selected ? 'bold' : undefined} color={color}>

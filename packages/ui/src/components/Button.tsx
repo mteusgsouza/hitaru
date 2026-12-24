@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type PressableProps } from 'react-native';
+import { PressableScale } from '../motion/PressableScale';
 import { useTheme } from '../theme/ThemeProvider';
+import type { Theme, ThemeColors } from '../theme/types';
 import { Icon } from './Icon';
 import type { IconName } from './icons';
 import { BUTTON_HEIGHTS, buttonColors, type ButtonSize, type ButtonVariant } from './buttonVariants';
@@ -31,44 +33,51 @@ export function Button({
 }: ButtonProps) {
   const theme = useTheme();
   const colors = buttonColors(theme, variant);
-  const inactive = disabled || loading;
+  const inactive = !!(disabled || loading);
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!inactive, busy: loading }}
+      accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
-      style={({ pressed }) => [
-        styles.base,
-        {
-          height: BUTTON_HEIGHTS[size],
-          borderRadius: size === 'compact' ? theme.radii.pill : theme.radii.md,
-          backgroundColor: colors.backgroundColor,
-          borderColor: colors.borderColor,
-          alignSelf: fullWidth ? 'stretch' : 'flex-start',
-          opacity: inactive ? 0.5 : pressed ? 0.85 : 1,
-        },
-      ]}
+      style={{ alignSelf: fullWidth ? 'stretch' : 'flex-start' }}
+      faceStyle={[styles.base, faceOf(theme, variant, size), inactive && styles.inactive]}
       {...rest}
     >
       {loading ? (
         <ActivityIndicator color={theme.colors[colors.foreground]} />
       ) : (
-        <View style={styles.content}>
-          {icon}
-          <Text variant="label" color={colors.foreground} weight={size === 'lg' ? 'bold' : undefined}
-            style={size === 'lg' ? styles.large : undefined}>
-            {title}
-          </Text>
-          {trailingIcon ? <Icon name={trailingIcon} size={18} color={colors.foreground} /> : null}
-        </View>
+        <Label title={title} color={colors.foreground} large={size === 'lg'} icon={icon} trailingIcon={trailingIcon} />
       )}
-    </Pressable>
+    </PressableScale>
   );
+}
+
+interface LabelProps extends Pick<ButtonProps, 'title' | 'icon' | 'trailingIcon'> {
+  color: keyof ThemeColors;
+  large: boolean;
+}
+
+function Label({ title, color, large, icon, trailingIcon }: LabelProps) {
+  return (
+    <View style={styles.content}>
+      {icon}
+      <Text variant="label" color={color} weight={large ? 'bold' : undefined} style={large && styles.large}>
+        {title}
+      </Text>
+      {trailingIcon ? <Icon name={trailingIcon} size={18} color={color} /> : null}
+    </View>
+  );
+}
+
+function faceOf(theme: Theme, variant: ButtonVariant, size: ButtonSize) {
+  const { backgroundColor, borderColor } = buttonColors(theme, variant);
+  return { height: BUTTON_HEIGHTS[size], borderRadius: size === 'compact' ? theme.radii.pill : theme.radii.md, backgroundColor, borderColor };
 }
 
 const styles = StyleSheet.create({
   base: { borderWidth: 1, alignItems: 'center', justifyContent: 'center', minWidth: 88, paddingHorizontal: 20 },
+  inactive: { opacity: 0.5 },
   content: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   large: { fontSize: 16 },
 });

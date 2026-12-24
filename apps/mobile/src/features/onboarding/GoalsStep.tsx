@@ -1,6 +1,6 @@
 import type { GoalChoice } from '@hitaru/core';
-import { Chip, Text, makeStyles } from '@hitaru/ui';
-import { Pressable, View } from 'react-native';
+import { Chip, PressableScale, Text, makeStyles } from '@hitaru/ui';
+import { View } from 'react-native';
 import { DAILY_MINUTES, GOAL_CHOICES } from '@/shared/profileLabels';
 
 interface GoalsStepProps {
@@ -24,15 +24,15 @@ export function GoalsStep({ choices, onToggle, dailyMinutes, onMinutes }: GoalsS
         {GOAL_CHOICES.map((goal) => {
           const selected = choices.includes(goal.value);
           return (
-            <Pressable key={goal.value} accessibilityRole="button" accessibilityState={{ selected }}
-              onPress={() => onToggle(goal.value)} style={[styles.tile, selected && styles.selected]}>
+            <PressableScale key={goal.value} accessibilityRole="button" accessibilityState={{ selected }}
+              onPress={() => onToggle(goal.value)} style={styles.cell} faceStyle={[styles.tile, selected && styles.selected]}>
               <Text variant="glyph" color={selected ? 'onAccentSoft' : 'accent'}>
                 {goal.glyph}
               </Text>
               <Text variant="label" color={selected ? 'onAccentSoft' : 'text'}>
                 {goal.label}
               </Text>
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>
@@ -55,9 +55,8 @@ export function GoalsStep({ choices, onToggle, dailyMinutes, onMinutes }: GoalsS
 const useStyles = makeStyles((t) => ({
   group: { gap: t.spacing(1.5) },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing(2) },
+  cell: { flexBasis: '47%', flexGrow: 1 },
   tile: {
-    flexBasis: '47%',
-    flexGrow: 1,
     minHeight: 76,
     justifyContent: 'center',
     gap: t.spacing(1),

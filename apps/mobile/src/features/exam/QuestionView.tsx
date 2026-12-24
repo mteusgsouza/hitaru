@@ -1,5 +1,5 @@
 import type { ExamQuestion } from '@hitaru/core';
-import { Surface, Text, makeStyles } from '@hitaru/ui';
+import { Surface, Text, dimOnPress, makeStyles } from '@hitaru/ui';
 import { Pressable } from 'react-native';
 import { useVoice } from '@/features/listening/useVoice';
 import { VoiceControls } from '@/features/listening/VoiceControls';
@@ -44,7 +44,7 @@ export function QuestionView({ question, selected, onChoose }: QuestionViewProps
           accessibilityState={{ checked: i === selected }}
           aria-checked={i === selected}
           onPress={() => onChoose(i)}
-          style={[styles.option, i === selected && styles.selected]}
+          style={dimOnPress([styles.option, i === selected && styles.selected])}
         >
           <Text color={i === selected ? 'onPrimarySoft' : 'text'} weight={i === selected ? 'bold' : undefined}>
             {i + 1}. {option}

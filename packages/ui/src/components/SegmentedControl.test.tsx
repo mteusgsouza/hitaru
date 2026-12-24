@@ -17,4 +17,26 @@ describe('SegmentedControl', () => {
 
     expect(onChange).toHaveBeenCalledWith('month');
   });
+
+  it('depois de medida, a marca fica sob a opção escolhida', async () => {
+    await renderWithTheme(<SegmentedControl options={options} value="month" onChange={jest.fn()} />);
+    expect(screen.queryByTestId('segment-marker')).toBeNull();
+
+    const layout = { x: 80, y: 3, width: 50, height: 32 };
+    await fireEvent(screen.getByRole('button', { name: 'Mês' }), 'layout', { nativeEvent: { layout } });
+
+    expect(screen.getByTestId('segment-marker')).toHaveStyle({
+      width: 50, height: 32, transform: [{ translateX: 80 }, { translateY: 3 }],
+    });
+  });
+
+  it('a marca não encolhe quando a tela é coberta e tudo passa a medir zero', async () => {
+    await renderWithTheme(<SegmentedControl options={options} value="month" onChange={jest.fn()} />);
+    const month = screen.getByRole('button', { name: 'Mês' });
+
+    await fireEvent(month, 'layout', { nativeEvent: { layout: { x: 80, y: 3, width: 50, height: 32 } } });
+    await fireEvent(month, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 0, height: 0 } } });
+
+    expect(screen.getByTestId('segment-marker')).toHaveStyle({ width: 50, height: 32 });
+  });
 });

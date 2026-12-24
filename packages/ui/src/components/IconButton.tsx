@@ -1,4 +1,5 @@
-import { Pressable, type PressableProps } from 'react-native';
+import type { PressableProps } from 'react-native';
+import { PressableScale } from '../motion/PressableScale';
 import { makeStyles } from '../theme/makeStyles';
 import type { ThemeColors } from '../theme/types';
 import { Icon } from './Icon';
@@ -12,9 +13,8 @@ export interface IconButtonProps extends Omit<PressableProps, 'children' | 'styl
 }
 
 const useStyles = makeStyles((t) => ({
-  base: {
-    width: t.hitSlop,
-    height: t.hitSlop,
+  area: { width: t.hitSlop, height: t.hitSlop },
+  face: {
     borderRadius: t.radii.md,
     borderWidth: 1,
     borderColor: t.colors.border,
@@ -27,8 +27,8 @@ const useStyles = makeStyles((t) => ({
 export function IconButton({ icon, label, color, ...rest }: IconButtonProps) {
   const styles = useStyles();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} style={styles.base} {...rest}>
+    <PressableScale accessibilityRole="button" accessibilityLabel={label} style={styles.area} faceStyle={styles.face} {...rest}>
       <Icon name={icon} size={20} color={color} />
-    </Pressable>
+    </PressableScale>
   );
 }

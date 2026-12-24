@@ -1,4 +1,4 @@
-import { IconButton, SeaScene, makeStyles } from '@hitaru/ui';
+import { IconButton, Reveal, SeaScene, makeStyles } from '@hitaru/ui';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,11 +22,14 @@ export function SheetLayout({ children, size, sunk, onBack }: AccessLayoutProps)
     <View style={styles.root}>
       <SeaScene width={size.width} height={sheetTop + 40} horizon={insets.top + 68} radius={40} sunX={size.width - 90} sunk={sunk} />
       <View style={[styles.back, { top: insets.top + 8 }]}>{onBack ? <IconButton icon="previous" label="Voltar" onPress={onBack} /> : null}</View>
-      <KeyboardAvoidingView behavior="padding" style={[styles.sheet, { marginTop: sheetTop }]}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }]}>
-          <View style={styles.form}>{children}</View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+      <Reveal motion="sheet" style={[styles.sheet, { marginTop: sheetTop }]}>
+        {/* Ele mede a posição dentro da folha: a distância até o topo da tela precisa ser dita. */}
+        <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={sheetTop} style={styles.keyboard}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }]}>
+            <View style={styles.form}>{children}</View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </Reveal>
     </View>
   );
 }
@@ -63,6 +66,7 @@ const useStyles = makeStyles((t) => ({
     borderTopLeftRadius: t.radii.xl,
     borderTopRightRadius: t.radii.xl,
   },
+  keyboard: { flex: 1 },
   scroll: { flexGrow: 1, alignItems: 'center', padding: t.spacing(6) },
   form: { width: '100%', maxWidth: 400, gap: t.spacing(4) },
   split: { flexDirection: 'row' },

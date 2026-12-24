@@ -1,5 +1,5 @@
 import type { CapturedPhrase } from '@hitaru/core';
-import { Button, Icon, IconButton, Surface, Text, TextField, makeStyles } from '@hitaru/ui';
+import { Button, Icon, IconButton, Surface, Text, TextField, dimOnPress, makeStyles } from '@hitaru/ui';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { PhraseChange } from './useEntry';
@@ -43,7 +43,7 @@ function PhraseCheck({ phrase, checked, onToggle }: { phrase: CapturedPhrase; ch
 
   return (
     <Pressable accessibilityRole="checkbox" accessibilityLabel={phrase.text} aria-checked={checked}
-      accessibilityState={{ checked, disabled: inDeck }} disabled={inDeck} onPress={onToggle} style={styles.main}>
+      accessibilityState={{ checked, disabled: inDeck }} disabled={inDeck} onPress={onToggle} style={dimOnPress(styles.main)}>
       <View style={[styles.box, checked && styles.checked, inDeck && styles.done]}>
         {checked ? <Icon name="check" size={16} color="onAccent" /> : null}
       </View>

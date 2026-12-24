@@ -1,4 +1,4 @@
-import { IconButton, Text, makeStyles } from '@hitaru/ui';
+import { IconButton, Text, dimOnPress, makeStyles } from '@hitaru/ui';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
@@ -29,7 +29,7 @@ export function SectionHeader({ title, actionLabel, onAction }: SectionHeaderPro
         {title}
       </Text>
       {actionLabel ? (
-        <Pressable accessibilityRole="link" onPress={onAction} hitSlop={10}>
+        <Pressable accessibilityRole="link" onPress={onAction} hitSlop={10} style={dimOnPress()}>
           <Text variant="caption" weight="semibold" color="link">
             {actionLabel}
           </Text>

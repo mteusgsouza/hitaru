@@ -1,7 +1,8 @@
-import { ThemeProvider, makeStyles, useTheme } from '@hitaru/ui';
+import { Reveal, ThemeProvider, makeStyles, useTheme } from '@hitaru/ui';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppSideNav } from '@/components/AppSideNav';
 import { createAppAdapters } from '@/di/appAdapters';
@@ -13,25 +14,30 @@ import { OpenError } from '@/features/boot/OpenError';
 import { TabGate } from '@/features/boot/TabGate';
 import { OnboardingGate } from '@/features/onboarding/OnboardingGate';
 import { RemindersKeeper } from '@/features/reminders/RemindersKeeper';
+import { pageLayout } from '@/navigation/pageLayout';
+import { nativeAnimation } from '@/navigation/pageMotion';
 import { FontGate } from '@/theme/FontGate';
 
 function ThemedStack() {
   const theme = useTheme();
   const styles = useStyles();
+  const reduced = useReducedMotion();
   return (
     <>
       <StatusBar style={theme.dark ? 'light' : 'dark'} />
-      <View style={styles.row}>
+      <Reveal style={styles.row}>
         <AppSideNav />
         <View style={styles.content}>
           <Stack
-            screenOptions={{
+            screenLayout={pageLayout}
+            screenOptions={({ route }) => ({
               headerShown: false,
               contentStyle: { backgroundColor: theme.colors.background },
-            }}
+              animation: nativeAnimation(route.name, reduced),
+            })}
           />
         </View>
-      </View>
+      </Reveal>
       <RemindersKeeper />
     </>
   );
@@ -61,5 +67,6 @@ export default function RootLayout() {
 
 const useStyles = makeStyles((t) => ({
   row: { flex: 1, flexDirection: 'row', backgroundColor: t.colors.background },
-  content: { flex: 1 },
+  // Corta a tela que entra de lado, para não passar por cima da navegação.
+  content: { flex: 1, overflow: 'hidden' },
 }));

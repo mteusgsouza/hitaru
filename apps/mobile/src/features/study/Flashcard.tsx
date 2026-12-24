@@ -1,5 +1,5 @@
 import type { StudyItem } from '@hitaru/core';
-import { Surface, Text, makeStyles } from '@hitaru/ui';
+import { Reveal, Surface, Text, makeStyles } from '@hitaru/ui';
 import { Pressable, View } from 'react-native';
 
 interface FlashcardProps {
@@ -47,7 +47,7 @@ export function Answer({ item }: { item: StudyItem }) {
   const { expression, reading, meaning, extra } = item.note.fields;
 
   return (
-    <View style={styles.answer}>
+    <Reveal style={styles.answer}>
       {hidden ? <Expression text={expression} /> : null}
       <Text variant="glyph" color="textMuted" style={styles.center}>
         {reading}
@@ -67,7 +67,7 @@ export function Answer({ item }: { item: StudyItem }) {
           </Text>
         </View>
       ) : null}
-    </View>
+    </Reveal>
   );
 }
 

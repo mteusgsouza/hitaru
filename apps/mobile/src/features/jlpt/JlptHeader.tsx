@@ -1,7 +1,7 @@
 import { JLPT_LEVELS, type JlptDashboard, type JlptLevel } from '@hitaru/core';
-import { Text, makeStyles } from '@hitaru/ui';
+import { PressableScale, Text, makeStyles } from '@hitaru/ui';
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { SectionHeader } from '@/components/Headers';
 import { formatMonthYear, plural } from '@/shared/format';
 
@@ -27,17 +27,18 @@ export function LevelPicker({ value, onChange }: { value: JlptLevel; onChange: (
       {JLPT_LEVELS.map((level) => {
         const selected = level === value;
         return (
-          <Pressable
+          <PressableScale
             key={level}
             accessibilityRole="button"
             accessibilityState={{ selected }}
             onPress={() => onChange(level)}
-            style={[styles.level, selected && styles.selected]}
+            style={styles.cell}
+            faceStyle={[styles.level, selected && styles.selected]}
           >
             <Text weight="bold" color={selected ? 'onPrimary' : 'text'}>
               {level}
             </Text>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>
@@ -46,8 +47,8 @@ export function LevelPicker({ value, onChange }: { value: JlptLevel; onChange: (
 
 const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', gap: t.spacing(1.5) },
+  cell: { flex: 1 },
   level: {
-    flex: 1,
     minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',

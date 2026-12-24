@@ -1,5 +1,5 @@
 import type { CatalogResult } from '@hitaru/core';
-import { Surface, Text, makeStyles } from '@hitaru/ui';
+import { Surface, Text, dimOnPress, makeStyles } from '@hitaru/ui';
 import { Pressable, View } from 'react-native';
 import { openDeck } from '@/components/DeckRow';
 import { plural } from '@/shared/format';
@@ -8,7 +8,7 @@ import { plural } from '@/shared/format';
 export function FeaturedDeck({ result }: { result: CatalogResult }) {
   const styles = useStyles();
   return (
-    <Pressable accessibilityRole="button" onPress={() => openDeck(result.id)}>
+    <Pressable accessibilityRole="button" onPress={() => openDeck(result.id)} style={dimOnPress()}>
       <Surface padding={18} style={styles.card}>
         <View style={styles.body}>
           <Text variant="caption" weight="bold" color="onLink">

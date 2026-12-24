@@ -1,3 +1,4 @@
+import { Reveal } from '@hitaru/ui';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ScreenStatus } from '@/components/ScreenStatus';
 import { useServices } from '@/di/ServicesProvider';
@@ -24,6 +25,12 @@ export function OnboardingGate({ children }: { children: ReactNode }) {
   }, [getLearnerProfile]);
 
   if (state.status === 'done') return <>{children}</>;
-  if (state.status === 'needed') return <OnboardingScreen onDone={done} />;
+  if (state.status === 'needed') {
+    return (
+      <Reveal style={{ flex: 1 }}>
+        <OnboardingScreen onDone={done} />
+      </Reveal>
+    );
+  }
   return <ScreenStatus error={state.status === 'failed' ? state.error : null} />;
 }

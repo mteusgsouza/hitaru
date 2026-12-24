@@ -1,5 +1,5 @@
 import type { Account, AccountStatus } from '@hitaru/core';
-import { FieldNote, Icon, IconButton, Surface, Text, TextLink, makeStyles } from '@hitaru/ui';
+import { FieldNote, Icon, IconButton, Surface, Text, TextLink, dimOnPress, makeStyles } from '@hitaru/ui';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { plural } from '@/shared/format';
@@ -54,7 +54,7 @@ export function AccountPanel({ account, status, now, actions }: AccountPanelProp
           </View>
           <IconButton icon="sync" label="Sincronizar agora" disabled={busy} onPress={actions.syncNow} />
         </View>
-        <Pressable accessibilityRole="button" disabled={busy} onPress={actions.leave} style={[styles.row, styles.leave]}>
+        <Pressable accessibilityRole="button" disabled={busy} onPress={actions.leave} style={dimOnPress([styles.row, styles.leave])}>
           <View style={styles.icon}>
             <Icon name="leave" size={20} color="textMuted" />
           </View>

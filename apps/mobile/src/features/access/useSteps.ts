@@ -8,7 +8,8 @@ export function useSteps(initial: AccessStep) {
   const [stack, setStack] = useState<AccessStep[]>([initial]);
   return {
     step: stack.at(-1) ?? initial,
-    canGoBack: stack.length > 1,
+    /** Quantos passos há atrás deste; zero = não há para onde voltar. */
+    position: stack.length - 1,
     push: useCallback((next: AccessStep) => setStack((all) => [...all, next]), []),
     /** Troca a tela atual, sem acrescentar um passo ao "Voltar". */
     swap: useCallback((next: AccessStep) => setStack((all) => [...all.slice(0, -1), next]), []),

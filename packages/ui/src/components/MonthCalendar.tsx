@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { dimOnPress } from '../motion/PressableScale';
 import { makeStyles } from '../theme/makeStyles';
 import { useTheme } from '../theme/ThemeProvider';
 import type { ThemeColors } from '../theme/types';
@@ -102,11 +103,11 @@ function DayCell({ day, selected, onPress }: { day: MonthCalendarDay; selected: 
       accessibilityState={{ selected, disabled: !!day.disabled }}
       disabled={day.disabled}
       onPress={onPress}
-      style={[
+      style={dimOnPress([
         styles.cell,
         { backgroundColor: colors[background], borderColor: colors[border] },
         day.disabled && styles.disabled,
-      ]}
+      ])}
     >
       <Text variant="caption" weight={day.today ? 'bold' : 'medium'} color={foreground}>
         {day.day}

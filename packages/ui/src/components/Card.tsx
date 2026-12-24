@@ -1,4 +1,5 @@
 import { Pressable, type PressableProps } from 'react-native';
+import { dimOnPress } from '../motion/PressableScale';
 import { Surface, type SurfaceProps } from './Surface';
 
 export interface CardProps extends SurfaceProps {
@@ -19,7 +20,7 @@ export function Card({ onPress, accessibilityLabel, children, style, ...rest }: 
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+      style={dimOnPress()}
     >
       <Surface style={style} {...rest}>
         {children}

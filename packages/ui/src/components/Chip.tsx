@@ -1,4 +1,5 @@
-import { Pressable, type PressableProps } from 'react-native';
+import type { PressableProps } from 'react-native';
+import { PressableScale } from '../motion/PressableScale';
 import { makeStyles } from '../theme/makeStyles';
 import { Text } from './Text';
 
@@ -24,16 +25,16 @@ const useStyles = makeStyles((t) => ({
 export function Chip({ label, selected = false, ...rest }: ChipProps) {
   const styles = useStyles();
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityState={{ selected }}
       hitSlop={4}
-      style={[styles.base, selected ? styles.selected : styles.idle]}
+      faceStyle={[styles.base, selected ? styles.selected : styles.idle]}
       {...rest}
     >
       <Text variant="caption" color={selected ? 'onPrimary' : 'text'} weight="semibold">
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }

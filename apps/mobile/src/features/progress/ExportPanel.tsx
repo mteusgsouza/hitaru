@@ -1,7 +1,6 @@
 import type { ReportFormat, ReportSpan } from '@hitaru/core';
-import { ListItem, Text, makeStyles } from '@hitaru/ui';
+import { ListItem, Reveal, Text, makeStyles } from '@hitaru/ui';
 import { useCallback } from 'react';
-import { View } from 'react-native';
 import { useServices } from '@/di/ServicesProvider';
 import { SignInPrompt } from '@/features/community/SignInPrompt';
 import { useAction } from '@/shared/useAction';
@@ -27,7 +26,7 @@ export function ExportPanel({ span, onDone }: { span: ReportSpan; onDone: () => 
     if (done) onDone();
   };
   return (
-    <View style={styles.root}>
+    <Reveal style={styles.root}>
       <Text variant="heading" accessibilityRole="header">
         Exportar relatório
       </Text>
@@ -39,7 +38,7 @@ export function ExportPanel({ span, onDone }: { span: ReportSpan; onDone: () => 
           <ListItem key={format} {...item} onPress={busy ? undefined : () => void start(format)} />
         ))
       )}
-    </View>
+    </Reveal>
   );
 }
 

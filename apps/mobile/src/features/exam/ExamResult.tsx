@@ -1,5 +1,5 @@
 import { examScore, type MockExamResult } from '@hitaru/core';
-import { Button, ProgressBar, Surface, Text, makeStyles } from '@hitaru/ui';
+import { Button, ProgressBar, Reveal, Surface, Text, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
 import { goBack } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
@@ -13,7 +13,9 @@ export function ExamResult({ result }: { result: MockExamResult }) {
       <Text variant="title" accessibilityRole="header">
         Simulado {result.level}
       </Text>
-      <Text variant="display">{percent(examScore(result.scores))}</Text>
+      <Reveal motion="celebrate">
+        <Text variant="display">{percent(examScore(result.scores))}</Text>
+      </Reveal>
       <Surface style={styles.card}>
         {result.scores.map(({ section, correct, total }) => (
           <View key={section} style={styles.section}>
@@ -23,7 +25,7 @@ export function ExamResult({ result }: { result: MockExamResult }) {
                 {correct}/{total}
               </Text>
             </View>
-            <ProgressBar label={SECTION_LABELS[section].pt} value={correct / total} tone="link" height={8} />
+            <ProgressBar label={SECTION_LABELS[section].pt} value={correct / total} from={0} tone="link" height={8} />
           </View>
         ))}
       </Surface>

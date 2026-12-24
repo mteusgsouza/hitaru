@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, View, type PressableProps } from 'react-native';
+import { dimOnPress } from '../motion/PressableScale';
 import { makeStyles } from '../theme/makeStyles';
 import { Card } from './Card';
 import { KanjiTile } from './KanjiTile';
@@ -49,7 +50,7 @@ export function ListItem({ title, meta, glyph, trailing, action, onPress }: List
   }
   return (
     <Surface padding={10} style={styles.row}>
-      <Pressable accessibilityRole="button" disabled={!onPress} onPress={onPress} style={styles.main}>
+      <Pressable accessibilityRole="button" disabled={!onPress} onPress={onPress} style={dimOnPress(styles.main)}>
         {content}
       </Pressable>
       {action}

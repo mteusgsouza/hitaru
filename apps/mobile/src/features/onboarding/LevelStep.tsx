@@ -1,5 +1,5 @@
 import type { DeclaredLevel } from '@hitaru/core';
-import { Text, makeStyles } from '@hitaru/ui';
+import { Text, dimOnPress, makeStyles } from '@hitaru/ui';
 import { Pressable, View } from 'react-native';
 import { DECLARED_LEVELS } from '@/shared/profileLabels';
 
@@ -23,7 +23,7 @@ export function LevelStep({ value, onChange }: LevelStepProps) {
           const selected = level.value === value;
           return (
             <Pressable key={level.value} accessibilityRole="button" accessibilityState={{ selected }}
-              onPress={() => onChange(level.value)} style={[styles.option, selected && styles.selected]}>
+              onPress={() => onChange(level.value)} style={dimOnPress([styles.option, selected && styles.selected])}>
               <Text variant="glyph" color={selected ? 'accent' : 'textMuted'} style={styles.mark}>
                 {level.mark}
               </Text>

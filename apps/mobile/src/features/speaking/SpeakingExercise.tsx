@@ -1,6 +1,6 @@
 import type { NoteFields, SpeechFailure } from '@hitaru/core';
-import { Button, Icon, RatingBar, Surface, Text, makeStyles } from '@hitaru/ui';
-import { Pressable, View } from 'react-native';
+import { Button, Icon, PressableScale, RatingBar, Reveal, Surface, Text, makeStyles } from '@hitaru/ui';
+import { View } from 'react-native';
 import { FeedbackBox } from '@/components/FeedbackBox';
 import { Screen } from '@/components/Screen';
 import { RATING_HINT, primaryKeys, ratingKeys } from '@/features/shortcuts/keys';
@@ -87,14 +87,14 @@ function Result({ speaking, fields }: { speaking: Speaking; fields: NoteFields }
       ) : null}
       {failure ? <FeedbackBox tone="error" message={FAILURES[failure]} /> : null}
       {answered ? (
-        <View style={styles.answer}>
+        <Reveal style={styles.answer}>
           <Text variant="kanji" style={[styles.center, styles.expression]}>
             {fields.expression}
           </Text>
           <Text variant="glyph" color="textMuted" style={styles.center}>
             {fields.reading}
           </Text>
-        </View>
+        </Reveal>
       ) : null}
     </>
   );
@@ -106,14 +106,14 @@ function Microphone({ speaking }: { speaking: Speaking }) {
   const idle = grade || failure ? 'Toque para tentar de novo' : 'Toque e fale';
   return (
     <View style={styles.micArea}>
-      <Pressable
+      <PressableScale
         accessibilityRole="button"
         accessibilityLabel={listening ? 'Parar gravação' : 'Começar a falar'}
         onPress={toggleMic}
-        style={[styles.mic, listening && styles.listening]}
+        faceStyle={[styles.mic, listening && styles.listening]}
       >
         <Icon name="mic" size={34} color={listening ? 'onAccent' : 'onPrimary'} />
-      </Pressable>
+      </PressableScale>
       <Text variant="caption" color="textMuted">
         {listening ? 'Toque para parar' : idle}
       </Text>

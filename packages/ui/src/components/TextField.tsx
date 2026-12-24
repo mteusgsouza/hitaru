@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
+import { dimOnPress } from '../motion/PressableScale';
 import { makeStyles } from '../theme/makeStyles';
 import { useTheme } from '../theme/ThemeProvider';
 import { FieldNote, type FieldNoteProps } from './FieldNote';
@@ -63,7 +64,7 @@ function Reveal({ revealed, onToggle }: { revealed: boolean; onToggle: () => voi
   const styles = useStyles();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={revealed ? 'Esconder a senha' : 'Mostrar a senha'} onPress={onToggle}
-      style={styles.reveal}>
+      style={dimOnPress(styles.reveal)}>
       <Icon name={revealed ? 'eyeOff' : 'eye'} size={20} color="textMuted" />
     </Pressable>
   );

@@ -1,4 +1,5 @@
 import { Pressable } from 'react-native';
+import { dimOnPress } from '../motion/PressableScale';
 import { makeStyles } from '../theme/makeStyles';
 import type { ThemeColors } from '../theme/types';
 import { Text } from './Text';
@@ -20,7 +21,7 @@ export function TextLink({ title, onPress, color = 'link', disabled = false }: T
   const styles = useStyles();
   return (
     <Pressable accessibilityRole="link" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
-      style={[styles.base, disabled && styles.inactive]}>
+      style={dimOnPress([styles.base, disabled && styles.inactive])}>
       <Text variant="label" color={color}>
         {title}
       </Text>

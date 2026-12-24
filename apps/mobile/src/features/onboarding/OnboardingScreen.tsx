@@ -1,4 +1,4 @@
-import { Button, HitaruLogo, IconButton, ProgressBar, Text, makeStyles } from '@hitaru/ui';
+import { Button, HitaruLogo, IconButton, ProgressBar, StepTransition, Text, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
 import { Screen } from '@/components/Screen';
 import { GoalsStep } from './GoalsStep';
@@ -19,11 +19,13 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
           <ProgressBar value={form.position / form.total} label={`Passo ${form.position} de ${form.total}`} />
         </View>
       </View>
-      {form.step === 'level' ? <LevelStep value={form.level} onChange={form.setLevel} /> : null}
-      {form.step === 'goals' ? (
-        <GoalsStep choices={form.choices} onToggle={form.toggle} dailyMinutes={form.dailyMinutes}
-          onMinutes={form.setDailyMinutes} />
-      ) : null}
+      <StepTransition step={form.step} position={form.position} style={styles.step}>
+        {form.step === 'level' ? <LevelStep value={form.level} onChange={form.setLevel} /> : null}
+        {form.step === 'goals' ? (
+          <GoalsStep choices={form.choices} onToggle={form.toggle} dailyMinutes={form.dailyMinutes}
+            onMinutes={form.setDailyMinutes} />
+        ) : null}
+      </StepTransition>
     </Screen>
   );
 }
@@ -43,4 +45,5 @@ function AnswerActions({ form }: { form: OnboardingState }) {
 const useStyles = makeStyles((t) => ({
   header: { flexDirection: 'row', alignItems: 'center', gap: t.spacing(3) },
   progress: { flex: 1 },
+  step: { gap: t.spacing(4) },
 }));

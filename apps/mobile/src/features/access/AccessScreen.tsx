@@ -1,3 +1,4 @@
+import { StepTransition, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
 import { WIDE_LAYOUT } from '@/shared/useWideLayout';
 import { SheetLayout, SplitLayout } from './AccessLayout';
@@ -25,9 +26,10 @@ const SUNK: Record<AccessStep, number> = { welcome: 0.12, signUp: 0.1, signIn: 0
 
 /** Entrar, criar conta e recuperar a senha: uma tarefa por tela. */
 export function AccessScreen({ onSignedIn, initial, carriesProgress = false, onGuest, onExit }: AccessScreenProps) {
+  const styles = useStyles();
   const access = useAccess(onSignedIn, initial);
   const { size, onLayout } = useSize();
-  const { step, canGoBack, back } = access;
+  const { step, position, back } = access;
   const wide = size.width >= WIDE_LAYOUT;
   const Layout = wide ? SplitLayout : SheetLayout;
   return (
@@ -35,8 +37,10 @@ export function AccessScreen({ onSignedIn, initial, carriesProgress = false, onG
       {step === 'welcome' && !wide ? (
         <WelcomeStep access={access} onGuest={onGuest} size={size} />
       ) : (
-        <Layout size={size} sunk={SUNK[step]} onBack={canGoBack ? back : onExit}>
-          <Step access={access} carriesProgress={carriesProgress} onGuest={onGuest} />
+        <Layout size={size} sunk={SUNK[step]} onBack={position > 0 ? back : onExit}>
+          <StepTransition step={step} position={position} style={styles.step}>
+            <Step access={access} carriesProgress={carriesProgress} onGuest={onGuest} />
+          </StepTransition>
         </Layout>
       )}
     </View>
@@ -59,3 +63,5 @@ function Step({ access, carriesProgress, onGuest }: { access: AccessState; carri
       return <ResetStep access={access} />;
   }
 }
+
+const useStyles = makeStyles((t) => ({ step: { gap: t.spacing(4) } }));

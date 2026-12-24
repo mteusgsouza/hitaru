@@ -1,5 +1,5 @@
 import type { WeeklyImmersion } from '@hitaru/core';
-import { Chip, StatBars, Surface, Text, makeStyles } from '@hitaru/ui';
+import { Chip, Reveal, StatBars, Surface, Text, dimOnPress, makeStyles } from '@hitaru/ui';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { plural } from '@/shared/format';
@@ -39,19 +39,19 @@ export function WeekCard({ week, now, onGoal }: WeekCardProps) {
           </Text>
         </View>
         <StatBars data={bars} label="Minutos por dia" height={64} highlight={today} onInverse />
-        <Pressable accessibilityRole="button" onPress={() => setEditing(!editing)} hitSlop={10}>
+        <Pressable accessibilityRole="button" onPress={() => setEditing(!editing)} hitSlop={10} style={dimOnPress()}>
           <Text variant="caption" weight="semibold" color="inverseAccent">
             {editing ? 'Fechar' : 'Ajustar meta'}
           </Text>
         </Pressable>
       </Surface>
       {editing ? (
-        <View style={styles.goals}>
+        <Reveal style={styles.goals}>
           {GOAL_OPTIONS.map((minutes) => (
             <Chip key={minutes} label={formatMinutes(minutes)} selected={week.goalMinutes === minutes}
               onPress={() => onGoal(minutes)} />
           ))}
-        </View>
+        </Reveal>
       ) : null}
     </View>
   );
