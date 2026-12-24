@@ -7,6 +7,7 @@ import { bundledHandwriting } from '@hitaru/handwriting';
 import { FsrsScheduler } from '@hitaru/srs-fsrs';
 import { randomUUID } from 'expo-crypto';
 import { createAnkiClient } from './ankiClient';
+import { createCloud } from './cloud';
 import type { Adapters } from './container';
 import { fileExchange } from './fileExchange';
 import { seedCatalog } from './seed/catalog';
@@ -15,7 +16,7 @@ import { createSpeechRecognizer } from './speechRecognizer';
 async function build(): Promise<Adapters> {
   return {
     ...(await createSqliteRepositories(await openExpoDatabase())),
-    // Provisórios, em memória, até o catálogo remoto (etapa 08) e as notificações existirem.
+    // Provisórios, em memória, até o catálogo remoto (08b) e as notificações (08c) existirem.
     // Dicionário (JMdict) e correção de frases (IA) ainda não têm adaptador real.
     dictionary: new FakeDictionary(),
     corrector: new FakeSentenceCorrector(),
@@ -26,6 +27,7 @@ async function build(): Promise<Adapters> {
     ankiCodec: createAnkiCodec(openExpoSqlite),
     ankiClient: createAnkiClient(),
     files: fileExchange,
+    cloud: createCloud(),
     scheduler: await FsrsScheduler.create(),
     ids: { next: randomUUID },
   };

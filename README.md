@@ -20,6 +20,7 @@ packages/
   srs-fsrs/          Adaptador da porta SrsScheduler com FSRS-6 (mesmo modelo do Anki)
   handwriting/       Traços (KanjiVG, ver NOTICE.md) e correção da escrita
   db/                Repositórios SQLite (expo-sqlite) e migrações versionadas
+  cloud/             Conta e sync (Supabase); o SQL do servidor fica em supabase/migrations
   ui/                Design system: paleta → tokens semânticos → temas → componentes
 ```
 

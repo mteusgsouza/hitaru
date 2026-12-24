@@ -1,4 +1,7 @@
 import type { UserId } from '@hitaru/core';
 
-/** Usuário do dispositivo enquanto não existe conta (etapa 08). */
+/**
+ * Dono dos decks deste aparelho. Os dados aqui são sempre de uma pessoa só, com ou sem conta;
+ * o servidor é que separa as contas.
+ */
 export const LOCAL_USER_ID = 'local' as UserId;

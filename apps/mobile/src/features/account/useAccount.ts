@@ -1,0 +1,27 @@
+import type { AccountStatus } from '@hitaru/core';
+import { useCallback } from 'react';
+import { useServices } from '@/di/ServicesProvider';
+import { useAction } from '@/shared/useAction';
+import { useAsyncData } from '@/shared/useAsyncData';
+
+/** Situação da conta, sincronizar agora e sair. */
+export function useAccount() {
+  const { getAccountStatus, syncProgress, signOut } = useServices();
+  const load = useCallback(() => getAccountStatus.execute(), [getAccountStatus]);
+  const { data: status, error, reload } = useAsyncData<AccountStatus>(load);
+  const action = useAction();
+
+  const act = async (work: () => Promise<unknown>) => {
+    await action.run(work);
+    await reload();
+  };
+
+  return {
+    status,
+    error: action.error ?? error,
+    busy: action.busy,
+    reload,
+    syncNow: () => act(() => syncProgress.execute()),
+    leave: () => act(() => signOut.execute()),
+  };
+}

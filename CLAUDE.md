@@ -7,6 +7,7 @@ os cards e exercícios são o apoio. Mobile primeiro, também web e desktop. Fal
 
 - `packages/core` — domínio + casos de uso, TS puro. Portas (interfaces) em `src/{decks,cards,review,catalog,training}`, casos de uso em `src/usecases`, fakes em `src/testing` (`@hitaru/core/testing`).
 - `packages/srs-fsrs` — adaptador FSRS-6 da porta `SrsScheduler`.
+- `packages/db` — SQLite local e migrações; `packages/cloud` — conta e sync (Supabase), com o SQL do servidor em `supabase/migrations`.
 - `packages/ui` — design system: `theme/` (palette → tokens → temas, `makeStyles`) e `components/`.
 - `apps/mobile` — Expo Router (`src/app/` = telas), composição em `src/di/container.ts`. Leia `apps/mobile/AGENTS.md` antes de mexer em Expo.
 - `docs/mock/*.dc.html` — mock aprovado (HTML com estilos inline; leia como especificação visual).

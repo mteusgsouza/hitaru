@@ -15,6 +15,7 @@ import { SqliteNoteRepository } from './repositories/SqliteNoteRepository';
 import { SqliteReviewLogRepository } from './repositories/SqliteReviewLogRepository';
 import { SqliteTrainingPlanRepository } from './repositories/SqliteTrainingPlanRepository';
 import { serialize } from './serializedDatabase';
+import { SqliteSyncStore } from './SqliteSyncStore';
 
 /** Os repositórios que também participam da unidade de trabalho. */
 const transactional = (db: SqlDatabase) => ({
@@ -43,5 +44,6 @@ export async function createSqliteRepositories(connection: SqlDatabase) {
     immersion: new SqliteImmersionRepository(db),
     challenges: new SqliteChallengeRepository(db),
     exams: new SqliteMockExamRepository(db),
+    syncStore: new SqliteSyncStore(db),
   };
 }

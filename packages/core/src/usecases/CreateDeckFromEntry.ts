@@ -10,7 +10,7 @@ import type { ImmersionRepository, PhraseRepository } from '../immersion/reposit
 import { templatesOf } from '../progress/DeckOverview';
 import type { Clock } from '../shared/clock';
 import { DomainError, ForbiddenError, NotFoundError } from '../shared/errors';
-import type { CapturedPhraseId, CardId, DeckId, IdGenerator, ImmersionEntryId, NoteId, UserId } from '../shared/ids';
+import type { CapturedPhraseId, DeckId, IdGenerator, ImmersionEntryId, NoteId, UserId } from '../shared/ids';
 import type { UnitOfWork } from '../shared/UnitOfWork';
 import { buildCards } from './buildCards';
 
@@ -45,7 +45,7 @@ export class CreateDeckFromEntry {
     const now = this.deps.clock.now();
     const deck = { ...target.deck, updatedAt: now };
     const notes = phrases.map((p) => this.noteOf(p, deck.id));
-    const cards = buildCards(notes, target.templates, this.deps.handwriting, now, () => this.deps.ids.next() as CardId);
+    const cards = buildCards(notes, target.templates, this.deps.handwriting, now);
 
     const linked = phrases.map((p, i) => ({ ...p, noteId: notes[i]?.id ?? null }));
 

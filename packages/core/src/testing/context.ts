@@ -20,6 +20,7 @@ import { FakeAnkiClient, FakeAnkiCodec, FakeFiles } from './fakeAnki';
 import { InMemoryMockExamRepository } from './inMemoryExams';
 import { InMemoryGoalRepository, InMemoryLearnerProfileRepository } from './inMemoryProfile';
 import { InMemoryUnitOfWork } from './inMemoryUnitOfWork';
+import { FakeCloud, InMemorySyncStore } from './fakeCloud';
 
 /** Todas as dependências dos casos de uso, prontas para teste. */
 export function makeTestContext(catalogPackages: DeckPackage[] = []) {
@@ -50,6 +51,8 @@ export function makeTestContext(catalogPackages: DeckPackage[] = []) {
     ankiCodec: new FakeAnkiCodec(),
     ankiClient: new FakeAnkiClient(),
     files: new FakeFiles(),
+    cloud: new FakeCloud().device(),
+    syncStore: new InMemorySyncStore(),
     scheduler: new FakeScheduler(),
     clock: new FixedClock(new Date(2026, 11, 20, 10, 0)),
     ids: new SequentialIds(),

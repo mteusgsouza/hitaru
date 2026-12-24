@@ -15,6 +15,7 @@
     "@expo-google-fonts/inter": "^0.4.3",
     "@expo-google-fonts/noto-serif-jp": "^0.4.4",
     "@hitaru/anki-io": "workspace:*",
+    "@hitaru/cloud": "workspace:*",
     "@hitaru/core": "workspace:*",
     "@hitaru/db": "workspace:*",
     "@hitaru/handwriting": "workspace:*",

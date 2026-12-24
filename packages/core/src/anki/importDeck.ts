@@ -1,9 +1,8 @@
-import type { Card, CardTemplate } from '../cards/Card';
+import { cardIdOf, type Card, type CardTemplate } from '../cards/Card';
 import type { Note } from '../cards/Note';
 import type { Deck } from '../decks/Deck';
 import type { ReviewLog } from '../review/ReviewLog';
 import { newSrsState } from '../review/SrsState';
-import type { CardId } from '../shared/ids';
 import type { TransactionalRepositories } from '../shared/UnitOfWork';
 import type { AnkiNoteType, AnkiPackage } from './AnkiPackage';
 import { mapFields, type FieldMapping } from './fieldMapping';
@@ -24,7 +23,6 @@ export interface ImportContext {
   pkg: AnkiPackage;
   mappings: ReadonlyMap<number, FieldMapping>;
   now: Date;
-  nextId: () => string;
 }
 
 /** O que será gravado num deck. */
@@ -103,7 +101,7 @@ class DeckImport {
   }
 
   private newCard(note: Note, template: CardTemplate, { card }: AnkiCardProgress): Card {
-    const id = this.context.nextId() as CardId;
+    const id = cardIdOf(note.id, template);
     const srs = newSrsState(this.context.now);
     return { id, noteId: note.id, deckId: note.deckId, template, srs, suspended: card.queue === -1 };
   }

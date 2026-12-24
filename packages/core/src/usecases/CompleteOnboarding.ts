@@ -22,7 +22,7 @@ function goalOf(choice: GoalChoice, level: DeclaredLevel | null): Goal {
   return { kind: 'interest', interest: choice };
 }
 
-/** Grava as respostas (ou o "pular") de uma vez. Não há conta: fica no aparelho. */
+/** Grava as respostas (ou o "pular") de uma vez. Ficam no aparelho e seguem para a conta, se houver. */
 export class CompleteOnboarding {
   constructor(private readonly deps: { unitOfWork: UnitOfWork; clock: Clock }) {}
 

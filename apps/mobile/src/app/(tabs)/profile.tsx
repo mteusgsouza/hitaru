@@ -2,6 +2,7 @@ import { Button, SegmentedControl, Text, useTheme, useThemePreference } from '@h
 import { router } from 'expo-router';
 import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
+import { useServices } from '@/di/ServicesProvider';
 import { EvolutionCard } from '@/features/profile/EvolutionCard';
 import { GoalList } from '@/features/profile/GoalList';
 import { LevelCard } from '@/features/profile/LevelCard';
@@ -12,6 +13,7 @@ import { MODE_LABELS } from '@/shared/labels';
 export default function ProfileScreen() {
   const { data, error, period, pickMode, pickPeriod } = useProfile();
   const [, setPreference] = useThemePreference();
+  const { hasAccounts } = useServices();
   const next = useTheme().dark ? 'light' : 'dark';
   if (!data) {
     return (
@@ -38,6 +40,7 @@ export default function ProfileScreen() {
       <LevelCard readiness={summary.readiness} />
       <EvolutionCard evolution={evolution} period={period} onPeriod={pickPeriod} />
       <GoalList summary={summary} />
+      {hasAccounts ? <Button title="Conta e sincronização" variant="secondary" onPress={() => router.push('/account')} /> : null}
       <Button title={`Usar tema ${next === 'dark' ? 'escuro' : 'claro'}`} variant="secondary"
         onPress={() => setPreference(next)} />
       {__DEV__ ? <Button title="Ver componentes" variant="ghost" onPress={() => router.push('/_dev')} /> : null}

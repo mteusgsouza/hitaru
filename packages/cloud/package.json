@@ -1,0 +1,25 @@
+{
+  "name": "@hitaru/cloud",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Conta e sync: adaptadores Supabase das portas AuthGateway e SyncGateway.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hitaru/core": "workspace:*",
+    "@supabase/supabase-js": "^2.121.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@hitaru/db": "workspace:*",
+    "@types/node": "^24.0.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

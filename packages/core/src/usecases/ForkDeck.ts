@@ -1,4 +1,4 @@
-import type { Card, CardTemplate } from '../cards/Card';
+import { cardIdOf, type Card, type CardTemplate } from '../cards/Card';
 import type { CardRepository, NoteRepository } from '../cards/CardRepository';
 import type { Note } from '../cards/Note';
 import type { CatalogGateway } from '../catalog/CatalogGateway';
@@ -7,7 +7,7 @@ import { forkOf } from '../decks/deckFactory';
 import type { DeckRepository } from '../decks/DeckRepository';
 import type { HandwritingLibrary } from '../exercises/HandwritingLibrary';
 import type { Clock } from '../shared/clock';
-import type { CardId, DeckId, IdGenerator, NoteId, UserId } from '../shared/ids';
+import type { DeckId, IdGenerator, NoteId, UserId } from '../shared/ids';
 import { newSrsState } from '../review/SrsState';
 import type { UnitOfWork } from '../shared/UnitOfWork';
 import { buildCards } from './buildCards';
@@ -43,13 +43,11 @@ export class ForkDeck {
     const noteIdMap = new Map<NoteId, NoteId>();
 
     const notes = content.notes.map((n) => this.copyNote(n, fork.id, noteIdMap));
-    const cards = content.cards.map((c): Card => ({
-      ...c,
-      id: this.nextId<CardId>(),
-      deckId: fork.id,
-      noteId: noteIdMap.get(c.noteId) ?? c.noteId,
-      srs: keepProgress ? c.srs : newSrsState(now),
-    }));
+    const cards = content.cards.map((c): Card => {
+      const noteId = noteIdMap.get(c.noteId) ?? c.noteId;
+      const srs = keepProgress ? c.srs : newSrsState(now);
+      return { ...c, id: cardIdOf(noteId, c.template), deckId: fork.id, noteId, srs };
+    });
 
     await this.deps.unitOfWork.run(async (repositories) => {
       await repositories.decks.save(fork);
@@ -67,7 +65,7 @@ export class ForkDeck {
       return { deck, notes, cards };
     }
     const pkg = await this.deps.catalog.download(id);
-    const cards = buildCards(pkg.notes, templates ?? pkg.templates, this.deps.handwriting, now, () => this.nextId<CardId>());
+    const cards = buildCards(pkg.notes, templates ?? pkg.templates, this.deps.handwriting, now);
     return { deck: pkg.deck, notes: pkg.notes, cards };
   }
 

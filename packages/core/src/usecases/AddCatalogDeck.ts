@@ -5,7 +5,7 @@ import type { DeckRepository } from '../decks/DeckRepository';
 import type { HandwritingLibrary } from '../exercises/HandwritingLibrary';
 import type { Clock } from '../shared/clock';
 import { DomainError } from '../shared/errors';
-import type { CardId, DeckId, IdGenerator } from '../shared/ids';
+import type { DeckId } from '../shared/ids';
 import type { UnitOfWork } from '../shared/UnitOfWork';
 import { buildCards } from './buildCards';
 
@@ -14,7 +14,6 @@ export interface AddCatalogDeckDeps {
   decks: DeckRepository;
   unitOfWork: UnitOfWork;
   handwriting: HandwritingLibrary;
-  ids: IdGenerator;
   clock: Clock;
 }
 
@@ -33,7 +32,7 @@ export class AddCatalogDeck {
 
     const pkg = await this.deps.catalog.download(catalogDeckId);
     const now = this.deps.clock.now();
-    const cards = buildCards(pkg.notes, templates ?? pkg.templates, this.deps.handwriting, now, () => this.deps.ids.next() as CardId);
+    const cards = buildCards(pkg.notes, templates ?? pkg.templates, this.deps.handwriting, now);
 
     // Tudo ou nada: um deck salvo sem os cards nunca seria completado (retorno cedo acima).
     await this.deps.unitOfWork.run(async ({ decks, notes, cards: cardRepository }) => {

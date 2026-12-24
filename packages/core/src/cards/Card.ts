@@ -14,6 +14,12 @@ export interface Card {
   suspended: boolean;
 }
 
+/**
+ * Nota e modo identificam o card: dois aparelhos que adicionam o mesmo deck do catálogo criam
+ * os mesmos cards, e o sync os junta em vez de duplicar.
+ */
+export const cardIdOf = (noteId: NoteId, template: CardTemplate) => `${noteId}:${template}` as CardId;
+
 export function isNew(card: Card): boolean {
   return card.srs.phase === 'new';
 }

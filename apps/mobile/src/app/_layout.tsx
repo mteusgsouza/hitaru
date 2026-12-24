@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createAppAdapters } from '@/di/appAdapters';
 import { ServicesProvider } from '@/di/ServicesProvider';
 import { holdDatabaseTab } from '@/di/tabLock';
+import { AutoSync } from '@/features/account/AutoSync';
 import { OpenError } from '@/features/boot/OpenError';
 import { TabGate } from '@/features/boot/TabGate';
 import { OnboardingGate } from '@/features/onboarding/OnboardingGate';
@@ -32,9 +33,11 @@ export default function RootLayout() {
         <FontGate>
           <TabGate hold={holdDatabaseTab}>
             <ServicesProvider createAdapters={createAppAdapters} errorFallback={<OpenError />}>
-              <OnboardingGate>
-                <ThemedStack />
-              </OnboardingGate>
+              <AutoSync>
+                <OnboardingGate>
+                  <ThemedStack />
+                </OnboardingGate>
+              </AutoSync>
             </ServicesProvider>
           </TabGate>
         </FontGate>

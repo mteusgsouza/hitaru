@@ -56,6 +56,10 @@ export * from './review/session';
 export * from './progress/DeckOverview';
 export * from './progress/streak';
 
+export type * from './account/AuthGateway';
+export { MIN_PASSWORD_LENGTH } from './account/credentials';
+export type * from './sync/ports';
+
 // Casos de uso
 export * from './usecases/GetAgenda';
 export * from './usecases/GetDeckDetail';
@@ -91,3 +95,5 @@ export * from './usecases/PreviewAnkiImport';
 export * from './usecases/ImportAnkiPackage';
 export * from './usecases/ExportAnkiDeck';
 export * from './usecases/SyncAnkiDeck';
+export * from './usecases/SyncProgress';
+export * from './usecases/account';

@@ -30,8 +30,8 @@ export class ImportAnkiPackage {
   constructor(private readonly deps: { unitOfWork: UnitOfWork; ids: IdGenerator; clock: Clock }) {}
 
   execute(input: ImportAnkiInput): Promise<ImportAnkiResult> {
-    const { ids, clock, unitOfWork } = this.deps;
-    const context: ImportContext = { ...input, now: clock.now(), nextId: () => ids.next() };
+    const { clock, unitOfWork } = this.deps;
+    const context: ImportContext = { ...input, now: clock.now() };
     return unitOfWork.run(async (tx) => {
       const result: ImportAnkiResult = { decks: [], added: 0, matched: 0 };
       for (const group of importGroups(input.pkg)) {

@@ -34,7 +34,14 @@ import {
   ImportAnkiPackage,
   ExportAnkiDeck,
   SyncAnkiDeck,
+  SyncProgress,
+  SignIn,
+  SignOut,
+  SignUp,
+  GetAccountStatus,
   systemClock,
+  type Cloud,
+  type SyncStore,
   type AnkiClient,
   type AnkiPackageCodec,
   type FileExchange,
@@ -86,6 +93,9 @@ export interface Adapters {
   /** null = não há Anki para sincronizar neste aparelho. */
   ankiClient: AnkiClient | null;
   files: FileExchange;
+  /** null = build sem servidor: o app funciona sem contas. */
+  cloud: Cloud | null;
+  syncStore: SyncStore;
   scheduler: SrsScheduler;
   ids: IdGenerator;
   unitOfWork: UnitOfWork;
@@ -104,6 +114,7 @@ export function createServices(adapters: Adapters, clock: Clock = systemClock) {
     ...profileServices(deps),
     ...jlptServices(deps, overviews),
     ...ankiServices(deps),
+    ...accountServices(deps),
     getWeeklyChallenge,
     submitChallengeSentence: new SubmitChallengeSentence({ ...deps, challenge: getWeeklyChallenge }),
     addCatalogDeck: new AddCatalogDeck(deps),
@@ -169,6 +180,19 @@ function ankiServices(deps: Adapters & { clock: Clock }) {
     /** Com qual Anki este aparelho sincroniza. */
     ankiApp: deps.ankiClient?.app ?? null,
     files: deps.files,
+  };
+}
+
+function accountServices(deps: Adapters & { clock: Clock }) {
+  const syncProgress = new SyncProgress(deps);
+  const accountDeps = { ...deps, syncProgress };
+  return {
+    syncProgress,
+    signIn: new SignIn(accountDeps),
+    signUp: new SignUp(accountDeps),
+    signOut: new SignOut(accountDeps),
+    getAccountStatus: new GetAccountStatus(deps),
+    hasAccounts: deps.cloud !== null,
   };
 }
 
