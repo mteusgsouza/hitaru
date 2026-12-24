@@ -2,17 +2,17 @@ import type { JlptLevel } from '../profile/Goal';
 import type { MockExamId } from '../shared/ids';
 import type { JlptSection } from './sections';
 
-/** O simulado ainda não tem áudio, então não há seção de audição. */
-export const EXAM_SECTIONS = ['language', 'grammar', 'reading'] as const satisfies readonly JlptSection[];
+/** A audição usa a voz do aparelho: sem voz em japonês, a seção não entra. */
+export const EXAM_SECTIONS = ['language', 'grammar', 'reading', 'listening'] as const satisfies readonly JlptSection[];
 export type ExamSection = (typeof EXAM_SECTIONS)[number];
 
 /** O que a questão pede; o texto da pergunta fica por conta da tela. */
-export type QuestionKind = 'reading-of' | 'meaning-of' | 'fill-blank' | 'translation-of';
+export type QuestionKind = 'reading-of' | 'meaning-of' | 'fill-blank' | 'translation-of' | 'heard-meaning';
 
 export interface ExamQuestion {
   section: ExamSection;
   kind: QuestionKind;
-  /** Texto em japonês; em 'fill-blank' a lacuna é `BLANK`. */
+  /** Texto em japonês; em 'fill-blank' a lacuna é `BLANK`. Em 'heard-meaning' é para tocar, não mostrar. */
   prompt: string;
   /** Tradução de apoio, quando a frase sozinha seria ambígua. */
   support: string | null;
@@ -41,7 +41,7 @@ export interface MockExamResult {
   scores: SectionScore[];
 }
 
-const SECONDS: Record<ExamSection, number> = { language: 45, grammar: 60, reading: 90 };
+const SECONDS: Record<ExamSection, number> = { language: 45, grammar: 60, reading: 90, listening: 60 };
 
 export const examDuration = (questions: ExamQuestion[]): number =>
   questions.reduce((sum, q) => sum + SECONDS[q.section] * 1000, 0);

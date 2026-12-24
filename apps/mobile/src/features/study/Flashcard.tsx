@@ -40,14 +40,15 @@ function Expression({ text }: { text: string }) {
   );
 }
 
-function Answer({ item }: { item: StudyItem }) {
+export function Answer({ item }: { item: StudyItem }) {
   const styles = useStyles();
   const recall = item.card.template === 'recall';
+  const hidden = item.card.template !== 'recognition';
   const { expression, reading, meaning, extra } = item.note.fields;
 
   return (
     <View style={styles.answer}>
-      {recall ? <Expression text={expression} /> : null}
+      {hidden ? <Expression text={expression} /> : null}
       <Text variant="glyph" color="textMuted" style={styles.center}>
         {reading}
       </Text>

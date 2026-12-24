@@ -1,5 +1,5 @@
 import type { DeckPackage } from '../catalog/CatalogGateway';
-import { FakeHandwriting, FakeSpeechRecognizer } from './fakeExercises';
+import { FakeHandwriting, FakeSpeechRecognizer, FakeVoice } from './fakeExercises';
 import { FakeDictionary, FakeSentenceCorrector } from './fakeImmersion';
 import { FakeCatalog, FakeReminderScheduler, FakeScheduler, FixedClock, InMemoryReminderSettingsRepository, SequentialIds } from './fakes';
 import {
@@ -46,6 +46,7 @@ export function makeTestContext(catalogPackages: DeckPackage[] = []) {
     corrector: new FakeSentenceCorrector(),
     handwriting: new FakeHandwriting(),
     speech: new FakeSpeechRecognizer(),
+    voice: new FakeVoice(),
     reminders: new FakeReminderScheduler(),
     reminderSettings: new InMemoryReminderSettingsRepository(),
     catalog: new FakeCatalog(catalogPackages),

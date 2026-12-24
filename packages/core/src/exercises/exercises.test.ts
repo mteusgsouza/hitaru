@@ -6,6 +6,7 @@ import { aNote } from '../testing/fixtures';
 import { buildTiles, gradeSentence, sentenceOf, shuffle } from './buildSentence';
 import { buildingRating, writingRating } from './exerciseRating';
 import { gradeSpeech, matchesAnswer } from './matchesAnswer';
+import { spokenText } from './SpeechSynthesizer';
 import { modesFor } from './studyModes';
 
 const fields = (over: Partial<NoteFields> = {}): NoteFields => ({
@@ -50,6 +51,15 @@ const extra = {
   distractors: 'が|食べました',
 };
 const exercise = sentenceOf(fields({ extra }))!;
+
+describe('spokenText', () => {
+  it('lê a palavra pela leitura e a frase pelo texto normal', () => {
+    expect(spokenText(fields())).toBe('としょかん');
+    expect(spokenText(fields({ expression: '水', reading: 'すい・みず' }))).toBe('水');
+    expect(spokenText(fields({ expression: 'あ', reading: 'a' }))).toBe('あ');
+    expect(spokenText(fields({ expression: '私は行く。', reading: 'わたし は いく' }))).toBe('私は行く。');
+  });
+});
 
 describe('montar frases', () => {
   it('lê as peças dos campos da nota', () => {
@@ -101,9 +111,9 @@ describe('modesFor', () => {
   };
 
   it('oferece só o que o conteúdo permite', () => {
-    expect(modes({})).toEqual(['recognition', 'recall', 'writing', 'speaking']);
-    expect(modes({ expression: 'あ', reading: 'a' })).toEqual(['recognition', 'recall', 'writing']);
+    expect(modes({})).toEqual(['recognition', 'recall', 'writing', 'speaking', 'listening']);
+    expect(modes({ expression: 'あ', reading: 'a' })).toEqual(['recognition', 'recall', 'writing', 'listening']);
     expect(modes({ expression: '〜ながら', reading: 'ながら' })).toEqual(['recognition', 'recall']);
-    expect(modes({ expression: '朝パンを食べます', extra })).toEqual(['recognition', 'recall', 'speaking', 'building']);
+    expect(modes({ expression: '朝パンを食べます', extra })).toEqual(['recognition', 'recall', 'speaking', 'building', 'listening']);
   });
 });

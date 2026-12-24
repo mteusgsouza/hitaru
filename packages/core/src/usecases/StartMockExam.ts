@@ -1,4 +1,5 @@
 import type { CatalogDeckSummary, CatalogReader } from '../catalog/CatalogGateway';
+import type { SpeechSynthesizer } from '../exercises/SpeechSynthesizer';
 import { buildQuestions } from '../jlpt/buildQuestions';
 import { examDuration, type MockExam } from '../jlpt/MockExam';
 import type { JlptLevel } from '../profile/Goal';
@@ -11,12 +12,13 @@ export async function examDecks(catalog: CatalogReader, level: JlptLevel): Promi
 }
 
 export class StartMockExam {
-  constructor(private readonly deps: { catalog: CatalogReader; random?: () => number }) {}
+  constructor(private readonly deps: { catalog: CatalogReader; voice: SpeechSynthesizer; random?: () => number }) {}
 
   async execute(level: JlptLevel): Promise<MockExam> {
-    const { catalog, random = Math.random } = this.deps;
+    const { catalog, voice, random = Math.random } = this.deps;
     const decks = await examDecks(catalog, level);
-    const questions = buildQuestions(await Promise.all(decks.map((d) => catalog.download(d.id))), random);
+    const [audio, ...packages] = await Promise.all([voice.isAvailable(), ...decks.map((d) => catalog.download(d.id))]);
+    const questions = buildQuestions(packages, random, audio);
     if (questions.length === 0) throw new DomainError('no_questions', `Ainda não há questões de ${level}.`);
     return { level, questions, durationMs: examDuration(questions) };
   }

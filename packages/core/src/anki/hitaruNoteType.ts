@@ -14,6 +14,9 @@ const OTHER = 'other';
 /** Campo que diz se a nota tem o card daquele modo: sem ele o Anki criaria os que faltam. */
 const marker = (mode: CardTemplate) => `use_${mode}`;
 
+/** Modo criado depois: um tipo de nota já exportado sem ele continua sendo o nosso. */
+const LATER_MODES: CardTemplate[] = ['listening'];
+
 const FIELDS: string[] = [...BASIC, ...EXTRA, OTHER, ...CARD_TEMPLATES.map(marker)];
 
 const FRONTS: Record<CardTemplate, string> = {
@@ -21,6 +24,7 @@ const FRONTS: Record<CardTemplate, string> = {
   recall: '{{meaning}}',
   writing: '<div class="hint">✍</div>{{meaning}}<br>{{reading}}',
   speaking: '<div class="hint">🗣</div>{{meaning}}',
+  listening: '{{tts ja_JP:expression}}',
   building: '{{meaning}}<div class="jp hint">{{segments}} {{distractors}}</div>',
 };
 
@@ -44,8 +48,10 @@ export const hitaruNoteType: AnkiNoteType = {
   css: '.card{font-family:sans-serif;font-size:20px;text-align:center}.jp{font-size:36px}.hint{font-size:20px;opacity:.7}',
 };
 
+const OWN_FIELDS = FIELDS.filter((f) => !LATER_MODES.map(marker).includes(f));
+
 /** Pelos campos, e não pelo id: o Anki troca o id quando já existe outro igual. */
-export const isHitaruNoteType = (type: AnkiNoteType) => FIELDS.every((f) => type.fields.includes(f));
+export const isHitaruNoteType = (type: AnkiNoteType) => OWN_FIELDS.every((f) => type.fields.includes(f));
 
 export const ordOfMode = (mode: CardTemplate, type: AnkiNoteType = hitaruNoteType) =>
   type.templates.findIndex((t) => t.name === mode);

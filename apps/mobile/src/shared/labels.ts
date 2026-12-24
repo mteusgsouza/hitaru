@@ -6,6 +6,7 @@ export const MODE_LABELS: Record<CardTemplate, string> = {
   writing: 'Escrever',
   speaking: 'Falar',
   building: 'Montar',
+  listening: 'Ouvir',
 };
 
 export const MODE_DESCRIPTIONS: Record<CardTemplate, string> = {
@@ -14,6 +15,7 @@ export const MODE_DESCRIPTIONS: Record<CardTemplate, string> = {
   writing: 'Desenhar com ordem de traços',
   speaking: 'Dizer a resposta em japonês',
   building: 'Formar a frase com peças',
+  listening: 'Entender só de ouvido',
 };
 
 export const CATEGORY_GLYPHS: Record<DeckCategory, string> = {

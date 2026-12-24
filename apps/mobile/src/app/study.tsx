@@ -6,6 +6,7 @@ import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
 import { useServices } from '@/di/ServicesProvider';
 import { BuildingExercise } from '@/features/building/BuildingExercise';
+import { ListeningExercise } from '@/features/listening/ListeningExercise';
 import { SpeakingExercise } from '@/features/speaking/SpeakingExercise';
 import type { ExerciseProps } from '@/features/study/exercise';
 import { FlashcardExercise } from '@/features/study/FlashcardExercise';
@@ -21,6 +22,7 @@ const EXERCISES: Record<CardTemplate, ComponentType<ExerciseProps>> = {
   writing: WritingExercise,
   speaking: SpeakingExercise,
   building: BuildingExercise,
+  listening: ListeningExercise,
 };
 
 export default function StudyScreen() {

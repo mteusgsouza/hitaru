@@ -12,4 +12,5 @@ export const QUESTION_LABELS: Record<QuestionKind, string> = {
   'meaning-of': 'O que significa?',
   'fill-blank': 'O que completa a frase?',
   'translation-of': 'Qual é o sentido da frase?',
+  'heard-meaning': 'O que foi dito?',
 };

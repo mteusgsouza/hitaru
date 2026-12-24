@@ -1,5 +1,5 @@
 import { sentenceOf, StartMockExam, supportsMode } from '@hitaru/core';
-import { FakeCatalog } from '@hitaru/core/testing';
+import { FakeCatalog, FakeVoice } from '@hitaru/core/testing';
 import { bundledHandwriting } from '@hitaru/handwriting';
 import { seedCatalog } from './catalog';
 
@@ -20,8 +20,8 @@ describe('catálogo de desenvolvimento', () => {
     }
   });
 
-  it('o simulado N5 tem as três seções', async () => {
-    const exam = await new StartMockExam({ catalog: new FakeCatalog(catalog) }).execute('N5');
-    expect(exam.questions).toHaveLength(24);
+  it('o simulado N5 tem as quatro seções', async () => {
+    const exam = await new StartMockExam({ catalog: new FakeCatalog(catalog), voice: new FakeVoice() }).execute('N5');
+    expect(exam.questions).toHaveLength(30);
   });
 });

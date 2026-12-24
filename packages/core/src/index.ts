@@ -46,6 +46,7 @@ export { isDueInSeconds } from './anki/schedule';
 
 export type * from './exercises/HandwritingLibrary';
 export type * from './exercises/SpeechRecognizer';
+export * from './exercises/SpeechSynthesizer';
 export * from './exercises/matchesAnswer';
 export * from './exercises/buildSentence';
 export * from './exercises/exerciseRating';

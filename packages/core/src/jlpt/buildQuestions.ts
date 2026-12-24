@@ -1,13 +1,14 @@
 import type { Note } from '../cards/Note';
 import type { DeckPackage } from '../catalog/CatalogGateway';
 import { sentenceOf, shuffle } from '../exercises/buildSentence';
+import { spokenText } from '../exercises/SpeechSynthesizer';
 import { BLANK, EXAM_SECTIONS, type ExamQuestion, type ExamSection } from './MockExam';
 
 type Random = () => number;
 
 const OPTIONS = 4;
 /** Questões por seção, no máximo. */
-const LIMITS: Record<ExamSection, number> = { language: 12, grammar: 6, reading: 6 };
+const LIMITS: Record<ExamSection, number> = { language: 12, grammar: 6, reading: 6, listening: 6 };
 
 /**
  * Partículas erradas para cada lacuna. Ficam de fora as que também caberiam na frase
@@ -79,17 +80,29 @@ function readingDrafts(notes: Note[], random: Random): Draft[] {
   });
 }
 
+/** Palavras e frases só ouvidas; as alternativas são do mesmo tipo, para o tamanho não entregar a certa. */
+function listeningDrafts(notes: Note[], random: Random): Draft[] {
+  const meanings = notes.map((n) => n.fields.meaning);
+  return notes.filter((n) => !/^[〜～]/.test(n.fields.expression)).map(({ fields }): Draft => {
+    const wrong = wrongFrom(meanings, fields.meaning, random);
+    const [source, prompt, right] = [fields.expression, spokenText(fields), fields.meaning];
+    return { section: 'listening', kind: 'heard-meaning', source, prompt, support: null, right, wrong };
+  });
+}
+
 function finish({ section, kind, prompt, support, right, wrong }: Draft, random: Random): ExamQuestion {
   const options = shuffle([right, ...wrong], random);
   return { section, kind, prompt, support, options, answer: options.indexOf(right) };
 }
 
-/** Monta as questões de um nível com o conteúdo dos decks oficiais dele. */
-export function buildQuestions(packages: DeckPackage[], random: Random): ExamQuestion[] {
+/** Monta as questões de um nível com o conteúdo dos decks oficiais dele. `audio`: há voz para a audição? */
+export function buildQuestions(packages: DeckPackage[], random: Random, audio: boolean): ExamQuestion[] {
   const drafts = packages.flatMap(({ deck, notes }) => {
     const language = deck.category === 'kanji' || deck.category === 'vocabulary';
     const main = language ? vocabularyDrafts(notes, random) : deck.category === 'grammar' ? grammarDrafts(notes, random) : [];
-    return [...main, ...readingDrafts(notes, random)];
+    // Um kanji solto tem várias leituras: ouvir uma delas não diz qual é ele.
+    const heard = audio && deck.category !== 'kanji' ? listeningDrafts(notes, random) : [];
+    return [...main, ...readingDrafts(notes, random), ...heard];
   });
   const complete = shuffle(drafts.filter((d) => d.wrong.length === OPTIONS - 1), random);
   const used = new Set<string>();

@@ -27,7 +27,7 @@ function aPackage(overrides: Partial<DeckPackage['deck']> = {}): DeckPackage {
   const deck = { ...base, limits: { ...DEFAULT_LIMITS, newPerDay: 99 }, ...overrides };
   const [first, second] = [aNote(deck.id, 1, '駅'), aNote(deck.id, 2, '水')];
   first.fields.extra = { example: '駅はどこですか。' };
-  return { deck, notes: [first, second], templates: ['recognition', 'recall'] };
+  return { deck, notes: [first, second], templates: ['recognition', 'recall', 'listening'] };
 }
 
 const withNote = (change: object): DeckPackage => {
@@ -43,7 +43,7 @@ describe('publicar e baixar', () => {
       decks: [{ id, title: 'Viagem', description: '', category: 'vocabulary', official: false, authorName: 'Yuki', cardCount: 2, version: 1 }],
     });
     const pkg = await as(null).download(id);
-    expect(pkg).toMatchObject({ authorName: 'Yuki', templates: ['recognition', 'recall'] });
+    expect(pkg).toMatchObject({ authorName: 'Yuki', templates: ['recognition', 'recall', 'listening'] });
     expect(pkg.deck).toMatchObject({ ownerId: ana, visibility: 'public', origin: { kind: 'original' }, limits: DEFAULT_LIMITS });
     expect(pkg.notes.map((n) => n.fields)).toEqual(aPackage().notes.map((n) => n.fields));
   });

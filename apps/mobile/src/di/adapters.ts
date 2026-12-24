@@ -16,6 +16,7 @@ import type {
   HandwritingLibrary,
   MockExamRepository,
   SpeechRecognizer,
+  SpeechSynthesizer,
   GoalRepository,
   LearnerProfileRepository,
   DeckRepository,
@@ -45,6 +46,7 @@ export interface Adapters {
   exams: MockExamRepository;
   handwriting: HandwritingLibrary;
   speech: SpeechRecognizer;
+  voice: SpeechSynthesizer;
   dictionary: Dictionary;
   corrector: SentenceCorrector;
   catalog: CatalogGateway;

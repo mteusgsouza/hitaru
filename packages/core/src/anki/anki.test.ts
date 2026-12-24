@@ -5,7 +5,7 @@ import type { CardId, DeckId, NoteId } from '../shared/ids';
 import { ANKI_NOW, anAnkiCard, anAnkiReview, vocabType } from '../testing';
 import { ankiDay, dateOfAnkiDay } from './days';
 import { guessMapping } from './fieldMapping';
-import { hitaruNoteType } from './hitaruNoteType';
+import { hitaruNoteType, isHitaruNoteType, ordOfMode } from './hitaruNoteType';
 import { logsFromAnki, reviewsFromLogs, unknownReviews } from './reviews';
 import { ankiFromSrs, memoryFromSm2, srsFromAnki } from './schedule';
 import { modesOfTemplates } from './templateModes';
@@ -52,7 +52,18 @@ describe('modelos de card → modos', () => {
     const twice = { ...vocabType, templates: [vocabType.templates[0]!, vocabType.templates[0]!] };
     expect(modesOfTemplates(twice, mapping)).toEqual(['recognition', null]);
     expect(modesOfTemplates({ ...vocabType, cloze: true }, mapping)).toEqual(['recognition']);
-    expect(modesOfTemplates(hitaruNoteType, mapping)).toEqual(['recognition', 'recall', 'writing', 'speaking', 'building']);
+    expect(modesOfTemplates(hitaruNoteType, mapping)).toEqual(['recognition', 'recall', 'writing', 'speaking', 'building', 'listening']);
+  });
+
+  it('um arquivo exportado antes do modo Ouvir continua sendo do Hitaru', () => {
+    const older = {
+      ...hitaruNoteType,
+      fields: hitaruNoteType.fields.filter((f) => f !== 'use_listening'),
+      templates: hitaruNoteType.templates.filter((t) => t.name !== 'listening'),
+    };
+    expect(isHitaruNoteType(older)).toBe(true);
+    expect(ordOfMode('listening', older)).toBe(-1);
+    expect(isHitaruNoteType(vocabType)).toBe(false);
   });
 });
 

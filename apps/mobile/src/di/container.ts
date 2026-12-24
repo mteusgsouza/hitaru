@@ -94,6 +94,7 @@ export function createServices(adapters: Adapters, clock: Clock = systemClock) {
     scheduler: adapters.scheduler,
     handwriting: adapters.handwriting,
     speech: adapters.speech,
+    voice: adapters.voice,
     dictionary: adapters.dictionary,
     ids: adapters.ids,
     clock,

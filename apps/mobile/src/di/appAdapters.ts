@@ -14,6 +14,7 @@ import { fileExchange } from './fileExchange';
 import { createReminderScheduler } from './reminders';
 import { seedCatalog } from './seed/catalog';
 import { createSpeechRecognizer } from './speechRecognizer';
+import { createSpeechSynthesizer } from './speechSynthesizer';
 
 async function build(): Promise<Adapters> {
   const cloud = createCloud();
@@ -26,6 +27,7 @@ async function build(): Promise<Adapters> {
     reminders: createReminderScheduler(),
     handwriting: bundledHandwriting,
     speech: await createSpeechRecognizer(),
+    voice: createSpeechSynthesizer(),
     ankiCodec: createAnkiCodec(openExpoSqlite),
     ankiClient: createAnkiClient(),
     files: fileExchange,

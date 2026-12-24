@@ -1,6 +1,8 @@
 import type { ExamQuestion } from '@hitaru/core';
 import { Surface, Text, makeStyles } from '@hitaru/ui';
 import { Pressable } from 'react-native';
+import { useVoice } from '@/features/listening/useVoice';
+import { VoiceControls } from '@/features/listening/VoiceControls';
 import { QUESTION_LABELS, SECTION_LABELS } from '@/shared/jlptLabels';
 
 interface QuestionViewProps {
@@ -19,9 +21,13 @@ export function QuestionView({ question, selected, onChoose }: QuestionViewProps
         {jp} · {pt}
       </Text>
       <Surface padding={24} style={styles.prompt}>
-        <Text variant="glyph" style={styles.center}>
-          {question.prompt}
-        </Text>
+        {question.kind === 'heard-meaning' ? (
+          <HeardPrompt key={question.prompt} text={question.prompt} />
+        ) : (
+          <Text variant="glyph" style={styles.center}>
+            {question.prompt}
+          </Text>
+        )}
         {question.support ? (
           <Text color="textMuted" style={styles.center}>
             {question.support}
@@ -47,6 +53,10 @@ export function QuestionView({ question, selected, onChoose }: QuestionViewProps
       ))}
     </>
   );
+}
+
+function HeardPrompt({ text }: { text: string }) {
+  return <VoiceControls voice={useVoice(text, true)} />;
 }
 
 const useStyles = makeStyles((t) => ({

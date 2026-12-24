@@ -48,7 +48,7 @@ beforeEach(() => void (ctx = makeTestContext([kanji, phrases])));
 const overviews = () => new GetDeckOverviews(ctx);
 const dashboard = () =>
   new GetJlptDashboard({ ...ctx, estimate: new EstimateJlptReadiness(ctx), overviews: overviews() });
-const start = () => new StartMockExam({ catalog: ctx.catalog, random: () => 0.4 }).execute('N5');
+const start = () => new StartMockExam({ catalog: ctx.catalog, voice: ctx.voice, random: () => 0.4 }).execute('N5');
 
 describe('prontidão por seção', () => {
   it('junta vocabulário e kanji e acha o ponto fraco', () => {
@@ -92,6 +92,17 @@ describe('simulado', () => {
     expect(await ctx.exams.findByLevel('N5')).toHaveLength(1);
   });
 
+  it('sem voz em japonês não há audição; com ela, o texto ouvido não repete outra questão', async () => {
+    const few = { ...phrases, notes: phrases.notes.slice(0, 5) };
+    const more = { ...phrases, deck: { ...phrases.deck, id: 'mais' as DeckId }, notes: phrases.notes.map((n, i) => ({ ...n, fields: { ...n.fields, expression: `犬${i}がいます。`, meaning: `cão ${i}`, extra: {} } })) };
+    ctx = makeTestContext([few, more]);
+    const heard = (await start()).questions.filter((q) => q.section === 'listening');
+    expect(heard.length).toBeGreaterThan(0);
+    expect(heard.every((q) => q.kind === 'heard-meaning' && q.options.length === 4)).toBe(true);
+    ctx.voice.available = false;
+    expect((await start()).questions.some((q) => q.section === 'listening')).toBe(false);
+  });
+
   it('avisa quando o nível não tem questões', async () => {
     await expect(new StartMockExam(ctx).execute('N1')).rejects.toThrow('N1');
   });
@@ -120,7 +131,7 @@ describe('AddStudyMode', () => {
 
   it('acrescenta o modo uma vez só, sem mexer nos outros cards', async () => {
     await new AddCatalogDeck(ctx).execute(kanjiId);
-    expect(await detail()).toMatchObject({ templates: ['recognition'], available: ['recognition', 'recall', 'writing', 'speaking'] });
+    expect(await detail()).toMatchObject({ templates: ['recognition'], available: ['recognition', 'recall', 'writing', 'speaking', 'listening'] });
     const before = await ctx.cards.findByDeck(kanjiId);
     await new AddStudyMode(ctx).execute(kanjiId, 'writing');
     await new AddStudyMode(ctx).execute(kanjiId, 'writing');
