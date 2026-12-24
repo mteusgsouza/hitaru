@@ -5,6 +5,7 @@ import { BackHeader } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
 import { AnkiSection } from '@/features/anki/AnkiSection';
+import { CommunitySection } from '@/features/community/CommunitySection';
 import { DeckActions } from '@/features/deck/DeckActions';
 import { ModePicker, MoreModes, NewCardLimit, SessionMode } from '@/features/deck/DeckModes';
 import { DeckStats, DeckTitle } from '@/features/deck/DeckSummary';
@@ -26,6 +27,7 @@ export default function DeckScreen() {
           <Modes state={state} />
           <DeckStats detail={detail} />
           {detail.overview ? <AnkiSection deckId={detail.deck.id} onSynced={state.reload} /> : null}
+          <CommunitySection deck={detail.deck} />
         </>
       ) : null}
     </Screen>

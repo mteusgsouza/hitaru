@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite';
 import { readdirSync, readFileSync } from 'node:fs';
-import type { RpcClient } from '../SupabaseSync';
+import type { RpcClient } from '../rpc';
 
 const MIGRATIONS = new URL('../../../../supabase/migrations/', import.meta.url);
 

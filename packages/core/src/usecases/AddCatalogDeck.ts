@@ -1,4 +1,4 @@
-import type { CatalogGateway } from '../catalog/CatalogGateway';
+import type { CatalogReader } from '../catalog/CatalogGateway';
 import type { CardTemplate } from '../cards/Card';
 import type { Deck } from '../decks/Deck';
 import type { DeckRepository } from '../decks/DeckRepository';
@@ -10,7 +10,7 @@ import type { UnitOfWork } from '../shared/UnitOfWork';
 import { buildCards } from './buildCards';
 
 export interface AddCatalogDeckDeps {
-  catalog: CatalogGateway;
+  catalog: CatalogReader;
   decks: DeckRepository;
   unitOfWork: UnitOfWork;
   handwriting: HandwritingLibrary;

@@ -65,10 +65,10 @@ describe('sessão e resumo do dia', () => {
 
   it('busca no catálogo e marca os adicionados', async () => {
     const search = new SearchCatalog(ctx);
-    expect(await search.execute({ text: 'n5' })).toMatchObject([{ added: false }]);
-    expect(await search.execute({ category: 'kana' })).toEqual([]);
+    expect(await search.execute({ text: 'n5' })).toMatchObject({ results: [{ added: false }] });
+    expect(await search.execute({ category: 'kana' })).toMatchObject({ results: [] });
     await add();
-    expect(await search.execute()).toMatchObject([{ added: true }]);
+    expect(await search.execute()).toMatchObject({ results: [{ added: true }] });
   });
 
   it('cria minha versão direto do catálogo sem adicionar o original', async () => {

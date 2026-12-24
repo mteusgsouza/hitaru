@@ -21,6 +21,9 @@ import {
   GetStudySession,
   GetTodaySummary,
   PublishDeck,
+  UnpublishDeck,
+  GetPublishPreview,
+  ReportDeck,
   ScheduleTrainingReminders,
   SearchCatalog,
   SetNewCardScope,
@@ -43,6 +46,7 @@ import {
   type Cloud,
   type SyncStore,
   type AnkiClient,
+  type AnkiLinkRepository,
   type AnkiPackageCodec,
   type FileExchange,
   type CardRepository,
@@ -89,6 +93,7 @@ export interface Adapters {
   corrector: SentenceCorrector;
   catalog: CatalogGateway;
   reminders: ReminderScheduler;
+  anki: AnkiLinkRepository;
   ankiCodec: AnkiPackageCodec;
   /** null = não há Anki para sincronizar neste aparelho. */
   ankiClient: AnkiClient | null;
@@ -115,6 +120,7 @@ export function createServices(adapters: Adapters, clock: Clock = systemClock) {
     ...jlptServices(deps, overviews),
     ...ankiServices(deps),
     ...accountServices(deps),
+    ...communityServices(deps),
     getWeeklyChallenge,
     submitChallengeSentence: new SubmitChallengeSentence({ ...deps, challenge: getWeeklyChallenge }),
     addCatalogDeck: new AddCatalogDeck(deps),
@@ -123,7 +129,6 @@ export function createServices(adapters: Adapters, clock: Clock = systemClock) {
     getStudyQueue: new GetStudyQueue(deps),
     getStudySession: new GetStudySession(deps),
     answerCard: new AnswerCard(deps),
-    publishDeck: new PublishDeck(deps),
     scheduleTraining: new ScheduleTrainingReminders(deps),
     searchCatalog: new SearchCatalog(deps),
     setNewCardScope: new SetNewCardScope(deps),
@@ -180,6 +185,15 @@ function ankiServices(deps: Adapters & { clock: Clock }) {
     /** Com qual Anki este aparelho sincroniza. */
     ankiApp: deps.ankiClient?.app ?? null,
     files: deps.files,
+  };
+}
+
+function communityServices(deps: Adapters & { clock: Clock }) {
+  return {
+    getPublishPreview: new GetPublishPreview(deps),
+    publishDeck: new PublishDeck(deps),
+    unpublishDeck: new UnpublishDeck(deps),
+    reportDeck: new ReportDeck(deps),
   };
 }
 

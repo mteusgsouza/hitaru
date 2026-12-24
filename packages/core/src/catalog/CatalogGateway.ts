@@ -20,6 +20,8 @@ export interface DeckPackage {
   deck: Deck;
   notes: Note[];
   templates: CardTemplate[];
+  /** Quem publicou; ausente nos decks oficiais. */
+  authorName?: string | null;
 }
 
 export interface CatalogQuery {
@@ -30,9 +32,34 @@ export interface CatalogQuery {
   officialOnly?: boolean;
 }
 
-/** Porta para o catálogo remoto (decks oficiais e da comunidade). */
-export interface CatalogGateway {
-  search(query: CatalogQuery): Promise<CatalogDeckSummary[]>;
+export interface CatalogPage {
+  decks: CatalogDeckSummary[];
+  /** false = o servidor não respondeu: faltam os decks da comunidade. */
+  complete: boolean;
+}
+
+export const REPORT_REASONS = ['copyright', 'offensive', 'incorrect', 'spam'] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+export interface DeckReport {
+  deckId: DeckId;
+  reason: ReportReason;
+  details: string;
+}
+
+/** O que basta para explorar e baixar. */
+export interface CatalogReader {
+  search(query: CatalogQuery): Promise<CatalogPage>;
   download(id: DeckId): Promise<DeckPackage>;
-  publish(pkg: DeckPackage): Promise<void>;
+}
+
+/** Porta para o catálogo (decks oficiais e da comunidade). Publicar e denunciar exigem conta. */
+export interface CatalogGateway extends CatalogReader {
+  /** Devolve a versão publicada: quem conta é o servidor. */
+  publish(pkg: DeckPackage, authorName: string): Promise<number>;
+  /** Tira o deck do catálogo; quem já o adicionou continua com ele. */
+  unpublish(id: DeckId): Promise<void>;
+  report(report: DeckReport): Promise<void>;
+  /** O nome com que a conta publica; null = ainda não publicou. */
+  authorName(): Promise<string | null>;
 }

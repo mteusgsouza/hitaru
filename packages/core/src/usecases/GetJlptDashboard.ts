@@ -1,4 +1,4 @@
-import type { CatalogGateway } from '../catalog/CatalogGateway';
+import type { CatalogReader } from '../catalog/CatalogGateway';
 import { buildDailyPlan, JLPT_MODE, type PlanStep } from '../jlpt/dailyPlan';
 import type { MockExamRepository, MockExamResult } from '../jlpt/MockExam';
 import { sectionReadiness, weakestSection, type JlptSection, type SectionReadiness } from '../jlpt/sections';
@@ -29,7 +29,7 @@ export interface GetJlptDashboardDeps {
   overviews: GetDeckOverviews;
   goals: GoalRepository;
   exams: MockExamRepository;
-  catalog: CatalogGateway;
+  catalog: CatalogReader;
   clock: Clock;
 }
 

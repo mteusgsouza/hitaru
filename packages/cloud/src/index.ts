@@ -1,2 +1,2 @@
-export { createSupabaseCloud, type SupabaseConfig } from './createSupabaseCloud';
+export { createSupabaseCloud, type SupabaseCloud, type SupabaseConfig } from './createSupabaseCloud';
 export type { SessionStorage } from './createSupabaseCloud';

@@ -2,7 +2,7 @@
   "name": "@hitaru/cloud",
   "version": "0.0.0",
   "private": true,
-  "description": "Conta e sync: adaptadores Supabase das portas AuthGateway e SyncGateway.",
+  "description": "Conta, sync e catálogo: adaptadores Supabase das portas AuthGateway, SyncGateway e CatalogGateway.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"

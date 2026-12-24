@@ -1,4 +1,4 @@
-import type { DeckCategory } from '@hitaru/core';
+import type { CatalogResult, DeckCategory, DeckId } from '@hitaru/core';
 import { Chip, EmptyState, Text, TextField, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
 import { SectionHeader } from '@/components/Headers';
@@ -12,7 +12,7 @@ import { CATEGORY_LABELS } from '@/shared/labels';
 const FILTERS: (DeckCategory | null)[] = [null, 'kana', 'kanji', 'vocabulary', 'grammar'];
 
 export default function ExploreScreen() {
-  const { text, setText, category, setCategory, results, error, add } = useCatalogSearch();
+  const { text, setText, category, setCategory, results, partial, error, add } = useCatalogSearch();
   const styles = useStyles();
   const featured = !text && !category ? results?.find((r) => r.category === 'kana') : undefined;
 
@@ -35,12 +35,31 @@ export default function ExploreScreen() {
       {error ? <Text color="accent">{error}</Text> : null}
       {featured ? <FeaturedDeck result={featured} /> : null}
       <SectionHeader title="Decks" />
-      {results === null ? <ScreenStatus /> : null}
-      {results?.length === 0 ? (
+      <Results results={results} partial={partial} onAdd={add} />
+    </Screen>
+  );
+}
+
+interface ResultsProps {
+  results: CatalogResult[] | null;
+  partial: boolean;
+  onAdd: (id: DeckId) => void;
+}
+
+function Results({ results, partial, onAdd }: ResultsProps) {
+  if (results === null) return <ScreenStatus />;
+  return (
+    <>
+      {partial ? (
+        <Text variant="caption" color="textMuted">
+          Sem acesso aos decks da comunidade agora. Estes já vêm no app.
+        </Text>
+      ) : null}
+      {results.length === 0 ? (
         <EmptyState glyph="無" title="Nada encontrado" message="Tente outra busca ou categoria." />
       ) : null}
-      {results?.map((result) => <CatalogRow key={result.id} result={result} onAdd={() => add(result.id)} />)}
-    </Screen>
+      {results.map((result) => <CatalogRow key={result.id} result={result} onAdd={() => onAdd(result.id)} />)}
+    </>
   );
 }
 

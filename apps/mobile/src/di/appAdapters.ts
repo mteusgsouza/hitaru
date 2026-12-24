@@ -1,6 +1,7 @@
 import { createAnkiCodec } from '@hitaru/anki-io';
 import { openExpoSqlite } from '@hitaru/anki-io/expo';
-import { FakeCatalog, FakeDictionary, FakeReminderScheduler, FakeSentenceCorrector } from '@hitaru/core/testing';
+import { BundledCatalog, LayeredCatalog } from '@hitaru/core';
+import { FakeDictionary, FakeReminderScheduler, FakeSentenceCorrector } from '@hitaru/core/testing';
 import { createSqliteRepositories } from '@hitaru/db';
 import { openExpoDatabase } from '@hitaru/db/expo';
 import { bundledHandwriting } from '@hitaru/handwriting';
@@ -14,20 +15,20 @@ import { seedCatalog } from './seed/catalog';
 import { createSpeechRecognizer } from './speechRecognizer';
 
 async function build(): Promise<Adapters> {
+  const cloud = createCloud();
   return {
     ...(await createSqliteRepositories(await openExpoDatabase())),
-    // Provisórios, em memória, até o catálogo remoto (08b) e as notificações (08c) existirem.
-    // Dicionário (JMdict) e correção de frases (IA) ainda não têm adaptador real.
+    // Provisórios, em memória: notificações (08c), dicionário (JMdict) e correção de frases (IA).
     dictionary: new FakeDictionary(),
     corrector: new FakeSentenceCorrector(),
-    catalog: new FakeCatalog(seedCatalog()),
+    catalog: new LayeredCatalog(new BundledCatalog(seedCatalog()), cloud?.catalog ?? null),
     reminders: new FakeReminderScheduler(),
     handwriting: bundledHandwriting,
     speech: await createSpeechRecognizer(),
     ankiCodec: createAnkiCodec(openExpoSqlite),
     ankiClient: createAnkiClient(),
     files: fileExchange,
-    cloud: createCloud(),
+    cloud,
     scheduler: await FsrsScheduler.create(),
     ids: { next: randomUUID },
   };

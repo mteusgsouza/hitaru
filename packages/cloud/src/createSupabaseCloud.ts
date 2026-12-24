@@ -1,6 +1,7 @@
-import type { Cloud } from '@hitaru/core';
+import type { CatalogGateway, Cloud } from '@hitaru/core';
 import { createClient } from '@supabase/supabase-js';
 import { SupabaseAuth } from './SupabaseAuth';
+import { SupabaseCatalog } from './SupabaseCatalog';
 import { SupabaseSync } from './SupabaseSync';
 
 /** Onde a sessão fica guardada entre aberturas do app. */
@@ -17,7 +18,9 @@ export interface SupabaseConfig {
   storage: SessionStorage;
 }
 
-export function createSupabaseCloud({ url, publishableKey, storage }: SupabaseConfig): Cloud {
+export type SupabaseCloud = Cloud & { catalog: CatalogGateway };
+
+export function createSupabaseCloud({ url, publishableKey, storage }: SupabaseConfig): SupabaseCloud {
   const client = createClient(url, publishableKey, {
     auth: {
       storage,
@@ -28,5 +31,5 @@ export function createSupabaseCloud({ url, publishableKey, storage }: SupabaseCo
       detectSessionInUrl: false,
     },
   });
-  return { auth: new SupabaseAuth(client.auth), sync: new SupabaseSync(client) };
+  return { auth: new SupabaseAuth(client.auth), sync: new SupabaseSync(client), catalog: new SupabaseCatalog(client) };
 }

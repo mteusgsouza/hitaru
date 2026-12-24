@@ -5,6 +5,7 @@ import { canEdit, type Deck } from '../decks/Deck';
 import { createOriginalDeck } from '../decks/deckFactory';
 import type { DeckRepository } from '../decks/DeckRepository';
 import type { HandwritingLibrary } from '../exercises/HandwritingLibrary';
+import { IMMERSION_TAG } from '../catalog/publishable';
 import type { CapturedPhrase } from '../immersion/CapturedPhrase';
 import type { ImmersionRepository, PhraseRepository } from '../immersion/repositories';
 import { templatesOf } from '../progress/DeckOverview';
@@ -84,7 +85,7 @@ export class CreateDeckFromEntry {
       title: entry.title,
       description: 'Frases capturadas no diário.',
       category: 'vocabulary',
-      tags: ['imersão'],
+      tags: [IMMERSION_TAG],
       now: this.deps.clock.now(),
     });
     return { deck, templates: NEW_DECK_TEMPLATES };
@@ -96,7 +97,7 @@ export class CreateDeckFromEntry {
       deckId,
       guid: this.deps.ids.next(),
       fields: { expression: phrase.text, reading: phrase.reading, meaning: phrase.meaning, extra: {} },
-      tags: ['imersão'],
+      tags: [IMMERSION_TAG],
     };
   }
 }

@@ -1,6 +1,7 @@
 import type { DeckDetail } from '@hitaru/core';
 import { KanjiTile, ProgressBar, Surface, Text, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
+import { isCommunityDeck } from '@/di/currentUser';
 import { percent, plural } from '@/shared/format';
 import { CATEGORY_GLYPHS, CATEGORY_LABELS } from '@/shared/labels';
 
@@ -9,8 +10,9 @@ const ORIGIN_LABELS = { official: 'OFICIAL', original: 'MEU DECK', imported: 'DO
 
 export function DeckTitle({ detail }: { detail: DeckDetail }) {
   const styles = useStyles();
-  const { deck, noteCount } = detail;
-  const origin = ORIGIN_LABELS[deck.origin.kind];
+  const { deck, noteCount, authorName } = detail;
+  const origin = isCommunityDeck(deck) ? 'COMUNIDADE' : ORIGIN_LABELS[deck.origin.kind];
+  const facts = [plural(noteCount, 'item', 'itens'), authorName && `por ${authorName}`, deck.description];
   return (
     <View style={styles.title}>
       <KanjiTile glyph={CATEGORY_GLYPHS[deck.category]} size={84} />
@@ -22,7 +24,7 @@ export function DeckTitle({ detail }: { detail: DeckDetail }) {
           {deck.title}
         </Text>
         <Text variant="caption" color="textMuted">
-          {plural(noteCount, 'item', 'itens')} · {deck.description}
+          {facts.filter(Boolean).join(' · ')}
         </Text>
       </View>
     </View>

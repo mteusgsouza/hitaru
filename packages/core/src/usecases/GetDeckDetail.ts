@@ -1,7 +1,7 @@
 import type { CardTemplate } from '../cards/Card';
 import type { NoteRepository } from '../cards/CardRepository';
 import type { Note } from '../cards/Note';
-import type { CatalogGateway } from '../catalog/CatalogGateway';
+import type { CatalogReader } from '../catalog/CatalogGateway';
 import type { Deck } from '../decks/Deck';
 import type { DeckRepository } from '../decks/DeckRepository';
 import type { HandwritingLibrary } from '../exercises/HandwritingLibrary';
@@ -20,6 +20,8 @@ export interface DeckDetail {
   preview: string[];
   /** null = ainda não está no dispositivo. */
   overview: DeckOverview | null;
+  /** Autor de um deck da comunidade, enquanto ele está só no catálogo. */
+  authorName: string | null;
 }
 
 const PREVIEW_SIZE = 5;
@@ -31,7 +33,7 @@ export class GetDeckDetail {
     private readonly deps: {
       decks: DeckRepository;
       notes: NoteRepository;
-      catalog: CatalogGateway;
+      catalog: CatalogReader;
       handwriting: HandwritingLibrary;
       overviews: GetDeckOverviews;
     },
@@ -43,12 +45,12 @@ export class GetDeckDetail {
 
     const notes = await this.deps.notes.findByDeck(deckId);
     const overview = await this.deps.overviews.overview(deck);
-    return { deck, ...this.contentOf(notes), templates: overview.templates, overview };
+    return { deck, ...this.contentOf(notes), templates: overview.templates, overview, authorName: null };
   }
 
   private async fromCatalog(deckId: DeckId): Promise<DeckDetail> {
-    const { deck, notes, templates } = await this.deps.catalog.download(deckId);
-    return { deck, ...this.contentOf(notes), templates, overview: null };
+    const { deck, notes, templates, authorName = null } = await this.deps.catalog.download(deckId);
+    return { deck, ...this.contentOf(notes), templates, overview: null, authorName };
   }
 
   private contentOf(notes: Note[]) {

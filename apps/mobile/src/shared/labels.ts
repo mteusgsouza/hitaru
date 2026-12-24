@@ -1,4 +1,4 @@
-import type { CardTemplate, DeckCategory, Weekday } from '@hitaru/core';
+import type { CardTemplate, DeckCategory, ReportReason, Weekday } from '@hitaru/core';
 
 export const MODE_LABELS: Record<CardTemplate, string> = {
   recognition: 'Reconhecer',
@@ -35,3 +35,10 @@ export const CATEGORY_LABELS: Record<DeckCategory, string> = {
 /** Ordem de exibição da semana: segunda a domingo. */
 export const WEEK_ORDER: Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 export const WEEKDAY_SHORT = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+
+export const REPORT_LABELS: Record<ReportReason, string> = {
+  copyright: 'Copia uma obra',
+  offensive: 'Conteúdo ofensivo',
+  incorrect: 'Conteúdo errado',
+  spam: 'Spam ou propaganda',
+};

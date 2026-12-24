@@ -4,7 +4,7 @@ import { GRAMMAR_ENTRIES, KANJI_ENTRIES, VOCABULARY_ENTRIES } from './content';
 import { KANA_ENTRIES } from './kana';
 import { SENTENCE_ENTRIES } from './sentences';
 
-/** Catálogo oficial de desenvolvimento (o remoto chega na etapa 08). */
+/** Decks oficiais que vêm no app; os da comunidade chegam do servidor. */
 export function seedCatalog(): DeckPackage[] {
   return [
     officialPackage({

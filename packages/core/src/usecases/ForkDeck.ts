@@ -1,7 +1,7 @@
 import { cardIdOf, type Card, type CardTemplate } from '../cards/Card';
 import type { CardRepository, NoteRepository } from '../cards/CardRepository';
 import type { Note } from '../cards/Note';
-import type { CatalogGateway } from '../catalog/CatalogGateway';
+import type { CatalogReader } from '../catalog/CatalogGateway';
 import type { Deck } from '../decks/Deck';
 import { forkOf } from '../decks/deckFactory';
 import type { DeckRepository } from '../decks/DeckRepository';
@@ -13,7 +13,7 @@ import type { UnitOfWork } from '../shared/UnitOfWork';
 import { buildCards } from './buildCards';
 
 export interface ForkDeckDeps {
-  catalog: CatalogGateway;
+  catalog: CatalogReader;
   decks: DeckRepository;
   notes: NoteRepository;
   cards: CardRepository;

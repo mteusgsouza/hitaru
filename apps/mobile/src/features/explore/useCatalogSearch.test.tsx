@@ -15,4 +15,11 @@ describe('useCatalogSearch', () => {
     await act(async () => result.current.add(result.current.results![0]!.id));
     expect(result.current.results?.[0]?.added).toBe(true);
   });
+
+  it('avisa quando faltam os decks da comunidade', async () => {
+    const ctx = newContext();
+    ctx.catalog.search = async () => ({ decks: [], complete: false });
+    const { result } = await renderServiceHook(useCatalogSearch, ctx);
+    await waitFor(() => expect(result.current?.partial).toBe(true));
+  });
 });

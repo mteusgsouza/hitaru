@@ -1,10 +1,9 @@
-import type { CatalogDeckSummary, CatalogGateway, CatalogQuery, DeckPackage } from '../catalog/CatalogGateway';
-import type { Deck } from '../decks/Deck';
+import { BundledCatalog } from '../catalog/BundledCatalog';
+import type { CatalogGateway, DeckPackage, DeckReport } from '../catalog/CatalogGateway';
 import type { Rating } from '../review/Rating';
 import type { SrsScheduler } from '../review/SrsScheduler';
 import type { SrsState } from '../review/SrsState';
 import type { Clock } from '../shared/clock';
-import { NotFoundError } from '../shared/errors';
 import type { DeckId, IdGenerator, TrainingPlanId } from '../shared/ids';
 import type { Reminder, ReminderScheduler } from '../training/ReminderScheduler';
 
@@ -43,39 +42,24 @@ export class FakeScheduler implements SrsScheduler {
   }
 }
 
-function matchesQuery(deck: Deck, { text, category, tag, officialOnly }: CatalogQuery): boolean {
-  const haystack = [deck.title, deck.description, ...deck.tags].join(' ').toLowerCase();
-  return (
-    haystack.includes(text?.trim().toLowerCase() ?? '') &&
-    (!category || deck.category === category) &&
-    (!tag || deck.tags.includes(tag)) &&
-    (!officialOnly || deck.origin.kind === 'official')
-  );
-}
-
-export class FakeCatalog implements CatalogGateway {
+/** O catálogo dos testes: lê pacotes prontos e anota o que foi publicado e denunciado. */
+export class FakeCatalog extends BundledCatalog implements CatalogGateway {
   readonly published: DeckPackage[] = [];
-  constructor(private readonly packages: DeckPackage[] = []) {}
+  readonly withdrawn: DeckId[] = [];
+  readonly reports: DeckReport[] = [];
+  author: string | null = null;
 
-  search = async (query: CatalogQuery = {}): Promise<CatalogDeckSummary[]> =>
-    this.packages.filter((p) => matchesQuery(p.deck, query)).map(({ deck, notes }) => ({
-      id: deck.id,
-      title: deck.title,
-      description: deck.description,
-      category: deck.category,
-      official: deck.origin.kind === 'official',
-      authorName: null,
-      cardCount: notes.length,
-      version: deck.version,
-    }));
+  authorName = async () => this.author;
 
-  download = async (id: DeckId) => {
-    const pkg = this.packages.find((p) => p.deck.id === id);
-    if (!pkg) throw new NotFoundError('Deck do catálogo', id);
-    return { deck: { ...pkg.deck }, notes: pkg.notes.map((n) => ({ ...n })), templates: [...pkg.templates] };
+  publish = async (pkg: DeckPackage, authorName: string) => {
+    this.author = authorName;
+    this.published.push(pkg);
+    return this.published.filter((p) => p.deck.id === pkg.deck.id).length;
   };
 
-  publish = async (pkg: DeckPackage) => void this.published.push(pkg);
+  unpublish = async (id: DeckId) => void this.withdrawn.push(id);
+
+  report = async (report: DeckReport) => void this.reports.push(report);
 }
 
 export class FakeReminderScheduler implements ReminderScheduler {

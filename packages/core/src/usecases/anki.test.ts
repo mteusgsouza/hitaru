@@ -48,7 +48,7 @@ describe('importar do Anki', () => {
     const { ctx, deck } = await importedDeck();
     const copy = await new ForkDeck(ctx).execute({ sourceDeckId: deck.id, userId });
     for (const { id } of [deck, copy]) {
-      const publish = new PublishDeck(ctx).execute({ deckId: id, userId, templates: ['recognition'] });
+      const publish = new PublishDeck(ctx).execute({ deckId: id, userId, authorName: 'Ana' });
       await expect(publish).rejects.toThrow('não podem ser publicados');
     }
   });

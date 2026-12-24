@@ -20,7 +20,7 @@ packages/
   srs-fsrs/          Adaptador da porta SrsScheduler com FSRS-6 (mesmo modelo do Anki)
   handwriting/       Traços (KanjiVG, ver NOTICE.md) e correção da escrita
   db/                Repositórios SQLite (expo-sqlite) e migrações versionadas
-  cloud/             Conta e sync (Supabase); o SQL do servidor fica em supabase/migrations
+  cloud/             Conta, sync e catálogo da comunidade (Supabase); o SQL do servidor fica em supabase/migrations
   ui/                Design system: paleta → tokens semânticos → temas → componentes
 ```
 
@@ -42,8 +42,8 @@ packages/
 | `fork` | usuário | sim | "Criar minha versão" → `ForkDeck` (mantém progresso, novo GUID, `sourceNoteId` aponta pro original) |
 | `original` | usuário | sim | "Novo deck" → `createOriginalDeck` |
 
-Qualquer deck do usuário pode ser compartilhado com `PublishDeck` (`visibility: 'public'`,
-versão incrementada a cada republicação).
+Decks do usuário podem ser compartilhados com `PublishDeck` (`visibility: 'public'`, versão
+incrementada a cada republicação), menos os importados do Anki e as frases do diário.
 
 ### Temas
 
