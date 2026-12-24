@@ -43,6 +43,7 @@ export default function ProfileScreen() {
       {hasAccounts ? <Button title="Conta e sincronização" variant="secondary" onPress={() => router.push('/account')} /> : null}
       <Button title={`Usar tema ${next === 'dark' ? 'escuro' : 'claro'}`} variant="secondary"
         onPress={() => setPreference(next)} />
+      <Button title="Créditos" variant="ghost" onPress={() => router.push('/credits')} />
       {__DEV__ ? <Button title="Ver componentes" variant="ghost" onPress={() => router.push('/_dev')} /> : null}
     </Screen>
   );

@@ -1,6 +1,6 @@
 /* global URL, fetch, console */
 // Baixa do KanjiVG (CC BY-SA 3.0, ver NOTICE.md) os traços de kana, kanji N5 e dos decks oficiais.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const SOURCE = 'https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji';
 const SEED = new URL('../../../apps/mobile/src/di/seed/', import.meta.url);
@@ -13,11 +13,17 @@ const N5 =
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => String.fromCodePoint(from + i));
 const KANA = [...range(0x3041, 0x3093), ...range(0x30a1, 0x30f4), 'ー'];
 
-const seedText = readdirSync(SEED).map((file) => readFileSync(new URL(file, SEED), 'utf8')).join('');
-const seedKanji = seedText.match(/\p{Script=Han}/gu) ?? [];
-const chars = [...new Set([...KANA, ...N5, ...seedKanji])].filter((c) => c !== '々');
+const textOf = (path) => readFileSync(new URL(path, SEED), 'utf8');
+const sources = readdirSync(SEED).filter((file) => file.endsWith('.ts')).map(textOf);
+// Das listas, só as palavras: ninguém escreve à mão as frases de exemplo.
+const words = readdirSync(new URL('data/', SEED)).flatMap((file) => JSON.parse(textOf(`data/${file}`)).map(([word]) => word));
+const seedKanji = [...sources, ...words].join('').match(/\p{Script=Han}/gu) ?? [];
+const chars = [...new Set([...KANA, ...N5, ...seedKanji])];
+/** Os que já temos não são baixados de novo. Para refazer tudo, apague o arquivo. */
+const known = existsSync(TARGET) ? JSON.parse(readFileSync(TARGET, 'utf8')) : {};
 
 async function strokesOf(char) {
+  if (Object.hasOwn(known, char)) return known[char];
   const code = char.codePointAt(0).toString(16).padStart(5, '0');
   const response = await fetch(`${SOURCE}/${code}.svg`);
   if (!response.ok) throw new Error(`${char} (${code}): HTTP ${response.status}`);
