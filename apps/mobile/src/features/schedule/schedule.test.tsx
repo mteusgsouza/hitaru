@@ -3,7 +3,7 @@ import ScheduleScreen from '@/app/schedule';
 import { newContext } from '@/testing/renderServiceHook';
 import { renderWithServices } from '@/testing/renderWithServices';
 
-const challengeToggle = () => screen.queryByRole('checkbox', { name: 'Desafio da semana' });
+const challengeToggle = () => screen.queryByRole('checkbox', { name: 'Aviso dos desafios' });
 
 async function open(challengesEnabled: boolean) {
   const ctx = newContext();

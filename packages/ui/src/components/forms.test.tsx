@@ -78,7 +78,7 @@ describe('RatingBar', () => {
     const onRate = jest.fn();
     const intervals = { again: '1 min', hard: '6 min', good: '10 min', easy: '4 dias' };
     await renderWithTheme(<RatingBar intervals={intervals} onRate={onRate} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Bom, 10 min' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Acertei, 10 min' }));
     expect(onRate).toHaveBeenCalledWith('good');
     expect(screen.getByText('4 dias')).toBeTruthy();
   });

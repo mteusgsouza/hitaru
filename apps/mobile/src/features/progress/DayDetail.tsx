@@ -49,7 +49,7 @@ function Activities({ day, now }: { day: DayActivity; now: Date }) {
             item={{ entry, phraseCount: phrases.filter((p) => p.entryId === entry.id).length }} />
         ))}
       </Group>
-      <Group title="Frases capturadas" show={phrases.length > 0}>
+      <Group title="Frases anotadas" show={phrases.length > 0}>
         <Phrases items={phrases.map((p) => ({ id: p.id, text: p.text, note: p.meaning }))} />
       </Group>
       <Group title={exams.length === 1 ? 'Simulado' : 'Simulados'} show={exams.length > 0}>
@@ -59,7 +59,7 @@ function Activities({ day, now }: { day: DayActivity; now: Date }) {
             meta={exam.durationMs === null ? 'Sem tempo gravado' : formatDuration(exam.durationMs)} />
         ))}
       </Group>
-      <Group title="Desafio da semana" show={sentences.length > 0}>
+      <Group title="Desafios da semana" show={sentences.length > 0}>
         <Phrases items={sentences.map((s, i) => ({ id: String(i), text: s.text, note: '' }))} />
       </Group>
       <Group title="Treinos feitos" show={trainings.length > 0}>

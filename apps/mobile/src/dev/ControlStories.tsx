@@ -12,7 +12,7 @@ const tabs: TabItem[] = [
   { key: 'today', label: 'Hoje', icon: 'home' },
   { key: 'explore', label: 'Explorar', icon: 'search' },
   { key: 'diary', label: 'Diário', icon: 'diary' },
-  { key: 'decks', label: 'Meus decks', icon: 'decks' },
+  { key: 'decks', label: 'Decks', icon: 'decks' },
   { key: 'profile', label: 'Perfil', icon: 'profile' },
 ];
 

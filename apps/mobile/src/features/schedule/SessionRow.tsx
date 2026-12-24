@@ -5,7 +5,7 @@ import { View } from 'react-native';
 const STATUS: Record<SessionStatus, { label: string; tone: Tone }> = {
   done: { label: 'Feito', tone: 'success' },
   upcoming: { label: 'Em breve', tone: 'primary' },
-  missed: { label: 'Pendente', tone: 'neutral' },
+  missed: { label: 'Não feito', tone: 'neutral' },
 };
 
 export function SessionRow({ session }: { session: AgendaSession }) {

@@ -1,5 +1,5 @@
 import type { CardTemplate, Deck, DeckId } from '@hitaru/core';
-import { Button } from '@hitaru/ui';
+import { Button, Text, makeStyles } from '@hitaru/ui';
 import { router } from 'expo-router';
 import { LOCAL_USER_ID } from '@/di/currentUser';
 import { openNoteForm } from '@/features/editing/openNoteForm';
@@ -11,6 +11,7 @@ const study = (deckId: DeckId, mode: CardTemplate) => router.push({ pathname: '/
 
 /** Botões fixos do detalhe: adicionar/estudar e criar minha versão. */
 export function DeckActions({ state }: { state: DeckState }) {
+  const styles = useStyles();
   const { detail, busy, selected, studyMode, add, createMyVersion } = state;
   if (!detail) return null;
   const { deck, overview } = detail;
@@ -32,7 +33,12 @@ export function DeckActions({ state }: { state: DeckState }) {
         <Button title="Adicionar e começar" variant="accent" size="lg" loading={busy} disabled={noMode} onPress={addAndStart} />
       )}
       {deck.ownerId === LOCAL_USER_ID ? null : (
-        <Button title="Criar minha versão" variant="secondary" disabled={busy || noMode} onPress={fork} />
+        <>
+          <Button title="Criar minha versão" variant="secondary" disabled={busy || noMode} onPress={fork} />
+          <Text variant="caption" color="textMuted" style={styles.note}>
+            {overview ? 'Cópia editável com seu progresso. O original continua.' : 'Cópia editável, sem mudar o original.'}
+          </Text>
+        </>
       )}
     </>
   );
@@ -44,3 +50,5 @@ function StartButton({ deck, mode }: { deck: Deck; mode: CardTemplate | null }) 
   if (deck.ownerId !== LOCAL_USER_ID) return null;
   return <Button title="Adicionar card" variant="accent" size="lg" onPress={() => openNoteForm({ deckId: deck.id })} />;
 }
+
+const useStyles = makeStyles(() => ({ note: { textAlign: 'center' } }));

@@ -28,7 +28,7 @@ export class AddStudyMode {
     const missing = (await notes.findByDeck(deckId)).filter((n) => !covered.has(n.id));
     const added = buildCards(missing, [template], handwriting, clock.now());
     if (added.length === 0 && existing.length === 0) {
-      throw new DomainError('mode_unsupported', 'Este deck não tem itens para esse modo.');
+      throw new DomainError('mode_unsupported', 'Este deck não tem cards para esse modo.');
     }
     await cards.saveMany(added);
   }

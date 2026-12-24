@@ -15,7 +15,7 @@ export function greeting(d: Date): string {
 
 const MINUTE = 60_000;
 
-/** Intervalo até o próximo vencimento, curto como nos botões do Anki. */
+/** Intervalo até o próximo vencimento. Meses e anos por extenso: "m" se confundiria com minutos. */
 export function formatInterval(from: Date, to: Date): string {
   const minutes = Math.round((to.getTime() - from.getTime()) / MINUTE);
   if (minutes < 1) return '< 1 min';
@@ -24,8 +24,9 @@ export function formatInterval(from: Date, to: Date): string {
   if (hours < 24) return `${hours} h`;
   const days = Math.round(hours / 24);
   if (days < 30) return days === 1 ? '1 dia' : `${days} dias`;
-  if (days < 365) return `${Math.round(days / 30)} m`;
-  return `${(days / 365).toFixed(1).replace('.', ',')} a`;
+  if (days < 365) return plural(Math.round(days / 30), 'mês', 'meses');
+  const years = Math.round((days / 365) * 10) / 10;
+  return `${String(years).replace('.', ',')} ${years < 2 ? 'ano' : 'anos'}`;
 }
 
 export const percent = (fraction: number) => `${Math.round(fraction * 100)}%`;

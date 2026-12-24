@@ -27,4 +27,15 @@ describe('Card', () => {
 
     expect(onPress).toHaveBeenCalled();
   });
+
+  it('com fill, ocupa a altura do lugar', async () => {
+    await renderWithTheme(
+      <Card fill testID="card" onPress={jest.fn()}>
+        <Text>Atalho</Text>
+      </Card>,
+    );
+
+    expect(screen.getByRole('button')).toHaveStyle({ flexGrow: 1 });
+    expect(screen.getByTestId('card')).toHaveStyle({ flexGrow: 1 });
+  });
 });

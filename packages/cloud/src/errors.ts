@@ -14,7 +14,7 @@ const MESSAGES: Record<string, string> = {
   42501: 'Entre na sua conta para continuar.',
   HT001: 'Este deck foi removido pela moderação e não pode voltar ao catálogo.',
   HT002: 'Este nome de autor não está disponível. Escolha outro.',
-  HT003: 'O deck tem conteúdo que o catálogo não aceita: textos longos ou itens demais.',
+  HT003: 'O deck tem conteúdo que o catálogo não aceita: textos longos ou cards demais.',
   HT004: 'Você chegou ao limite de decks publicados.',
   signup_disabled: 'O cadastro está fechado no momento.',
 };

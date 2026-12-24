@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { useColorScheme, useWindowDimensions } from 'react-native';
+import { NARROW_SCREEN, narrowTheme } from './createTheme';
 import { themes, type ThemeName } from './themes';
 import type { Theme } from './types';
 
@@ -25,6 +26,7 @@ export interface ThemeProviderProps {
 
 export function ThemeProvider({ children, initialPreference = 'system', onPreferenceChange, theme: forced }: ThemeProviderProps) {
   const scheme = useColorScheme();
+  const narrow = useWindowDimensions().width <= NARROW_SCREEN;
   const [preference, setCurrent] = useState<ThemePreference>(initialPreference);
   const setPreference = useCallback(
     (next: ThemePreference) => {
@@ -36,8 +38,9 @@ export function ThemeProvider({ children, initialPreference = 'system', onPrefer
 
   const value = useMemo<ThemeContextValue>(() => {
     const name: ThemeName = preference === 'system' ? (scheme === 'dark' ? 'dark' : 'light') : preference;
-    return { theme: forced ?? themes[name], preference, setPreference };
-  }, [forced, preference, scheme, setPreference]);
+    const theme = forced ?? (narrow ? narrowTheme(themes[name]) : themes[name]);
+    return { theme, preference, setPreference };
+  }, [forced, narrow, preference, scheme, setPreference]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

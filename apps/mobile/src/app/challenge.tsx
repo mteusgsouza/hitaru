@@ -19,7 +19,7 @@ export default function ChallengeScreen() {
         Desafios da semana
       </Text>
       <Text variant="caption" color="textMuted">
-        Novo sorteio toda segunda
+        Desafios novos toda segunda
       </Text>
       {error ? <Text color="accent">{error}</Text> : null}
       {!view ? <ScreenStatus /> : null}

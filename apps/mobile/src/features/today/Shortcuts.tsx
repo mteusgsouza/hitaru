@@ -16,7 +16,7 @@ export function Shortcuts({ canWrite }: { canWrite: boolean }) {
         <Shortcut icon="pencil" title="Escrever kanji" hint={canWrite ? 'Traço a traço' : 'Escolha um deck'} onPress={canWrite ? write : explore} />
         <Shortcut icon="immersion" title="Registrar imersão" hint="O que você viu hoje" onPress={() => router.push('/entry/form')} />
       </View>
-      <ListItem glyph="試" title="JLPT" meta="Prontidão, plano do dia e simulado" onPress={() => router.push('/jlpt')} />
+      <ListItem glyph="試" title="JLPT" meta="Seu preparo, plano do dia e simulado" onPress={() => router.push('/jlpt')} />
     </>
   );
 }
@@ -32,7 +32,7 @@ function Shortcut({ icon, title, hint, onPress }: ShortcutProps) {
   const styles = useStyles();
   return (
     <View style={styles.cell}>
-      <Card onPress={onPress} padding={14} style={styles.shortcut}>
+      <Card fill onPress={onPress} padding={14} style={styles.shortcut}>
         <Icon name={icon} color="link" />
         <Text weight="semibold">{title}</Text>
         <Text variant="caption" color="textMuted">

@@ -80,7 +80,7 @@ function Tools({ writing }: { writing: Writing }) {
         <Button title="Limpar" variant="secondary" disabled={locked} onPress={writing.clear} />
       </View>
       <View style={styles.tool}>
-        <Button title={writing.guide ? 'Sem guia' : 'Guia'} variant="secondary" onPress={writing.toggleGuide} />
+        <Button title={writing.guide ? 'Tirar guia' : 'Ver guia'} variant="secondary" onPress={writing.toggleGuide} />
       </View>
     </View>
   );
@@ -109,7 +109,7 @@ function Actions({ writing, onFinish, onGiveUp }: { writing: Writing; onFinish: 
   return (
     <>
       <Button title={primary.title} size="lg" disabled={primary.disabled} onPress={primary.run} />
-      {writing.mistakes > 0 && !complete ? <Button title="Rever este card depois" variant="ghost" onPress={onGiveUp} /> : null}
+      {writing.mistakes > 0 && !complete ? <Button title="Errei, rever depois" variant="ghost" onPress={onGiveUp} /> : null}
       <ShortcutHint text={complete ? `Enter: ${primary.title.toLowerCase()}` : 'Enter: verificar · Backspace: desfazer · G: guia'} />
     </>
   );
@@ -118,6 +118,7 @@ function Actions({ writing, onFinish, onGiveUp }: { writing: Writing; onFinish: 
 const useStyles = makeStyles((t) => ({
   prompt: { alignItems: 'center', gap: t.spacing(1) },
   center: { textAlign: 'center' },
-  tools: { flexDirection: 'row', gap: t.spacing(2) },
-  tool: { flex: 1 },
+  // Cada botão parte da largura do seu texto; o que não couber na tela estreita desce de linha.
+  tools: { flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing(2) },
+  tool: { flexGrow: 1 },
 }));

@@ -37,6 +37,6 @@ const useStyles = makeStyles((t) => ({
   scroll: { flexGrow: 1, alignItems: 'center', padding: t.spacing(5) },
   column: { width: '100%', maxWidth: 560, gap: t.spacing(4), flexGrow: 1 },
   wide: { maxWidth: 1080 },
-  footer: { alignItems: 'center', padding: t.spacing(5), paddingTop: t.spacing(3), borderTopWidth: 1, borderTopColor: t.colors.border },
-  footerColumn: { width: '100%', maxWidth: 560, gap: t.spacing(2.5) },
+  footer: { alignItems: 'center', paddingHorizontal: t.spacing(5), paddingVertical: t.spacing(3), borderTopWidth: 1, borderTopColor: t.colors.border },
+  footerColumn: { width: '100%', maxWidth: 560, gap: t.spacing(2) },
 }));

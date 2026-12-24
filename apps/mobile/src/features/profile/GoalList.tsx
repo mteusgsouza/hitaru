@@ -1,4 +1,5 @@
 import type { GoalProgress, ProfileSummary } from '@hitaru/core';
+import { Text } from '@hitaru/ui';
 import { router } from 'expo-router';
 import { SectionHeader } from '@/components/Headers';
 import { formatMonthYear } from '@/shared/format';
@@ -23,15 +24,17 @@ function rowOf({ goal, progress, current }: GoalProgress): Omit<GoalRowProps, 'o
   return { glyph, tone, title: INTEREST_LABELS[goal.interest] };
 }
 
-/** Objetivos do perfil; a meta semanal de imersão é a mesma do Diário. */
+/** A meta de imersão, que é a mesma do Diário, e os objetivos: cada um se edita num lugar. */
 export function GoalList({ summary }: { summary: ProfileSummary }) {
   const { goals, week } = summary;
   return (
     <>
-      <SectionHeader title="Objetivos" actionLabel={goals.length > 0 ? 'Editar' : '+ Novo'} onAction={edit} />
+      <SectionHeader title="Meta da semana" />
       <GoalRow glyph="浸" tone="primary" title={`${formatMinutes(week.goalMinutes)} de imersão por semana`}
         meta={formatMinutes(week.totalMinutes)} progress={week.totalMinutes / week.goalMinutes}
         onPress={() => router.push('/diary')} />
+      <SectionHeader title="Objetivos" actionLabel={goals.length > 0 ? 'Editar' : '+ Novo'} onAction={edit} />
+      {goals.length === 0 ? <Text color="textMuted">Nenhum objetivo ainda.</Text> : null}
       {goals.map((item) => (
         <GoalRow key={item.goal.kind === 'interest' ? item.goal.interest : item.goal.kind} {...rowOf(item)}
           onPress={item.goal.kind === 'jlpt' ? () => router.push('/jlpt') : edit} />

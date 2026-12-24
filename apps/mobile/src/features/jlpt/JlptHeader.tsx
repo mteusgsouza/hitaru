@@ -19,7 +19,7 @@ export function JlptHeader({ view }: { view: JlptDashboard }) {
 }
 
 const countdown = (days: number) =>
-  days === 0 ? 'é agora!' : `${days === 1 ? 'falta' : 'faltam'} ${plural(days, 'dia', 'dias')}`;
+  days === 0 ? 'é hoje!' : `${days === 1 ? 'falta' : 'faltam'} ${plural(days, 'dia', 'dias')}`;
 
 export function LevelPicker({ value, onChange }: { value: JlptLevel; onChange: (level: JlptLevel) => void }) {
   const styles = useStyles();

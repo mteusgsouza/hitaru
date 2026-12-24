@@ -20,7 +20,7 @@ export const ACTIVITY_MARKS: Record<ActivityKind, CalendarMark> = {
 };
 
 export const LEVEL_LABELS: Record<CalendarLevel, string> = {
-  0: 'Sem tempo',
+  0: '0 min',
   1: 'Até 29 min',
   2: '30 a 59 min',
   3: '1h ou mais',

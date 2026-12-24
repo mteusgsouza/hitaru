@@ -32,17 +32,19 @@ function Review({ sentence }: { sentence: SentenceState }) {
   const { text, correction, accept, busy } = sentence;
   if (!correction) return null;
   const changed = correction.corrected !== text.trim();
+  // O corretor ainda conhece poucos erros: não achar nenhum não quer dizer que a frase está certa.
+  const note = correction.explanation ?? (changed ? null : 'Ainda não conferimos a gramática.');
 
   return (
     <>
       <Surface style={styles.correction}>
-        <Text weight="bold">{changed ? 'Quase lá' : 'Nenhum ajuste sugerido'}</Text>
+        <Text weight="bold">{changed ? 'Quase lá' : 'Releia antes de guardar'}</Text>
         {changed ? (
           <Text variant="glyph" color="success" style={styles.japanese}>
             {correction.corrected}
           </Text>
         ) : null}
-        {correction.explanation ? <Text color="textMuted">{correction.explanation}</Text> : null}
+        {note ? <Text color="textMuted">{note}</Text> : null}
       </Surface>
       <Button title={changed ? 'Aceitar correção' : 'Guardar frase'} variant="accent" loading={busy}
         onPress={() => accept(correction.corrected)} />

@@ -70,7 +70,7 @@ describe('tela de relatórios', () => {
 
   it('período personalizado recusa datas inválidas e aplica as válidas', async () => {
     await renderWithServices(<Report />, await history());
-    await fireEvent.press(await screen.findByRole('button', { name: 'Período' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Outras datas' }));
     await fireEvent.changeText(await screen.findByLabelText('De'), '31/02/2026');
     await fireEvent.press(screen.getByRole('button', { name: 'Mostrar período' }));
     expect(screen.getByText('Escreva as datas como DD/MM/AAAA.')).toBeOnTheScreen();

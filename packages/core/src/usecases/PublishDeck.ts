@@ -50,7 +50,7 @@ export class PublishDeck {
     const { notes } = await publishableNotes(this.deps, deckId);
     if (notes.length === 0) throw new DomainError('nothing_to_publish', 'Este deck não tem cards que possam ser publicados.');
     if (notes.length > MAX_PUBLISHED_NOTES) {
-      throw new DomainError('too_many_notes', `Dá para publicar decks de até ${MAX_PUBLISHED_NOTES} itens.`);
+      throw new DomainError('too_many_notes', `Dá para publicar decks de até ${MAX_PUBLISHED_NOTES} cards.`);
     }
 
     const description = (info.description ?? deck.description).trim();

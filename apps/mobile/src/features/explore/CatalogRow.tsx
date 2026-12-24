@@ -10,7 +10,7 @@ export function CatalogRow({ result, onAdd }: { result: CatalogResult; onAdd: ()
     <ListItem
       glyph={CATEGORY_GLYPHS[result.category]}
       title={result.title}
-      meta={`${plural(result.cardCount, 'item', 'itens')} · ${CATEGORY_LABELS[result.category]} · ${source}`}
+      meta={`${plural(result.cardCount, 'card', 'cards')} · ${CATEGORY_LABELS[result.category]} · ${source}`}
       trailing={result.added ? <Badge label="Adicionado" tone="success" /> : null}
       action={result.added ? null : <IconButton icon="plus" label={`Adicionar ${result.title}`} onPress={onAdd} />}
       onPress={() => openDeck(result.id)}

@@ -2,7 +2,7 @@ import type { CardTemplate, ModeReport, StudyReport } from '@hitaru/core';
 import { Chip, StatBars, Text, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
 import { formatCount, percent } from '@/shared/format';
-import { MODE_LABELS } from '@/shared/labels';
+import { MASTERED_HINT, MODE_LABELS } from '@/shared/labels';
 import { UNIT_LABELS, bucketLabel, formatDuration, highest } from '@/shared/reportText';
 import { ChartTitle, ReportSection, SectionEmpty } from './ReportSection';
 
@@ -16,7 +16,7 @@ export function StudySection({ report, onMode }: StudySectionProps) {
   const styles = useStyles();
   const { study, templates, unit } = report;
   const empty = (
-    <SectionEmpty message="Nenhuma resposta neste período. Estude um deck para ver tempo e retenção."
+    <SectionEmpty message="Nenhuma resposta neste período. Estude um deck para ver tempo e acertos."
       action="Ver meus decks" href="/decks" />
   );
   if (!study) return <ReportSection title="Estudo">{empty}</ReportSection>;
@@ -40,6 +40,9 @@ export function StudySection({ report, onMode }: StudySectionProps) {
               </View>
             ))}
           </View>
+          <Text variant="caption" color="textMuted">
+            {MASTERED_HINT}
+          </Text>
           <ChartTitle>{`Respostas por ${UNIT_LABELS[unit]}`}</ChartTitle>
           <StatBars data={bars} label={`Respostas por ${UNIT_LABELS[unit]}`} height={96} showValues highlight={highest(bars)} />
         </>
@@ -51,7 +54,7 @@ export function StudySection({ report, onMode }: StudySectionProps) {
 const statsOf = (study: ModeReport) => [
   { label: 'tempo', value: formatDuration(study.timeMs) },
   { label: 'respostas', value: formatCount(study.answers) },
-  { label: 'retenção', value: study.retention === null ? '—' : percent(study.retention) },
+  { label: 'acertos nas revisões', value: study.retention === null ? '—' : percent(study.retention) },
   { label: 'cards novos', value: formatCount(study.newCards) },
   { label: 'dominados', value: formatCount(study.mastered) },
 ];

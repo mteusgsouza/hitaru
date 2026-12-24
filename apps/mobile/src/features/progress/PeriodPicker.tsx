@@ -10,7 +10,7 @@ const PERIODS: { value: ReportPeriod; label: string }[] = [
   { value: 'week', label: 'Semana' },
   { value: 'month', label: 'Mês' },
   { value: 'year', label: 'Ano' },
-  { value: 'custom', label: 'Período' },
+  { value: 'custom', label: 'Outras datas' },
 ];
 
 export function PeriodPicker({ state }: { state: ReportState }) {

@@ -32,7 +32,7 @@ export default function MyDecksScreen() {
       {decks?.map((overview) => <DeckRow key={overview.deck.id} overview={overview} />)}
       {mine && latestMine ? <QuickCard deck={latestMine} /> : null}
       <Button title="Novo deck" variant="secondary" onPress={() => router.push('/deck/form')} />
-      <Button title="Importar .apkg" variant="secondary" onPress={() => router.push('/anki-import')} />
+      <Button title="Importar do Anki" variant="secondary" onPress={() => router.push('/anki-import')} />
     </Screen>
   );
 }

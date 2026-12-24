@@ -25,7 +25,7 @@ export function FieldPicker({ type, mapping, onChange }: FieldPickerProps) {
   return (
     <Surface padding={14} style={styles.card}>
       <Text variant="caption" color="textMuted">
-        {type.name} · {plural(type.noteCount, 'nota', 'notas')}
+        {type.name} · {plural(type.noteCount, 'card', 'cards')}
       </Text>
       <Example type={type} mapping={mapping} />
       {type.adjustable

@@ -25,7 +25,7 @@ interface RatingLook {
 const RATING_LOOKS: RatingLook[] = [
   { value: 'again', label: 'Errei', background: 'accentSoft', border: 'accentSoft', foreground: 'onAccentSoft' },
   { value: 'hard', label: 'Difícil', background: 'surface', border: 'border', foreground: 'text' },
-  { value: 'good', label: 'Bom', background: 'link', border: 'link', foreground: 'onLink' },
+  { value: 'good', label: 'Acertei', background: 'link', border: 'link', foreground: 'onLink' },
   { value: 'easy', label: 'Fácil', background: 'surface', border: 'borderStrong', foreground: 'link' },
 ];
 
@@ -33,7 +33,7 @@ const useStyles = makeStyles((t) => ({
   row: { flexDirection: 'row', gap: t.spacing(2) },
   area: { flex: 1 },
   face: {
-    height: 60,
+    height: 52,
     borderRadius: t.radii.md,
     borderWidth: 1,
     alignItems: 'center',

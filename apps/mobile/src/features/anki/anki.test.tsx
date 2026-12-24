@@ -54,7 +54,7 @@ describe('useAnkiDeck', () => {
 
     await act(async () => void (await result.current.exportDeck()));
     expect(ctx.files.delivered.map((f) => f.name)).toEqual(['Kanji JLPT N5.apkg']);
-    expect(result.current.message).toBe('6 cards exportados com o progresso.');
+    expect(result.current.message).toBe('Deck exportado com o progresso.');
 
     await act(async () => void (await result.current.sync()));
     expect(result.current.error).toContain('AnkiConnect');

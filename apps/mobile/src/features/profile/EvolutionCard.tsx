@@ -2,7 +2,7 @@ import type { Evolution, EvolutionPeriod } from '@hitaru/core';
 import { SegmentedControl, StatBars, Surface, Text, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
 import { monthShort, percent } from '@/shared/format';
-import { WEEKDAY_SHORT } from '@/shared/labels';
+import { MASTERED_HINT, WEEKDAY_SHORT } from '@/shared/labels';
 
 const PERIODS: { value: EvolutionPeriod; label: string }[] = [
   { value: 'week', label: 'Semana' },
@@ -40,10 +40,13 @@ export function EvolutionCard({ evolution, period, onPeriod }: EvolutionCardProp
           <Text variant="heading">{mastered}</Text> cards dominados
         </Text>
         <Text variant="caption" color="textMuted">
-          <Text variant="heading">{retention === null ? '—' : percent(retention)}</Text> retenção
+          <Text variant="heading">{retention === null ? '—' : percent(retention)}</Text> acertos nas revisões
         </Text>
       </View>
       <StatBars data={data} label="Cards dominados por período" height={78} highlight={current} />
+      <Text variant="caption" color="textMuted">
+        {MASTERED_HINT}
+      </Text>
     </Surface>
   );
 }
@@ -51,5 +54,5 @@ export function EvolutionCard({ evolution, period, onPeriod }: EvolutionCardProp
 const useStyles = makeStyles((t) => ({
   card: { gap: t.spacing(2.5) },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: t.spacing(2) },
-  stats: { flexDirection: 'row', gap: t.spacing(4) },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', columnGap: t.spacing(4) },
 }));

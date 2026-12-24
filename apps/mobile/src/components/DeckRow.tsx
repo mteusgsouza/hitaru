@@ -13,7 +13,7 @@ export function DeckRow({ overview }: { overview: DeckOverview }) {
     <ListItem
       glyph={CATEGORY_GLYPHS[overview.deck.category]}
       title={overview.deck.title}
-      meta={`${plural(overview.noteCount, 'item', 'itens')} · ${percent(overview.studied)} estudado`}
+      meta={`${plural(overview.noteCount, 'card', 'cards')} · ${percent(overview.studied)} estudado`}
       trailing={due > 0 ? <Badge label={String(due)} /> : null}
       onPress={() => openDeck(overview.deck.id)}
     />

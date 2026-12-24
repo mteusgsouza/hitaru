@@ -39,7 +39,7 @@ const PROMPTS: Record<ImmersionKind | 'free', string[]> = {
 };
 
 export function challengeTitle({ targets }: ChallengeView, challenge: WeeklyChallenge): string {
-  if (challenge.type === 'extraCards') return `Responda ${targets.cards} cards nesta semana`;
+  if (challenge.type === 'extraCards') return `Responda cards ${targets.cards} vezes nesta semana`;
   const prompts = PROMPTS[challenge.theme ?? 'free'];
   return (prompts[challenge.variant % prompts.length] ?? '').replace('{n}', String(targets.sentences));
 }

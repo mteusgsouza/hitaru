@@ -5,7 +5,7 @@ import { plural } from '@/shared/format';
 import type { PublishState } from './usePublish';
 
 const keptText = (kept: number) =>
-  `${plural(kept, 'item fica só com você', 'itens ficam só com você')}: frases do diário e cards trazidos do Anki.`;
+  `${plural(kept, 'card fica só com você', 'cards ficam só com você')}: os do diário e os trazidos do Anki.`;
 
 /** Dá para publicar agora? */
 export const canSubmit = (preview: PublishPreview | null) => Boolean(preview?.signedIn && preview.count > 0);
@@ -15,7 +15,7 @@ export function PublishForm({ state, preview }: { state: PublishState; preview: 
   return (
     <>
       <Text color="textMuted">
-        {plural(preview.count, 'item vai', 'itens vão')} para o Explorar, onde qualquer pessoa pode adicionar.
+        {plural(preview.count, 'card vai', 'cards vão')} para o Explorar, onde qualquer pessoa pode adicionar.
         Seu progresso e seu e-mail não aparecem.
       </Text>
       {preview.kept > 0 ? <Text color="textMuted">{keptText(preview.kept)}</Text> : null}

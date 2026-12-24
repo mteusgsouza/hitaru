@@ -18,7 +18,7 @@ export function StudySection({ settings: { newPerDay }, onChange }: StudySection
       <ChipGroup label="Cards novos por dia" options={amounts.map((n) => ({ value: String(n), label: `${n} cards` }))}
         value={String(newPerDay)} onChange={(chosen) => onChange({ newPerDay: Number(chosen) })} />
       <Text variant="caption" color="textMuted">
-        Vale para cada deck. As revisões não entram na conta.
+        Vale para cada modo de cada deck, a não ser que você mude no deck. Revisões ficam fora do limite.
       </Text>
     </Section>
   );

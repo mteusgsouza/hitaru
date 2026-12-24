@@ -27,7 +27,7 @@ export default function DeckNotesScreen() {
           {total === 0 ? (
             <EmptyState glyph="札" title="Nenhum card ainda" message="Adicione a primeira palavra ou frase." />
           ) : (
-            <TextField label="Buscar neste deck" hideLabel icon="search" placeholder={`Buscar em ${plural(total, 'item', 'itens')}`}
+            <TextField label="Buscar neste deck" hideLabel icon="search" placeholder={`Buscar em ${plural(total, 'card', 'cards')}`}
               value={query} onChangeText={state.setQuery} autoCorrect={false} />
           )}
           {total > 0 && notes.length === 0 ? <Text color="textMuted">Nada encontrado.</Text> : null}

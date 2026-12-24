@@ -16,7 +16,7 @@ export function LevelStep({ value, onChange }: LevelStepProps) {
         <Text variant="title" accessibilityRole="header">
           Quanto japonês você já sabe?
         </Text>
-        <Text color="textMuted">Ajusta seus desafios semanais. Dá para mudar depois.</Text>
+        <Text color="textMuted">Define a dificuldade dos seus desafios da semana. Dá para mudar depois.</Text>
       </View>
       <View style={styles.list}>
         {DECLARED_LEVELS.map((level) => {

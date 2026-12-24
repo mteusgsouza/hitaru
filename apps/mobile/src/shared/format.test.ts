@@ -10,8 +10,10 @@ describe('format', () => {
     [180, '3 h'],
     [1440, '1 dia'],
     [5760, '4 dias'],
-    [86_400, '2 m'],
-    [788_400, '1,5 a'],
+    [43_200, '1 mês'],
+    [86_400, '2 meses'],
+    [788_400, '1,5 ano'],
+    [1_051_200, '2 anos'],
   ])('intervalo de %i minutos', (minutes, label) => {
     expect(formatInterval(now, after(minutes))).toBe(label);
   });

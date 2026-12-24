@@ -38,7 +38,7 @@ export function PhraseRow({ phrase, selected, onToggle, onEdit, onRemove }: Phra
 function PhraseCheck({ phrase, checked, onToggle }: { phrase: CapturedPhrase; checked: boolean; onToggle: () => void }) {
   const styles = useStyles();
   const inDeck = phrase.noteId !== null;
-  const gloss = [phrase.reading, phrase.meaning].filter(Boolean).join(' · ') || 'sem leitura e significado';
+  const gloss = [phrase.reading, phrase.meaning].filter(Boolean).join(' · ') || 'sem leitura nem significado';
   const note = [inDeck ? 'no deck' : null, phrase.timestamp].filter(Boolean).join(' · ');
 
   return (

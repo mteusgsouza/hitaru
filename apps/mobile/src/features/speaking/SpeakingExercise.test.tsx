@@ -18,7 +18,7 @@ describe('SpeakingExercise', () => {
     expect(screen.queryByText('図書館')).toBeNull();
     await speak();
     expect(await screen.findByText('Correto · leitura confere')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Bom, 3 dias'));
+    await fireEvent.press(screen.getByLabelText('Acertei, 3 dias'));
     expect(onRate).toHaveBeenCalledWith('good');
   });
 

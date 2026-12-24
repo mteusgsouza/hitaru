@@ -21,7 +21,7 @@ export function actionFor(press: KeyPress, shortcuts: Shortcuts): (() => void) |
 /** Espaço e Enter: o botão principal da tela. */
 export const primaryKeys = (action: (() => void) | null): Shortcuts => ({ ' ': action, Enter: action });
 
-/** 1 a 4 na ordem dos botões, como no Anki; Espaço e Enter = "Bom". */
+/** 1 a 4 na ordem dos botões, como no Anki; Espaço e Enter = "Acertei". */
 export const ratingKeys = (onRate: (rating: Rating) => void): Shortcuts => ({
   1: () => onRate('again'),
   2: () => onRate('hard'),
@@ -34,4 +34,4 @@ export const ratingKeys = (onRate: (rating: Rating) => void): Shortcuts => ({
 export const numberKeys = <T>(items: readonly T[], onPick: (item: T, index: number) => void): Shortcuts =>
   Object.fromEntries(items.slice(0, 9).map((item, i) => [String(i + 1), () => onPick(item, i)]));
 
-export const RATING_HINT = '1 a 4: responder · Espaço: Bom';
+export const RATING_HINT = '1 a 4: responder · Espaço: Acertei';

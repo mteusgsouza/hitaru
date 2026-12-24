@@ -7,14 +7,14 @@ import type { AnkiImportState } from './useAnkiImport';
 export function ImportPreview({ state }: { state: AnkiImportState }) {
   const { preview, mappings, setField } = state;
   if (!preview) return null;
-  const { decks, noteTypes, cardCount, reviewCount, mediaCount } = preview;
+  const { decks, noteTypes, reviewCount, mediaCount } = preview;
   return (
     <>
       {decks.map(({ title, noteCount }) => (
-        <ListItem key={title} glyph="札" title={title} meta={plural(noteCount, 'nota', 'notas')} />
+        <ListItem key={title} glyph="札" title={title} meta={plural(noteCount, 'card', 'cards')} />
       ))}
       <Text variant="caption" color="textMuted">
-        {plural(cardCount, 'card', 'cards')} · {plural(reviewCount, 'resposta', 'respostas')} no histórico
+        {plural(reviewCount, 'resposta', 'respostas')} no histórico
       </Text>
       {mediaCount > 0 ? (
         <Text variant="caption" color="textMuted">

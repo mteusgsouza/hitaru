@@ -40,7 +40,7 @@ function Content({ state, detail }: { state: EntryState; detail: NonNullable<Ent
       </Text>
       <ChipGroup label="Quanto você entendeu?" options={COMPREHENSION_OPTIONS} value={entry.comprehension}
         onChange={state.setComprehension} />
-      <SectionHeader title="Frases que você pegou" />
+      <SectionHeader title="Frases anotadas" />
       <Text variant="caption" color="textMuted">
         {plural(state.selected.length, 'selecionada', 'selecionadas')}
       </Text>

@@ -17,7 +17,7 @@ export function ImmersionSection({ immersion, unit }: { immersion: StudyReport['
     );
   }
   return (
-    <ReportSection title="Imersão" note={plural(immersion.phrases, 'frase capturada', 'frases capturadas')}>
+    <ReportSection title="Imersão" note={plural(immersion.phrases, 'frase anotada', 'frases anotadas')}>
       <KindBars byKind={immersion.byKind} />
       <Works works={immersion.works} />
       <ChartTitle>{`Compreensão por ${UNIT_LABELS[unit]}`}</ChartTitle>

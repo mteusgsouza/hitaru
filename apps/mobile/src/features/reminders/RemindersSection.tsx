@@ -23,8 +23,8 @@ export function RemindersSection({ remind, onRemind, challenges }: RemindersSect
   return (
     <Section title="Lembretes">
       {remind === null ? null : (
-        <ToggleRow title={`Lembrar ${REMIND_BEFORE_MINUTES} min antes`} checked={remind} onChange={setRemind}
-          description={status.supported ? 'Notificação em cada treino' : 'Notificação em cada treino, no app do celular com a mesma conta'} />
+        <ToggleRow title={`Avisar ${REMIND_BEFORE_MINUTES} min antes de cada treino`} checked={remind} onChange={setRemind}
+          description={status.supported ? undefined : 'A notificação chega no celular, no app com a mesma conta'} />
       )}
       {status.supported ? <DeviceReminders status={status} onChange={change} challenges={challenges} /> : null}
       {error ? <Text color="accent">{error}</Text> : null}
@@ -45,7 +45,7 @@ function DeviceReminders({ status, onChange, challenges }: DeviceRemindersProps)
       <ToggleRow title="Aviso de sequência" description="Às 21:00 se ainda não estudou nem registrou nada no dia" checked={status.streak}
         onChange={(streak) => onChange({ streak })} />
       {challenges ? (
-        <ToggleRow title="Desafio da semana" description="Sexta, 20:00, se ainda faltar" checked={status.challenge}
+        <ToggleRow title="Aviso dos desafios" description="Sexta às 20:00, se houver desafio por terminar" checked={status.challenge}
           onChange={(challenge) => onChange({ challenge })} />
       ) : null}
       {status.permitted ? null : <PermissionHint />}

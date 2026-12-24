@@ -3,7 +3,7 @@ import { KanjiTile, ProgressBar, Surface, Text, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
 import { isCommunityDeck } from '@/di/currentUser';
 import { percent, plural } from '@/shared/format';
-import { CATEGORY_GLYPHS, CATEGORY_LABELS } from '@/shared/labels';
+import { CATEGORY_GLYPHS, CATEGORY_LABELS, MASTERED_HINT } from '@/shared/labels';
 
 /** "Minha versão" é só para cópias de outro deck. */
 const ORIGIN_LABELS = { official: 'OFICIAL', original: 'MEU DECK', imported: 'DO ANKI', fork: 'MINHA VERSÃO' };
@@ -12,7 +12,7 @@ export function DeckTitle({ detail }: { detail: DeckDetail }) {
   const styles = useStyles();
   const { deck, noteCount, authorName } = detail;
   const origin = isCommunityDeck(deck) ? 'COMUNIDADE' : ORIGIN_LABELS[deck.origin.kind];
-  const facts = [plural(noteCount, 'item', 'itens'), authorName && `por ${authorName}`, deck.description];
+  const facts = [plural(noteCount, 'card', 'cards'), authorName && `por ${authorName}`, deck.description];
   return (
     <View style={styles.title}>
       <KanjiTile glyph={CATEGORY_GLYPHS[deck.category]} size={84} />
@@ -40,7 +40,7 @@ export function DeckStats({ detail }: { detail: DeckDetail }) {
   return (
     <>
       <View style={styles.row}>
-        <Stat value={String(noteCount)} label="itens" />
+        <Stat value={String(noteCount)} label="cards" />
         <Stat value={`${newPerDay}/dia`} label="novos" />
         <Stat value={`~${plural(days, 'dia', 'dias')}`} label="para ver tudo" />
       </View>
@@ -50,6 +50,9 @@ export function DeckStats({ detail }: { detail: DeckDetail }) {
             {percent(overview.studied)} estudado · {percent(overview.mastered)} dominado
           </Text>
           <ProgressBar label="Cards estudados" value={overview.studied} />
+          <Text variant="caption" color="textMuted">
+            {MASTERED_HINT}
+          </Text>
         </Surface>
       ) : null}
       {preview.length > 0 ? <Text variant="heading">Prévia</Text> : null}

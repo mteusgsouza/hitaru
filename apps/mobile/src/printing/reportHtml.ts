@@ -55,7 +55,7 @@ function immersion({ immersion: data, unit }: StudyReport): Html {
     bucketLabel(unit, c),
     ...COMPREHENSION_OPTIONS.map((o) => String(c[o.value])),
   ]);
-  return html`<div class="columns half"><div><h2>Tempo por tipo</h2>${kinds}<p class="muted">${plural(data.phrases, 'frase capturada', 'frases capturadas')}</p></div>
+  return html`<div class="columns half"><div><h2>Tempo por tipo</h2>${kinds}<p class="muted">${plural(data.phrases, 'frase anotada', 'frases anotadas')}</p></div>
 <div><h2>Obras com mais tempo</h2>${works}</div></div>
 ${comprehension.length > 0 ? section(`Compreensão por ${UNIT_LABELS[unit]}, em registros`, table(['', ...COMPREHENSION_OPTIONS.map((o) => o.label)], comprehension)) : ''}`;
 }
@@ -63,7 +63,7 @@ ${comprehension.length > 0 ? section(`Compreensão por ${UNIT_LABELS[unit]}, em 
 /** Uma linha por modo, sem total: as métricas de modos diferentes não se somam. */
 const modesTable = (modes: ModeReport[]) =>
   table(
-    ['Modo', 'Tempo', 'Respostas', 'Cards novos', 'Dominados', 'Retenção'],
+    ['Modo', 'Tempo', 'Respostas', 'Cards novos', 'Dominados', 'Acertos nas revisões'],
     modes.map((m) => [
       MODE_LABELS[m.template],
       formatDuration(m.timeMs),

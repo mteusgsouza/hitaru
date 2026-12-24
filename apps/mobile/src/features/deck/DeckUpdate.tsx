@@ -24,7 +24,7 @@ export function DeckUpdate({ deckId, onUpdated }: { deckId: DeckId; onUpdated: (
     <Surface style={styles.box}>
       <Text weight="semibold">Este deck tem uma versão nova</Text>
       <Text variant="caption" color="textMuted">
-        Seu progresso continua. Itens que saíram do deck deixam de aparecer no estudo.
+        Seu progresso continua. Cards que saíram do deck deixam de aparecer no estudo.
       </Text>
       {error ? <Text color="accent">{error}</Text> : null}
       <Button title="Atualizar deck" variant="secondary" loading={busy} onPress={update} />

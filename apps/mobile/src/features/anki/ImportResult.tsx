@@ -5,8 +5,8 @@ import { plural } from '@/shared/format';
 
 function summary({ added, matched }: ImportAnkiResult): string {
   const parts = [
-    added > 0 ? plural(added, 'nota adicionada', 'notas adicionadas') : null,
-    matched > 0 ? `${plural(matched, 'nota que você já tinha', 'notas que você já tinha')}, com o progresso atualizado` : null,
+    added > 0 ? plural(added, 'card adicionado', 'cards adicionados') : null,
+    matched > 0 ? `${plural(matched, 'card que você já tinha', 'cards que você já tinha')}, com o progresso atualizado` : null,
   ];
   return `${parts.filter(Boolean).join(' e ')}.`;
 }

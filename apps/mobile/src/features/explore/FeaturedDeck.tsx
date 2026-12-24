@@ -18,7 +18,7 @@ export function FeaturedDeck({ result }: { result: CatalogResult }) {
             {result.title}
           </Text>
           <Text variant="caption" color="onLink">
-            {plural(result.cardCount, 'item', 'itens')} · {result.description}
+            {plural(result.cardCount, 'card', 'cards')} · {result.description}
           </Text>
         </View>
         <Text variant="glyph" color="onLink" style={styles.glyph}>

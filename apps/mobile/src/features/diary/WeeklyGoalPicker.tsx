@@ -15,7 +15,7 @@ export function WeeklyGoalPicker({ value, onChange }: WeeklyGoalPickerProps) {
   const [initial] = useState(value);
   const minutes = [...new Set([...GOAL_OPTIONS, initial, value])].sort((a, b) => a - b);
   return (
-    <ChipGroup label="Imersão por semana" options={minutes.map((m) => ({ value: String(m), label: formatMinutes(m) }))}
+    <ChipGroup label="Meta de imersão por semana" options={minutes.map((m) => ({ value: String(m), label: formatMinutes(m) }))}
       value={String(value)} onChange={(chosen) => onChange(Number(chosen))} />
   );
 }

@@ -20,17 +20,17 @@ export function AddPhrase({ onAdd }: AddPhraseProps) {
     <View style={styles.form}>
       <View style={styles.row}>
         <View style={styles.text}>
-          <TextField label="Adicionar frase ou palavra" hideLabel placeholder="Adicionar frase ou palavra"
+          <TextField label="Frase ou palavra" placeholder="em japonês"
             value={text} onChangeText={setText} onSubmitEditing={add} />
         </View>
         <View style={styles.time}>
-          <TextField label="Momento (opcional)" hideLabel placeholder="00:00" value={timestamp}
+          <TextField label="Minuto da cena" placeholder="00:00" value={timestamp}
             onChangeText={setTimestamp} onSubmitEditing={add} />
         </View>
       </View>
       <Button title="Adicionar" variant="secondary" disabled={!text.trim()} onPress={add} />
       <Text variant="caption" color="textMuted">
-        Leitura e significado são preenchidos pelo dicionário; dá para ajustar.
+        Toque no lápis de uma frase para escrever a leitura e o significado.
       </Text>
     </View>
   );
@@ -38,7 +38,7 @@ export function AddPhrase({ onAdd }: AddPhraseProps) {
 
 const useStyles = makeStyles((t) => ({
   form: { gap: t.spacing(2) },
-  row: { flexDirection: 'row', gap: t.spacing(2) },
+  row: { flexDirection: 'row', alignItems: 'flex-end', gap: t.spacing(2) },
   text: { flex: 1 },
-  time: { width: t.spacing(22) },
+  time: { width: t.spacing(28) },
 }));

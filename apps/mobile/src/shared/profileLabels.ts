@@ -13,7 +13,7 @@ export const SKILL_LABELS: Record<SkillArea, string> = {
 export const INTEREST_LABELS: Record<Interest, string> = {
   anime: 'Anime e mangá',
   travel: 'Viajar ao Japão',
-  work: 'Trabalho',
+  work: 'Usar no trabalho',
   talk: 'Conversar',
 };
 

@@ -38,6 +38,9 @@ export function GoalsStep({ choices, onToggle, dailyMinutes, onMinutes }: GoalsS
       </View>
       <View style={styles.group}>
         <Text variant="label">Meta diária de imersão</Text>
+        <Text variant="caption" color="textMuted">
+          Imersão é ver, ouvir ou ler algo em japonês: anime, série, mangá, podcast, livro.
+        </Text>
         <View style={styles.minutes}>
           {DAILY_MINUTES.map((minutes) => (
             <Chip key={minutes} label={`${minutes} min`} selected={dailyMinutes === minutes}
@@ -60,7 +63,8 @@ const useStyles = makeStyles((t) => ({
     minHeight: 76,
     justifyContent: 'center',
     gap: t.spacing(1),
-    paddingHorizontal: t.spacing(3.5),
+    paddingHorizontal: t.spacing(3),
+    paddingVertical: t.spacing(2),
     borderRadius: t.radii.lg,
     borderWidth: 2,
     borderColor: t.colors.border,

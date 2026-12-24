@@ -18,6 +18,19 @@ const typography: Record<TypographyVariant, TextStyle> = {
   kanji: { fontFamily: f.serifBold, fontSize: 64, lineHeight: 84 },
 };
 
+/** Telas até esta largura usam a escala menor: com a normal, quase todo rótulo quebra em duas linhas. */
+export const NARROW_SCREEN = 360;
+
+/** `caption` não desce de 12, para continuar legível; `kanji` é o conteúdo do estudo e não encolhe. */
+const NARROW_SIZES: Partial<Record<TypographyVariant, TextStyle>> = {
+  display: { fontSize: 26, lineHeight: 32 },
+  title: { fontSize: 22, lineHeight: 28 },
+  heading: { fontSize: 16, lineHeight: 21 },
+  body: { fontSize: 14, lineHeight: 20 },
+  label: { fontSize: 13, lineHeight: 17 },
+  glyph: { fontSize: 18, lineHeight: 26 },
+};
+
 export interface ThemeInput {
   name: string;
   dark: boolean;
@@ -40,4 +53,10 @@ export function createTheme({ name, dark, colors, overrides }: ThemeInput): Them
     typography: { ...typography, ...overrides?.typography },
     hitSlop: 44,
   };
+}
+
+/** O mesmo tema com o texto menor, para telas estreitas. */
+export function narrowTheme(theme: Theme): Theme {
+  const sized = Object.entries(NARROW_SIZES).map(([variant, size]) => [variant, { ...theme.typography[variant as TypographyVariant], ...size }]);
+  return { ...theme, typography: { ...theme.typography, ...Object.fromEntries(sized) } };
 }

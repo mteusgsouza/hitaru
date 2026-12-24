@@ -30,12 +30,12 @@ export function DeckTarget({ state }: { state: EntryState }) {
   return (
     <>
       <Surface padding={10} style={styles.target}>
-        <Text variant="caption" color="textMuted">
-          Destino
-        </Text>
-        <Text weight="semibold" style={styles.name}>
-          {options.find((o) => o.id === target)?.label}
-        </Text>
+        <View style={styles.name}>
+          <Text variant="caption" color="textMuted">
+            Salvar no deck
+          </Text>
+          <Text weight="semibold">{options.find((o) => o.id === target)?.label}</Text>
+        </View>
         {options.length > 1 ? (
           <Button title="Trocar" variant="ghost" fullWidth={false} onPress={() => setChoosing(!choosing)} />
         ) : null}

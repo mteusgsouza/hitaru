@@ -16,7 +16,7 @@ describe('ListeningExercise', () => {
     await fireEvent.press(screen.getByText('Mostrar resposta'));
     expect(screen.getByText('図書館')).toBeTruthy();
     expect(screen.getByText('biblioteca')).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Bom, 3 dias'));
+    await fireEvent.press(screen.getByLabelText('Acertei, 3 dias'));
     expect(onRate).toHaveBeenCalledWith('good');
   });
 

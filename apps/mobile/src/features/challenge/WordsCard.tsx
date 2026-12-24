@@ -10,8 +10,8 @@ export function WordsCard({ view }: { view: ChallengeView }) {
     <Surface tone="inverse" style={styles.card}>
       <Text variant="caption" color="inverseMuted">
         {view.words.length === 0
-          ? 'Capture palavras no diário para usá-las aqui.'
-          : `Use pelo menos ${view.targets.words} palavras do seu diário em cada desafio de frases:`}
+          ? 'Anote palavras no diário para usá-las aqui.'
+          : `Tente usar ${view.targets.words} palavras do seu diário em cada desafio de frases:`}
       </Text>
       <View style={styles.words}>
         {view.words.map((word) => (

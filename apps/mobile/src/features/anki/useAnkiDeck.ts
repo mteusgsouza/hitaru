@@ -24,10 +24,11 @@ export function useAnkiDeck(deckId: DeckId, onSynced: () => Promise<void>) {
   const exportDeck = () =>
     run(async () => {
       setMessage(null);
-      const { name, bytes, cardCount, skipped } = await exportAnkiDeck.execute(deckId);
+      const { name, bytes, skipped } = await exportAnkiDeck.execute(deckId);
       await files.deliver({ name, bytes });
-      const kept = skipped > 0 ? ` ${plural(skipped, 'card de modo próprio do app ficou', 'cards de modos próprios do app ficaram')} de fora.` : '';
-      setMessage(`${plural(cardCount, 'card exportado', 'cards exportados')} com o progresso.${kept}`);
+      // Sem contagem: aqui seria um card por modo, e na tela do deck o card é um só.
+      const kept = skipped > 0 ? ' Os modos que este deck não tem no Anki ficaram de fora.' : '';
+      setMessage(`Deck exportado com o progresso.${kept}`);
     });
 
   const sync = () =>

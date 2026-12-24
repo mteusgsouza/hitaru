@@ -31,7 +31,7 @@ export function SettingsSections({ settings, onChange, study, onStudyChange }: S
       <Section title="Tema">
         <SegmentedControl options={THEME_OPTIONS} value={theme} onChange={setTheme} />
       </Section>
-      <Section title="Metas">
+      <Section title="Meta e objetivos">
         <WeeklyGoalPicker value={settings.weeklyGoalMinutes} onChange={(weeklyGoalMinutes) => onChange({ weeklyGoalMinutes })} />
         <LinkRow icon="target" title="Objetivos" meta="JLPT, kanji e interesses" onPress={() => router.push('/goals')} />
       </Section>

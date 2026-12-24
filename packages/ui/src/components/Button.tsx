@@ -59,10 +59,11 @@ interface LabelProps extends Pick<ButtonProps, 'title' | 'icon' | 'trailingIcon'
 }
 
 function Label({ title, color, large, icon, trailingIcon }: LabelProps) {
+  const { typography } = useTheme();
   return (
     <View style={styles.content}>
       {icon}
-      <Text variant="label" color={color} weight={large ? 'bold' : undefined} style={large && styles.large}>
+      <Text variant="label" color={color} weight={large ? 'bold' : undefined} style={large && { fontSize: typography.body.fontSize }}>
         {title}
       </Text>
       {trailingIcon ? <Icon name={trailingIcon} size={18} color={color} /> : null}
@@ -79,5 +80,4 @@ const styles = StyleSheet.create({
   base: { borderWidth: 1, alignItems: 'center', justifyContent: 'center', minWidth: 88, paddingHorizontal: 20 },
   inactive: { opacity: 0.5 },
   content: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  large: { fontSize: 16 },
 });

@@ -34,8 +34,9 @@ export function StudyCard({ mode }: { mode: ModeSummary }) {
       {remaining > 0 ? (
         <Button
           title="Estudar agora"
-          size="lg"
+          size="compact"
           variant="secondary"
+          trailingIcon="arrowRight"
           onPress={() => router.push({ pathname: '/study', params: { mode: mode.template } })}
         />
       ) : null}

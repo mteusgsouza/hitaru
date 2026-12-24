@@ -26,10 +26,11 @@ export const COMPREHENSION_OPTIONS: { value: Comprehension; label: string }[] = 
   { value: 'little', label: 'Pouco' },
 ];
 
-export const LEVEL_OPTIONS: { value: LearnerLevel; label: string }[] = [
-  { value: 'beginner', label: 'Iniciante' },
-  { value: 'intermediate', label: 'Intermediário' },
-  { value: 'advanced', label: 'Avançado' },
+/** O nível dos desafios, com outro nome para não se confundir com o do JLPT nem com o do onboarding. */
+export const DIFFICULTY_OPTIONS: { value: LearnerLevel; label: string }[] = [
+  { value: 'beginner', label: 'Fácil' },
+  { value: 'intermediate', label: 'Média' },
+  { value: 'advanced', label: 'Difícil' },
 ];
 
 /** "34 min", "1h", "4h 10". */

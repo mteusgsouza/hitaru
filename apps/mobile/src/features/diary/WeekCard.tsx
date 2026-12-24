@@ -34,7 +34,7 @@ export function WeekCard({ week, now, onGoal }: WeekCardProps) {
             </Text>
           </View>
           <Text variant="caption" color="inverseMuted">
-            {plural(week.phraseCount, 'frase capturada', 'frases capturadas')}
+            {plural(week.phraseCount, 'frase anotada', 'frases anotadas')}
           </Text>
         </View>
         <StatBars data={bars} label="Minutos por dia" height={64} highlight={today} onInverse />

@@ -1,4 +1,4 @@
-import type { CardTemplate, DeckCategory, ReportReason, Weekday } from '@hitaru/core';
+import { MASTERED_INTERVAL_DAYS, type CardTemplate, type DeckCategory, type ReportReason, type Weekday } from '@hitaru/core';
 
 export const MODE_LABELS: Record<CardTemplate, string> = {
   recognition: 'Reconhecer',
@@ -17,6 +17,9 @@ export const MODE_DESCRIPTIONS: Record<CardTemplate, string> = {
   building: 'Formar a frase com peças',
   listening: 'Entender só de ouvido',
 };
+
+/** Aparece junto de toda contagem de cards dominados. */
+export const MASTERED_HINT = `Dominado é o card que só volta em ${MASTERED_INTERVAL_DAYS} dias ou mais.`;
 
 export const CATEGORY_GLYPHS: Record<DeckCategory, string> = {
   kana: 'あ',

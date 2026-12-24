@@ -78,7 +78,7 @@ export class CreateDeckFromEntry {
       id: this.deps.ids.next() as DeckId,
       ownerId: userId,
       title: entry.title,
-      description: 'Frases capturadas no diário.',
+      description: 'Frases anotadas no diário.',
       category: 'vocabulary',
       tags: [IMMERSION_TAG],
       now: this.deps.clock.now(),

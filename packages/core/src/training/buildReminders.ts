@@ -28,7 +28,7 @@ export function trainingReminders(plan: TrainingPlan, now: Date): Reminder[] {
     kind: 'training',
     fireAt: new Date(start.getTime() - before * 60_000),
     title: plan.name,
-    body: `Seu treino começa em ${before} min (${plan.durationMinutes} min).`,
+    body: `Seu treino começa em ${before} min e dura ${plan.durationMinutes} min.`,
   }));
 }
 
@@ -55,8 +55,8 @@ export function challengeReminders(doneThisWeek: boolean, now: Date): Reminder[]
       id: `challenge:${weekId(monday)}`,
       kind: 'challenge',
       fireAt: at(addDays(monday, FRIDAY), CHALLENGE_HOUR),
-      title: 'Desafio da semana',
-      body: 'Falta pouco para a semana acabar. Que tal terminar o desafio?',
+      title: 'Desafios da semana',
+      body: 'Falta pouco para a semana acabar. Que tal terminar seus desafios?',
     };
   }).slice(doneThisWeek ? 1 : 0);
 }

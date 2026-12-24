@@ -11,7 +11,7 @@ export function ReadinessCard({ view }: { view: JlptDashboard }) {
   return (
     <Surface style={styles.card}>
       <View style={styles.row}>
-        <Text weight="bold">Prontidão para o {view.level}</Text>
+        <Text weight="bold">Seu preparo para o {view.level}</Text>
         <Text variant="title" color="link">
           {floorPercent(view.readiness)}
         </Text>

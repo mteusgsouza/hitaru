@@ -11,7 +11,7 @@ const plan: TrainingPlan = {
 
 const open = async (ctx = newContext()) => {
   await renderWithServices(<SettingsScreen />, ctx);
-  await screen.findByText('Desafios semanais');
+  await screen.findByText('Desafios da semana');
   return ctx;
 };
 
@@ -21,10 +21,10 @@ describe('Configurações', () => {
     await fireEvent.press(screen.getByRole('button', { name: '2h' }));
     await waitFor(async () => expect(await ctx.settings.load()).toMatchObject({ weeklyGoalMinutes: 120 }));
 
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'Desafios semanais' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Desafios da semana' }));
     await waitFor(async () => expect(await ctx.settings.load()).toMatchObject({ weeklyGoalMinutes: 120, challengesEnabled: false }));
     // Sem desafios, não há aviso deles para ligar.
-    await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Desafio da semana' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Aviso dos desafios' })).toBeNull());
   });
 
   it('muda quantos cards novos por dia, para todos os decks', async () => {
@@ -46,9 +46,9 @@ describe('Configurações', () => {
     const ctx = newContext();
     await ctx.plans.save(plan);
     await open(ctx);
-    await screen.findByRole('checkbox', { name: 'Lembrar 10 min antes' });
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'Lembrar 10 min antes' }));
-    await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Lembrar 10 min antes' })).toBeChecked());
+    await screen.findByRole('checkbox', { name: 'Avisar 10 min antes de cada treino' });
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Avisar 10 min antes de cada treino' }));
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Avisar 10 min antes de cada treino' })).toBeChecked());
     expect(await ctx.plans.findAll()).toMatchObject([{ remindBeforeMinutes: 10 }]);
   });
 

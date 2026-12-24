@@ -8,7 +8,7 @@ const HOURS = new Set(['reading', 'listening']);
 
 /** "12 de 100" ou "3,5 h de 20 h", rumo ao próximo nível. */
 function detail({ area, value, next }: SkillEstimate): string {
-  if (area === 'speaking' || value === null) return 'sem dados';
+  if (area === 'speaking' || value === null) return 'ainda não medimos';
   const unit = HOURS.has(area) ? ' h' : '';
   const shown = HOURS.has(area) ? decimal(value) : String(value);
   return next ? `${shown}${unit} de ${SKILL_REFERENCE[area][next]}${unit}` : `${shown}${unit}`;

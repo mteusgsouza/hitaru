@@ -21,7 +21,8 @@ export const BUTTON_VARIANTS: Record<ButtonVariant, VariantTokens> = {
   seaOutline: { background: 'transparent', foreground: 'onSea', border: 'onSeaMuted' },
 };
 
-export const BUTTON_HEIGHTS: Record<ButtonSize, number> = { compact: 44, md: 48, lg: 56 };
+/** 44 é o mínimo confortável para o dedo: nenhum botão desce disso. */
+export const BUTTON_HEIGHTS: Record<ButtonSize, number> = { compact: 44, md: 44, lg: 48 };
 
 const resolve = (theme: Theme, token: keyof ThemeColors | 'transparent') =>
   token === 'transparent' ? 'transparent' : theme.colors[token];

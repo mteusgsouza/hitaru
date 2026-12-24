@@ -7,7 +7,7 @@ const press = (key: string, extra: Partial<KeyPress> = {}): KeyPress => ({
 });
 
 describe('teclas', () => {
-  it('responde com 1 a 4, e Espaço ou Enter valem "Bom"', () => {
+  it('responde com 1 a 4, e Espaço ou Enter valem "Acertei"', () => {
     const onRate = jest.fn();
     for (const key of ['1', '2', '3', '4', ' ', 'Enter']) actionFor(press(key), ratingKeys(onRate))?.();
     expect(onRate.mock.calls.flat()).toEqual(['again', 'hard', 'good', 'easy', 'good', 'good']);
