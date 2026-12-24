@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Hitaru">
+  <defs><clipPath id="r"><rect width="96" height="96" rx="24"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="96" height="96" fill="#F6F3EC"/>
+    <circle cx="48" cy="52" r="26" fill="#B83A26"/>
+    <rect y="52" width="96" height="44" fill="#2D4778"/>
+    <g fill="none" stroke="#9FB3DA" stroke-width="4" stroke-linecap="round">
+      <path d="M12 65c6-4 12-4 18 0s12 4 18 0 12-4 18 0 12 4 18 0"/>
+      <path d="M21 79c6-4 12-4 18 0s12 4 18 0 12-4 18 0"/>
+    </g>
+  </g>
+  <rect x=".5" y=".5" width="95" height="95" rx="23.5" fill="none" stroke="#E0D9CB"/>
+</svg>

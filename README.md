@@ -1,87 +1,150 @@
+<div align="center">
+
+<img src="docs/logo.svg" alt="Hitaru: sol nascendo sobre o mar" width="128" />
+
 # Hitaru 浸る
 
-App de japonês com foco no hábito de **imersão**: consumir conteúdo japonês todo dia, registrar no
-diário o que foi visto ou lido e transformar frases em cards. A repetição espaçada (compatível com
-o Anki) e os exercícios são o apoio. Mobile primeiro (Android e iOS), também web e desktop (Tauri),
-com um único código.
+**Mergulhe no japonês um pouco todo dia.**
 
-## Estrutura
+Android · iOS · Web · Desktop
+
+</div>
+
+*Hitaru* (浸る) é "mergulhar", "ficar imerso". O app ajuda brasileiros a aprender japonês criando o hábito da
+**imersão**: consumir conteúdo em japonês todos os dias. Os cards e os exercícios são o apoio.
+
+```
+assistir, ler ou ouvir  →  registrar no diário  →  guardar frases  →  virar cards  →  revisar
+```
+
+## Conceitos
+
+- **Imersão primeiro.** O dia começa pelo que você assistiu, leu ou ouviu. Séries, animes, mangás, livros e áudios
+  contam para a meta da semana.
+- **Repetição espaçada.** Cada card volta perto da hora em que seria esquecido, com o algoritmo FSRS-6.
+- **Um modo por sessão.** Você escolhe o que treinar antes de começar, e cada habilidade tem seu próprio progresso.
+- **Funciona offline.** Tudo fica no aparelho. A conta é opcional e serve para sincronizar.
+- **Seus dados são seus.** Os decks entram e saem no formato do Anki, com agendamento e histórico.
+
+## Funcionalidades
+
+### Imersão
+
+- Diário com registro de sessões e das frases encontradas
+- Deck criado a partir das próprias frases
+- Meta semanal de minutos, sequência de dias e desafios da semana
+
+### Estudo
+
+| Modo | O que treina |
+|---|---|
+| Reconhecer | Do japonês para a leitura e o significado |
+| Lembrar | Do significado para o japonês |
+| Escrever | Desenhar os caracteres na ordem dos traços |
+| Falar | Dizer a resposta em japonês |
+| Ouvir | Entender só de ouvido |
+| Montar | Formar a frase com peças |
+
+- Preparação para o JLPT: prontidão por seção, plano do dia e simulado N5 e N4
+- Agenda de treinos com lembretes no celular
+- Perfil com nível estimado, evolução e objetivos
+
+### Decks
+
+- **Oficiais, em português:** hiragana e katakana, vocabulário, kanji e gramática N5 e N4, e frases do dia a dia
+- **Por tema:** anime e mangá, viagem, conversa, trabalho, comida, jogos e música
+- **Seus:** crie do zero ou faça a sua versão de um deck pronto
+- **Da comunidade:** publique, encontre e receba atualizações sem perder o progresso
+- **Anki:** importe e exporte `.apkg` e sincronize com o Anki
+
+### Conta e aparência
+
+- Conta opcional por e-mail, com sincronização entre aparelhos
+- Temas claro e escuro
+- No desktop, navegação lateral e atalhos de teclado
+
+## Tecnologias
+
+| Área | Tecnologia |
+|---|---|
+| App | Expo 58, React Native, React 19, Expo Router |
+| Desktop | Tauri 2 (Rust) |
+| Linguagem | TypeScript 6 |
+| Dados locais | SQLite (`expo-sqlite`) |
+| Conta, sync e catálogo | Supabase (Postgres e Auth) |
+| Repetição espaçada | FSRS-6 (`ts-fsrs`) |
+| Escrita | Skia e traços do KanjiVG |
+| Voz | `expo-speech` e `expo-speech-recognition` |
+| Testes | Vitest, Jest e React Native Testing Library |
+| Monorepo | pnpm workspaces |
+
+## Arquitetura
+
+Arquitetura hexagonal: o domínio não conhece React, Expo nem banco de dados. Ele define portas (interfaces), e os
+adaptadores são ligados num único lugar, `apps/mobile/src/di/container.ts`.
 
 ```
 apps/
-  mobile/            Expo (Android, iOS, Web). Só telas, navegação e composição.
-    src/app/         Rotas do Expo Router (cada arquivo = uma tela)
-    src/di/          Composition root: liga casos de uso aos adaptadores
-  desktop/           Tauri: o build web do Expo numa janela de Windows, macOS ou Linux
+  mobile/        App Expo: telas, navegação e composição
+  desktop/       Tauri: o build web numa janela de computador
 packages/
-  core/              Domínio + casos de uso. TS puro, sem React/Expo/libs concretas.
-    src/decks|cards|review|catalog|training   Entidades e PORTAS (interfaces)
-    src/usecases/    AddCatalogDeck, ForkDeck, GetStudyQueue, AnswerCard, PublishDeck, ScheduleTrainingReminders
-    src/testing/     Repositórios em memória, fakes e fixtures (import "@hitaru/core/testing")
-  srs-fsrs/          Adaptador da porta SrsScheduler com FSRS-6 (mesmo modelo do Anki)
-  handwriting/       Traços (KanjiVG, ver NOTICE.md) e correção da escrita
-  db/                Repositórios SQLite (expo-sqlite) e migrações versionadas
-  cloud/             Conta, sync e catálogo da comunidade (Supabase); o SQL do servidor fica em supabase/migrations
-  ui/                Design system: paleta → tokens semânticos → temas → componentes
+  core/          Domínio e casos de uso em TypeScript puro
+  srs-fsrs/      Repetição espaçada
+  db/            SQLite local e migrações
+  cloud/         Conta, sincronização e catálogo
+  anki-io/       Leitura e escrita de .apkg
+  handwriting/   Traços e correção da escrita
+  ui/            Design system: paleta, tokens, temas e componentes
+supabase/        SQL do servidor
+docs/            Mock aprovado e planos de cada etapa
 ```
 
-### Regras de arquitetura
+## Como rodar
 
-- **Dependency Inversion**: o `core` define portas (`DeckRepository`, `SrsScheduler`,
-  `CatalogGateway`, `ReminderScheduler`...). Implementações ficam em pacotes/adaptadores e são
-  injetadas **só** em `apps/mobile/src/di/container.ts`. O ESLint bloqueia imports de
-  React/Expo/ts-fsrs dentro do `core`.
-- **Arquivos curtos**: `max-lines` 200 e `max-lines-per-function` 60 no ESLint.
-- **Testável por padrão**: casos de uso recebem dependências pelo construtor; testes usam
-  `makeTestContext()` com tudo em memória. Componentes usam `renderWithTheme()`.
-
-### Decks: oficiais, pessoais e compartilhados
-
-| Origem (`Deck.origin`) | Dono | Editável | Como surge |
-|---|---|---|---|
-| `official` | nenhum | não | Catálogo → `AddCatalogDeck` |
-| `fork` | usuário | sim | "Criar minha versão" → `ForkDeck` (mantém progresso, novo GUID, `sourceNoteId` aponta pro original) |
-| `original` | usuário | sim | "Novo deck" → `createOriginalDeck` |
-
-Decks do usuário podem ser compartilhados com `PublishDeck` (`visibility: 'public'`, versão
-incrementada a cada republicação), menos os importados do Anki e as frases do diário.
-
-### Temas
-
-Componentes nunca usam cores diretas: usam tokens semânticos (`theme.colors.accent`,
-`surface`, `textMuted`...). Para criar um tema, crie um mapa de cores com `createTheme()` e
-registre em `packages/ui/src/theme/themes.ts`. O teste `themes.test.ts` falha se algum par
-texto/fundo ficar abaixo do contraste WCAG AA (4.5:1).
-
-```tsx
-const useStyles = makeStyles((t) => ({
-  card: { backgroundColor: t.colors.surface, borderRadius: t.radii.lg, padding: t.spacing(4) },
-}));
-```
-
-## Comandos
+Com Node.js e pnpm instalados:
 
 ```bash
 pnpm install
-pnpm dev          # Expo (a = Android, w = web)
-pnpm test         # vitest (core, srs-fsrs, db) + jest (ui)
+pnpm dev          # Expo: "a" abre no Android, "w" na web
+```
+
+Para usar conta, sincronização e decks da comunidade, copie `apps/mobile/.env.example` para `apps/mobile/.env.local`
+e preencha com os dados do seu projeto Supabase.
+
+No desktop, com o [Rust](https://rustup.rs) instalado (no Windows, também as Build Tools do Visual Studio com C++):
+
+```bash
+pnpm --filter @hitaru/desktop dev
+pnpm --filter @hitaru/desktop build
+```
+
+Verificações:
+
+```bash
+pnpm test
 pnpm typecheck
 pnpm lint
 ```
 
-### Desktop
+## Roadmap
 
-Precisa do [Rust](https://rustup.rs) e, no Windows, das Build Tools do Visual Studio (C++).
+- [x] Diário de imersão, metas e desafios
+- [x] Seis modos de estudo e preparação para o JLPT
+- [x] Decks oficiais N5 e N4 e decks por tema
+- [x] Criação de decks e catálogo da comunidade
+- [x] Integração com o Anki
+- [x] Conta e sincronização
+- [x] Versão desktop
+- [ ] Entrar com Google e Apple
+- [ ] Dicionário integrado e correção de frases do diário
+- [ ] Frases de exemplo em todo o vocabulário N5 e N4
+- [ ] Imagens e áudios nos decks importados do Anki
+- [ ] Atualização automática no desktop
 
-```bash
-pnpm --filter @hitaru/desktop dev     # janela com o servidor do Expo (porta 8081)
-pnpm --filter @hitaru/desktop build   # instalador em apps/desktop/src-tauri/target/release/bundle
-```
+O andamento de cada etapa está em [docs/plans/STATUS.md](docs/plans/STATUS.md).
 
-Não mude `identifier` nem `useHttpsScheme` em `tauri.conf.json` depois de publicar: os dados do
-usuário ficam ligados a eles.
+## Créditos
 
-## Próximos passos
-
-O plano por etapas está em [`docs/plans/`](docs/plans/); o andamento, em
-[`docs/plans/STATUS.md`](docs/plans/STATUS.md).
+- Seleção de vocabulário e kanji: [Jonathan Waller, JLPT Resources](https://www.tanos.co.uk/jlpt/) (CC BY), com
+  tradução e adaptação do Hitaru
+- Traços dos caracteres: [KanjiVG](https://kanjivg.tagaini.net), de Ulrich Apel (CC BY-SA 3.0)
