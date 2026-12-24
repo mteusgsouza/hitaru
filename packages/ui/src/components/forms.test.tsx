@@ -23,6 +23,15 @@ describe('TextField', () => {
     expect(screen.getByRole('button', { name: 'Esconder a senha' })).toBeTruthy();
   });
 
+  it('tem um botão próprio no fim da caixa, que diz se o que abre está aberto', async () => {
+    const onPress = jest.fn();
+    await renderWithTheme(<TextField label="Data" action={{ icon: 'calendar', label: 'Abrir o calendário', onPress, expanded: false }} />);
+    const button = screen.getByRole('button', { name: 'Abrir o calendário' });
+    expect(button).toBeCollapsed();
+    await fireEvent.press(button);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
   it('o erro toma o lugar da dica e é anunciado', async () => {
     const { unmount } = await renderWithTheme(<TextField label="Senha" hint="Mínimo de 8 caracteres" />);
     expect(screen.getByText('Mínimo de 8 caracteres')).toBeTruthy();

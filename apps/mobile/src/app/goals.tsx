@@ -6,7 +6,7 @@ import { GoalsForm } from '@/features/goals/GoalsForm';
 import { useGoalsEditor } from '@/features/goals/useGoalsEditor';
 
 export default function GoalsScreen() {
-  const { draft, change, toggleInterest, save, error, busy } = useGoalsEditor(goBack);
+  const { draft, change, toggleInterest, save, examError, now, error, busy } = useGoalsEditor(goBack);
   return (
     <Screen
       edges={['top', 'bottom']}
@@ -19,7 +19,7 @@ export default function GoalsScreen() {
       {draft ? (
         <>
           {error ? <Text color="accent">{error}</Text> : null}
-          <GoalsForm draft={draft} onChange={change} onToggleInterest={toggleInterest} />
+          <GoalsForm draft={draft} onChange={change} onToggleInterest={toggleInterest} examError={examError} now={now} />
         </>
       ) : (
         <ScreenStatus error={error} />

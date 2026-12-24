@@ -1,9 +1,11 @@
-import { INTERESTS, type Goal, type Interest, type JlptLevel } from '@hitaru/core';
+import { INTERESTS, startOfDay, type Goal, type Interest, type JlptLevel } from '@hitaru/core';
+import { DAY_LENGTH } from '@/shared/dayInput';
+import { formatNumericDay, parseDay } from '@/shared/reportText';
 
 /** O formulário de objetivos, com os campos como o usuário digita. */
 export interface GoalsDraft {
   jlpt: JlptLevel | null;
-  /** MM/AAAA, opcional. */
+  /** DD/MM/AAAA, opcional. */
   examDate: string;
   kanjiTarget: string;
   interests: Interest[];
@@ -16,23 +18,35 @@ export function draftOf(goals: Goal[]): GoalsDraft {
     else if (goal.kind === 'writtenKanji') draft.kanjiTarget = String(goal.target);
     else {
       draft.jlpt = goal.level;
-      const date = goal.targetDate;
-      if (date) draft.examDate = `${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
+      if (goal.targetDate) draft.examDate = formatNumericDay(goal.targetDate);
     }
   }
   return draft;
 }
 
 /** null = vazio; data inválida = `Invalid Date`, que o caso de uso recusa. */
-export function parseMonth(text: string): Date | null {
+export function parseExamDate(text: string): Date | null {
   if (!text.trim()) return null;
-  const match = /^\s*(0?[1-9]|1[0-2])\s*\/\s*(\d{4})\s*$/.exec(text);
-  return match ? new Date(Number(match[2]), Number(match[1]) - 1, 1) : new Date(Number.NaN);
+  return parseDay(text) ?? new Date(Number.NaN);
 }
+
+/** O que há de errado com a data da prova; null = nada, ou ela ficou em branco. */
+export function examDateProblem(text: string, now: Date): string | null {
+  if (!text.trim()) return null;
+  const date = parseDay(text);
+  if (date) return date < startOfDay(now) ? 'Essa data já passou.' : null;
+  return text.length < DAY_LENGTH ? 'Escreva dia, mês e ano, como 04/07/2027.' : 'Essa data não existe.';
+}
+
+/** Mais do que isso não há kanji de uso comum. */
+const KANJI_DIGITS = 4;
+
+/** É uma quantidade: letras e kanji digitados por engano não entram. */
+export const maskCount = (text: string) => text.replace(/\D/g, '').slice(0, KANJI_DIGITS);
 
 export function goalsOf({ jlpt, examDate, kanjiTarget, interests }: GoalsDraft): Goal[] {
   const goals: Goal[] = [];
-  if (jlpt) goals.push({ kind: 'jlpt', level: jlpt, targetDate: parseMonth(examDate) });
+  if (jlpt) goals.push({ kind: 'jlpt', level: jlpt, targetDate: parseExamDate(examDate) });
   if (kanjiTarget.trim()) goals.push({ kind: 'writtenKanji', target: Number(kanjiTarget) });
   for (const interest of INTERESTS.filter((i) => interests.includes(i))) goals.push({ kind: 'interest', interest });
   return goals;

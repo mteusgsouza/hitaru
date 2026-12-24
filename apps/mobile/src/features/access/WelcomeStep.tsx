@@ -58,7 +58,7 @@ export function WelcomePanel({ access, onGuest }: WelcomeProps) {
   return (
     <>
       <BrandName />
-      <Text color="textMuted">Crie uma conta para guardar seu progresso e continuar em qualquer aparelho.</Text>
+      <Text color="textMuted">Crie sua conta gratuitamente e estude em qualquer aparelho.</Text>
       <View style={styles.actions}>
         <Button title="Criar conta" size="compact" trailingIcon="arrowRight" onPress={() => access.push('signUp')} />
         <Button title="Entrar" size="compact" variant="secondary" onPress={() => access.push('signIn')} />

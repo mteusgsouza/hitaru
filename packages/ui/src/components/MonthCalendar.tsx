@@ -31,6 +31,8 @@ export interface MonthCalendarProps {
   days: readonly MonthCalendarDay[];
   selected?: string | null;
   onSelect: (id: string) => void;
+  /** Só os números, em células baixas: para escolher uma data. */
+  compact?: boolean;
 }
 
 /** Par fundo/texto de cada intensidade; a legenda usa os mesmos. */
@@ -57,13 +59,14 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radii.sm,
     borderWidth: 2,
   },
+  compact: { minHeight: 42, justifyContent: 'center', paddingTop: 0, paddingBottom: 0 },
   disabled: { opacity: 0.55 },
   value: { fontSize: 10, lineHeight: 12 },
   marks: { height: MARK_SIZE },
 }));
 
 /** Mês em grade: cor pela intensidade, tempo por escrito e uma forma por tipo de atividade. */
-export function MonthCalendar({ weekdays, offset, days, selected, onSelect }: MonthCalendarProps) {
+export function MonthCalendar({ weekdays, offset, days, selected, onSelect, compact = false }: MonthCalendarProps) {
   const styles = useStyles();
   const cells = [...Array.from({ length: offset }, () => null), ...days];
   const weeks = Array.from({ length: Math.ceil(cells.length / COLUMNS) }, (_, row) =>
@@ -82,7 +85,7 @@ export function MonthCalendar({ weekdays, offset, days, selected, onSelect }: Mo
         <View key={row} style={styles.week}>
           {week.map((day, column) => (
             <View key={column} style={styles.column}>
-              {day ? <DayCell day={day} selected={day.id === selected} onPress={() => onSelect(day.id)} /> : null}
+              {day ? <DayCell day={day} compact={compact} selected={day.id === selected} onPress={() => onSelect(day.id)} /> : null}
             </View>
           ))}
         </View>
@@ -91,7 +94,14 @@ export function MonthCalendar({ weekdays, offset, days, selected, onSelect }: Mo
   );
 }
 
-function DayCell({ day, selected, onPress }: { day: MonthCalendarDay; selected: boolean; onPress: () => void }) {
+interface DayCellProps {
+  day: MonthCalendarDay;
+  selected: boolean;
+  compact: boolean;
+  onPress: () => void;
+}
+
+function DayCell({ day, selected, compact, onPress }: DayCellProps) {
   const styles = useStyles();
   const { colors } = useTheme();
   const { background, foreground } = CALENDAR_LEVELS[day.level];
@@ -105,6 +115,7 @@ function DayCell({ day, selected, onPress }: { day: MonthCalendarDay; selected: 
       onPress={onPress}
       style={dimOnPress([
         styles.cell,
+        compact && styles.compact,
         { backgroundColor: colors[background], borderColor: colors[border] },
         day.disabled && styles.disabled,
       ])}
@@ -112,13 +123,22 @@ function DayCell({ day, selected, onPress }: { day: MonthCalendarDay; selected: 
       <Text variant="caption" weight={day.today ? 'bold' : 'medium'} color={foreground}>
         {day.day}
       </Text>
-      <Text numberOfLines={1} color={foreground} style={styles.value}>
+      {compact ? null : <DayActivity day={day} color={foreground} />}
+    </Pressable>
+  );
+}
+
+function DayActivity({ day, color }: { day: MonthCalendarDay; color: keyof ThemeColors }) {
+  const styles = useStyles();
+  return (
+    <>
+      <Text numberOfLines={1} color={color} style={styles.value}>
         {day.value}
       </Text>
       <View style={styles.marks}>
-        {day.marks.length > 0 ? <CalendarMarks marks={day.marks} color={foreground} /> : null}
+        {day.marks.length > 0 ? <CalendarMarks marks={day.marks} color={color} /> : null}
       </View>
-    </Pressable>
+    </>
   );
 }
 

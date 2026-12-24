@@ -15,6 +15,16 @@ export interface TextFieldProps extends Omit<TextInputProps, 'style'>, FieldNote
   /** Rótulo dentro da caixa, em cima do texto. */
   labelInside?: boolean;
   icon?: IconName;
+  /** Botão no fim da caixa. */
+  action?: FieldAction;
+}
+
+export interface FieldAction {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  /** O que o botão abre está aberto? Só para botões que abrem algo. */
+  expanded?: boolean;
 }
 
 const useStyles = makeStyles((t) => ({
@@ -36,13 +46,14 @@ const useStyles = makeStyles((t) => ({
   input: { ...t.typography.body, flex: 1, minHeight: 46, color: t.colors.text },
   inputBelow: { minHeight: 58, paddingTop: t.spacing(5), paddingBottom: t.spacing(1) },
   labelInside: { position: 'absolute', top: t.spacing(2.5), left: 0 },
-  reveal: { width: t.hitSlop, height: t.hitSlop, alignItems: 'center', justifyContent: 'center', marginRight: -t.spacing(2) },
+  action: { width: t.hitSlop, height: t.hitSlop, alignItems: 'center', justifyContent: 'center', marginRight: -t.spacing(2) },
 }));
 
-export function TextField({ label, hideLabel, labelInside, icon, error, hint, secureTextEntry, ...rest }: TextFieldProps) {
+export function TextField({ label, hideLabel, labelInside, icon, error, hint, secureTextEntry, action, ...rest }: TextFieldProps) {
   const styles = useStyles();
   const theme = useTheme();
-  const [revealed, setRevealed] = useState(false);
+  const secret = useSecret(!!secureTextEntry);
+  const button = secret.action ?? action;
   return (
     <View style={styles.root}>
       {hideLabel || labelInside ? null : <Text variant="caption" weight="semibold" color="textMuted">{label}</Text>}
@@ -51,21 +62,29 @@ export function TextField({ label, hideLabel, labelInside, icon, error, hint, se
         <View style={styles.texts}>
           {labelInside && <Text variant="caption" color="textMuted" style={styles.labelInside}>{label}</Text>}
           <TextInput accessibilityLabel={label} placeholderTextColor={theme.colors.textMuted}
-            style={[styles.input, labelInside && styles.inputBelow]} secureTextEntry={secureTextEntry && !revealed} {...rest} />
+            style={[styles.input, labelInside && styles.inputBelow]} secureTextEntry={secret.hidden} {...rest} />
         </View>
-        {secureTextEntry && <Reveal revealed={revealed} onToggle={() => setRevealed(!revealed)} />}
+        {button && <ActionButton {...button} />}
       </View>
       <FieldNote error={error} hint={hint} />
     </View>
   );
 }
 
-function Reveal({ revealed, onToggle }: { revealed: boolean; onToggle: () => void }) {
+/** A senha começa escondida, com um botão para vê-la. */
+function useSecret(secret: boolean): { hidden: boolean; action?: FieldAction } {
+  const [hidden, setHidden] = useState(true);
+  if (!secret) return { hidden: false };
+  const onPress = () => setHidden(!hidden);
+  return { hidden, action: hidden ? { icon: 'eye', label: 'Mostrar a senha', onPress } : { icon: 'eyeOff', label: 'Esconder a senha', onPress } };
+}
+
+function ActionButton({ icon, label, onPress, expanded }: FieldAction) {
   const styles = useStyles();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={revealed ? 'Esconder a senha' : 'Mostrar a senha'} onPress={onToggle}
-      style={dimOnPress(styles.reveal)}>
-      <Icon name={revealed ? 'eyeOff' : 'eye'} size={20} color="textMuted" />
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ expanded }} onPress={onPress}
+      style={dimOnPress(styles.action)}>
+      <Icon name={icon} size={20} color="textMuted" />
     </Pressable>
   );
 }

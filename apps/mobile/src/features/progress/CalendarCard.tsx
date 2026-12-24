@@ -1,9 +1,9 @@
 import { ACTIVITY_KINDS } from '@hitaru/core';
 import { CALENDAR_LEVELS, CalendarMarks, MonthCalendar, Surface, Text, makeStyles, useTheme, type CalendarLevel } from '@hitaru/ui';
 import { View } from 'react-native';
+import { Stepper } from '@/components/Stepper';
 import { ACTIVITY_LABELS, ACTIVITY_MARKS, LEVEL_LABELS, WEEKDAY_NAMES, calendarCells } from '@/shared/activityLabels';
 import { formatMonth, formatNumericDay } from '@/shared/reportText';
-import { Stepper } from './PeriodPicker';
 import type { ReportState } from './useReport';
 
 interface CalendarCardProps {

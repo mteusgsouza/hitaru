@@ -2,8 +2,9 @@ import { INTERESTS, JLPT_LEVELS, type Interest } from '@hitaru/core';
 import { Chip, Text, TextField, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
 import { ChipGroup } from '@/components/ChipGroup';
+import { DateField } from '@/components/DateField';
 import { INTEREST_LABELS } from '@/shared/profileLabels';
-import type { GoalsDraft } from './goalsDraft';
+import { maskCount, type GoalsDraft } from './goalsDraft';
 
 const NONE = 'none';
 const JLPT_OPTIONS = [
@@ -15,20 +16,24 @@ interface GoalsFormProps {
   draft: GoalsDraft;
   onChange: (patch: Partial<GoalsDraft>) => void;
   onToggleInterest: (interest: Interest) => void;
+  /** O que há de errado com a data da prova. */
+  examError: string | null;
+  now: Date;
 }
 
-export function GoalsForm({ draft, onChange, onToggleInterest }: GoalsFormProps) {
+export function GoalsForm({ draft, onChange, onToggleInterest, examError, now }: GoalsFormProps) {
   const styles = useStyles();
   return (
     <>
       <ChipGroup label="Passar no JLPT" options={JLPT_OPTIONS} value={draft.jlpt ?? NONE}
         onChange={(value) => onChange({ jlpt: value === NONE ? null : value })} />
       {draft.jlpt ? (
-        <TextField label="Data da prova (opcional)" placeholder="MM/AAAA" value={draft.examDate}
-          onChangeText={(examDate) => onChange({ examDate })} keyboardType="numbers-and-punctuation" />
+        <DateField label="Data da prova (opcional)" value={draft.examDate} onChange={(examDate) => onChange({ examDate })}
+          error={examError} hint="Costuma ser no primeiro domingo de julho e de dezembro." now={now} />
       ) : null}
-      <TextField label="Kanji que quero escrever (opcional)" placeholder="300" value={draft.kanjiTarget}
-        onChangeText={(kanjiTarget) => onChange({ kanjiTarget })} keyboardType="number-pad" />
+      <TextField label="Quantos kanji quero saber escrever (opcional)" placeholder="Ex.: 300" value={draft.kanjiTarget}
+        onChangeText={(text) => onChange({ kanjiTarget: maskCount(text) })} keyboardType="number-pad"
+        hint="Para comparar: o N5 usa uns 100 kanji, e o N4, uns 300." />
       <View style={styles.group}>
         <Text variant="caption" weight="semibold" color="textMuted">
           Também quero

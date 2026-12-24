@@ -3,14 +3,15 @@ import { PressableScale, Text, makeStyles } from '@hitaru/ui';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { SectionHeader } from '@/components/Headers';
-import { formatMonthYear, plural } from '@/shared/format';
+import { plural } from '@/shared/format';
+import { formatNumericDay } from '@/shared/reportText';
 
 export function JlptHeader({ view }: { view: JlptDashboard }) {
   const { exam } = view;
   return (
     <View>
       <Text variant="caption" color="textMuted">
-        {exam ? `Sua prova: ${formatMonthYear(exam.date)} · ${countdown(exam.daysLeft)}` : `Sem data de prova para o ${view.level}`}
+        {exam ? `Sua prova: ${formatNumericDay(exam.date)} · ${countdown(exam.daysLeft)}` : `Sem data de prova para o ${view.level}`}
       </Text>
       <SectionHeader title="JLPT" actionLabel={exam ? 'Alterar data' : 'Definir data'} onAction={() => router.push('/goals')} />
     </View>

@@ -32,6 +32,13 @@ describe('MonthCalendar', () => {
     expect(onSelect).toHaveBeenCalledWith('d1');
   });
 
+  it('compacto, mostra só os números', async () => {
+    await renderWithTheme(<MonthCalendar compact weekdays={['seg']} offset={0} days={days} onSelect={jest.fn()} />);
+
+    expect(screen.getByRole('button', { name: /^1 de dezembro/ })).toHaveTextContent('1');
+    expect(screen.queryByText('1h 25')).toBeNull();
+  });
+
   it('um dia que ainda não chegou não abre', async () => {
     const onSelect = jest.fn();
     await renderWithTheme(<MonthCalendar weekdays={['seg']} offset={0} days={days} onSelect={onSelect} />);

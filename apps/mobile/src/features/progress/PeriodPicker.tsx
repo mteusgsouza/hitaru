@@ -1,7 +1,8 @@
 import { addDays, elapsed, type ReportPeriod } from '@hitaru/core';
-import { Button, IconButton, SegmentedControl, Text, TextField, makeStyles } from '@hitaru/ui';
+import { Button, SegmentedControl, Text, TextField, makeStyles } from '@hitaru/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { Stepper } from '@/components/Stepper';
 import { formatDates, formatNumericDay, parseDay, spanTitle } from '@/shared/reportText';
 import type { ReportState } from './useReport';
 
@@ -24,39 +25,6 @@ export function PeriodPicker({ state }: { state: ReportState }) {
       {span.period === 'custom' ? <DateFields key={span.start.getTime() + span.end.getTime()} state={state} /> : null}
       <Stepper title={title} note={dates === title ? null : dates} what="Período" onStep={state.step}
         canGoForward={state.canStepForward} />
-    </View>
-  );
-}
-
-interface StepperProps {
-  title: string;
-  note?: string | null;
-  /** "Período" ou "Mês", para os rótulos dos botões. */
-  what: string;
-  onStep: (direction: -1 | 1) => void;
-  canGoForward: boolean;
-}
-
-/** Título com setas para o anterior e o seguinte. */
-export function Stepper({ title, note, what, onStep, canGoForward }: StepperProps) {
-  const styles = useStyles();
-  return (
-    <View style={styles.stepper}>
-      <IconButton icon="previous" label={`${what} anterior`} onPress={() => onStep(-1)} />
-      <View style={styles.title} accessibilityLiveRegion="polite">
-        <Text variant="heading" accessibilityRole="header" style={styles.centered}>
-          {title}
-        </Text>
-        {note ? (
-          <Text variant="caption" color="textMuted" style={styles.centered}>
-            {note}
-          </Text>
-        ) : null}
-      </View>
-      <View style={canGoForward ? null : styles.disabled}>
-        <IconButton icon="next" label={`${what} seguinte`} disabled={!canGoForward}
-          accessibilityState={{ disabled: !canGoForward }} onPress={() => onStep(1)} />
-      </View>
     </View>
   );
 }
@@ -93,10 +61,6 @@ function DateFields({ state }: { state: ReportState }) {
 
 const useStyles = makeStyles((t) => ({
   root: { gap: t.spacing(3) },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: t.spacing(2) },
-  title: { flex: 1, gap: t.spacing(0.5) },
-  centered: { textAlign: 'center' },
-  disabled: { opacity: 0.4 },
   fields: { flexDirection: 'row', gap: t.spacing(2) },
   field: { flex: 1 },
 }));
