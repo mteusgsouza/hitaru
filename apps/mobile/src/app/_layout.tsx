@@ -1,7 +1,9 @@
-import { ThemeProvider, useTheme } from '@hitaru/ui';
+import { ThemeProvider, makeStyles, useTheme } from '@hitaru/ui';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AppSideNav } from '@/components/AppSideNav';
 import { createAppAdapters } from '@/di/appAdapters';
 import { ServicesProvider } from '@/di/ServicesProvider';
 import { holdDatabaseTab } from '@/di/tabLock';
@@ -14,15 +16,21 @@ import { FontGate } from '@/theme/FontGate';
 
 function ThemedStack() {
   const theme = useTheme();
+  const styles = useStyles();
   return (
     <>
       <StatusBar style={theme.dark ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: theme.colors.background },
-        }}
-      />
+      <View style={styles.row}>
+        <AppSideNav />
+        <View style={styles.content}>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: theme.colors.background },
+            }}
+          />
+        </View>
+      </View>
       <RemindersKeeper />
     </>
   );
@@ -47,3 +55,8 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+const useStyles = makeStyles((t) => ({
+  row: { flex: 1, flexDirection: 'row', backgroundColor: t.colors.background },
+  content: { flex: 1 },
+}));

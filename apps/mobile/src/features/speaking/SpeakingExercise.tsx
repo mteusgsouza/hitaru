@@ -3,6 +3,9 @@ import { Button, Icon, RatingBar, Surface, Text, makeStyles } from '@hitaru/ui';
 import { Pressable, View } from 'react-native';
 import { FeedbackBox } from '@/components/FeedbackBox';
 import { Screen } from '@/components/Screen';
+import { RATING_HINT, primaryKeys, ratingKeys } from '@/features/shortcuts/keys';
+import { ShortcutHint } from '@/features/shortcuts/ShortcutHint';
+import { useShortcuts } from '@/features/shortcuts/useShortcuts';
 import type { ExerciseProps } from '@/features/study/exercise';
 import { useSpeaking } from './useSpeaking';
 
@@ -20,16 +23,24 @@ export function SpeakingExercise({ item, header, intervals, onRate }: ExercisePr
   const { fields } = item.note;
   const speaking = useSpeaking(fields);
   const { answered, available } = speaking;
+  useShortcuts({
+    ...(answered ? ratingKeys(onRate) : primaryKeys(speaking.reveal)),
+    M: available ? speaking.toggleMic : null,
+  });
+  const revealHint = available ? 'M: falar · Espaço: mostrar resposta' : 'Espaço: mostrar resposta';
 
   return (
     <Screen
       edges={['top', 'bottom']}
       footer={
-        answered ? (
-          <RatingBar intervals={intervals} onRate={onRate} />
-        ) : (
-          <Button title="Mostrar resposta" variant="secondary" size="lg" onPress={speaking.reveal} />
-        )
+        <>
+          {answered ? (
+            <RatingBar intervals={intervals} onRate={onRate} />
+          ) : (
+            <Button title="Mostrar resposta" variant="secondary" size="lg" onPress={speaking.reveal} />
+          )}
+          <ShortcutHint text={answered ? RATING_HINT : revealHint} />
+        </>
       }
     >
       {header}

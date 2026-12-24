@@ -10,6 +10,7 @@ os cards e exercícios são o apoio. Mobile primeiro, também web e desktop. Fal
 - `packages/db` — SQLite local e migrações; `packages/cloud` — conta, sync e catálogo (Supabase), com o SQL do servidor em `supabase/migrations`.
 - `packages/ui` — design system: `theme/` (palette → tokens → temas, `makeStyles`) e `components/`.
 - `apps/mobile` — Expo Router (`src/app/` = telas), composição em `src/di/container.ts`. Leia `apps/mobile/AGENTS.md` antes de mexer em Expo.
+- `apps/desktop` — Tauri: empacota o build web do Expo (`src-tauri/tauri.conf.json` tem os cabeçalhos que o SQLite exige).
 - `docs/mock/*.dc.html` — mock aprovado (HTML com estilos inline; leia como especificação visual).
 - `docs/plans/STATUS.md` — status geral; `docs/plans/NN-*.md` — plano de cada etapa. Leia só o plano da etapa atual.
 

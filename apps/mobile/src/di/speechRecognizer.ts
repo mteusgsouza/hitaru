@@ -1,5 +1,6 @@
 import type { SpeechFailure, SpeechOutcome, SpeechRecognizer } from '@hitaru/core';
 import type { ExpoSpeechRecognitionModule as Module } from 'expo-speech-recognition';
+import { isDesktop } from './isDesktop';
 
 type SpeechModule = typeof Module;
 
@@ -60,8 +61,12 @@ const unavailable: SpeechRecognizer = {
   stop: () => {},
 };
 
-/** No Expo Go o módulo nativo não existe e o import falha: o modo Falar vira autoavaliação. */
+/**
+ * No Expo Go o módulo nativo não existe e o import falha: o modo Falar vira autoavaliação.
+ * No desktop também: a janela do Tauri anuncia o reconhecimento de fala, mas ele não funciona lá.
+ */
 export async function createSpeechRecognizer(): Promise<SpeechRecognizer> {
+  if (isDesktop()) return unavailable;
   try {
     const { ExpoSpeechRecognitionModule } = await import('expo-speech-recognition');
     return new ExpoSpeechRecognizer(ExpoSpeechRecognitionModule);

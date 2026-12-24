@@ -1,6 +1,8 @@
 import { Button, EmptyState, Text } from '@hitaru/ui';
 import { goBack } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
+import { primaryKeys } from '@/features/shortcuts/keys';
+import { useShortcuts } from '@/features/shortcuts/useShortcuts';
 import { plural } from '@/shared/format';
 
 interface SessionDoneProps {
@@ -10,6 +12,7 @@ interface SessionDoneProps {
 }
 
 export function SessionDone({ answered, modeLabel, error }: SessionDoneProps) {
+  useShortcuts({ ...primaryKeys(goBack), Escape: goBack });
   return (
     <Screen edges={['top', 'bottom']} footer={<Button title="Concluir" onPress={goBack} />}>
       {error ? <Text color="accent">{error}</Text> : null}

@@ -12,6 +12,7 @@ apps/
   mobile/            Expo (Android, iOS, Web). Só telas, navegação e composição.
     src/app/         Rotas do Expo Router (cada arquivo = uma tela)
     src/di/          Composition root: liga casos de uso aos adaptadores
+  desktop/           Tauri: o build web do Expo numa janela de Windows, macOS ou Linux
 packages/
   core/              Domínio + casos de uso. TS puro, sem React/Expo/libs concretas.
     src/decks|cards|review|catalog|training   Entidades e PORTAS (interfaces)
@@ -67,6 +68,18 @@ pnpm test         # vitest (core, srs-fsrs, db) + jest (ui)
 pnpm typecheck
 pnpm lint
 ```
+
+### Desktop
+
+Precisa do [Rust](https://rustup.rs) e, no Windows, das Build Tools do Visual Studio (C++).
+
+```bash
+pnpm --filter @hitaru/desktop dev     # janela com o servidor do Expo (porta 8081)
+pnpm --filter @hitaru/desktop build   # instalador em apps/desktop/src-tauri/target/release/bundle
+```
+
+Não mude `identifier` nem `useHttpsScheme` em `tauri.conf.json` depois de publicar: os dados do
+usuário ficam ligados a eles.
 
 ## Próximos passos
 

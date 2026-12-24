@@ -4,6 +4,9 @@ import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { FeedbackBox } from '@/components/FeedbackBox';
 import { Screen } from '@/components/Screen';
+import { numberKeys, primaryKeys } from '@/features/shortcuts/keys';
+import { ShortcutHint } from '@/features/shortcuts/ShortcutHint';
+import { useShortcuts } from '@/features/shortcuts/useShortcuts';
 import type { ExerciseProps } from '@/features/study/exercise';
 import { hintText } from './hintText';
 import { useBuilding } from './useBuilding';
@@ -17,16 +20,27 @@ function Builder({ item, header, onRate, exercise }: ExerciseProps & { exercise:
   const styles = useStyles();
   const { tiles, picked, grade, mistakes, isUsed, toggle, verify, retry } = useBuilding(exercise);
 
-  const action = !grade ? (
-    <Button title="Verificar" size="lg" disabled={picked.length === 0} onPress={verify} />
-  ) : grade.correct ? (
-    <Button title="Continuar" size="lg" onPress={() => onRate(buildingRating(mistakes))} />
-  ) : (
-    <Button title="Tentar de novo" size="lg" onPress={retry} />
+  const primary = !grade
+    ? { title: 'Verificar', run: verify, disabled: picked.length === 0 }
+    : grade.correct
+      ? { title: 'Continuar', run: () => onRate(buildingRating(mistakes)), disabled: false }
+      : { title: 'Tentar de novo', run: retry, disabled: false };
+  const last = picked.at(-1);
+  useShortcuts({
+    ...numberKeys(tiles, (tile) => !isUsed(tile) && toggle(tile)),
+    ...primaryKeys(primary.disabled ? null : primary.run),
+    Backspace: last ? () => toggle(last) : null,
+  });
+
+  const footer = (
+    <>
+      <Button title={primary.title} size="lg" disabled={primary.disabled} onPress={primary.run} />
+      <ShortcutHint text={grade ? `Enter: ${primary.title.toLowerCase()}` : HINT} />
+    </>
   );
 
   return (
-    <Screen edges={['top', 'bottom']} footer={action}>
+    <Screen edges={['top', 'bottom']} footer={footer}>
       {header}
       <Text variant="caption" weight="semibold" color="textMuted">
         Monte a frase em japonês
@@ -49,6 +63,8 @@ function Builder({ item, header, onRate, exercise }: ExerciseProps & { exercise:
     </Screen>
   );
 }
+
+const HINT = '1 a 9: escolher a peça · Backspace: tirar a última · Enter: verificar';
 
 const alsoRight = (alternatives: string[]) =>
   alternatives.length > 0 ? `Também vale: ${alternatives.join(' ou ')}` : undefined;

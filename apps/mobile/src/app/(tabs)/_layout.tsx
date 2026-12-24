@@ -1,6 +1,7 @@
 import { useTheme } from '@hitaru/ui';
 import { Tabs } from 'expo-router/js-tabs';
-import { AppTabBar, TABS } from '@/components/AppTabBar';
+import { AppTabBar } from '@/components/AppTabBar';
+import { TABS } from '@/components/tabs';
 
 export default function TabsLayout() {
   const { colors } = useTheme();

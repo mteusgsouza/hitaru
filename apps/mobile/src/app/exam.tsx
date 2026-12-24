@@ -7,7 +7,9 @@ import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
 import { ExamResult } from '@/features/exam/ExamResult';
 import { QuestionView } from '@/features/exam/QuestionView';
+import { useExamShortcuts } from '@/features/exam/useExamShortcuts';
 import { useMockExam } from '@/features/exam/useMockExam';
+import { ShortcutHint } from '@/features/shortcuts/ShortcutHint';
 import { formatClock } from '@/shared/format';
 
 export default function ExamScreen() {
@@ -15,6 +17,7 @@ export default function ExamScreen() {
   const exam = useMockExam(JLPT_LEVELS.find((l) => l === params.level) ?? 'N5');
   const styles = useStyles();
   const { question, index, total, selected, error } = exam;
+  useExamShortcuts(exam);
 
   if (exam.result) return <ExamResult result={exam.result} />;
   if (!question) {
@@ -31,14 +34,17 @@ export default function ExamScreen() {
     <Screen
       edges={['top', 'bottom']}
       footer={
-        <View style={styles.row}>
-          <View style={styles.grow}>
-            <Button title="Anterior" variant="secondary" size="lg" disabled={index === 0} onPress={exam.back} />
+        <>
+          <View style={styles.row}>
+            <View style={styles.grow}>
+              <Button title="Anterior" variant="secondary" size="lg" disabled={index === 0} onPress={exam.back} />
+            </View>
+            <View style={styles.grow}>
+              <Button title={nextTitle} size="lg" onPress={exam.next} />
+            </View>
           </View>
-          <View style={styles.grow}>
-            <Button title={nextTitle} size="lg" onPress={exam.next} />
-          </View>
-        </View>
+          <ShortcutHint text={`1 a ${question.options.length}: escolher · ← →: mudar de questão`} />
+        </>
       }
     >
       <View style={styles.row}>

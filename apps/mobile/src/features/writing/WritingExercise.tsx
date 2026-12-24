@@ -4,6 +4,9 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { FeedbackBox } from '@/components/FeedbackBox';
 import { Screen } from '@/components/Screen';
+import { primaryKeys } from '@/features/shortcuts/keys';
+import { ShortcutHint } from '@/features/shortcuts/ShortcutHint';
+import { useShortcuts } from '@/features/shortcuts/useShortcuts';
 import type { ExerciseProps } from '@/features/study/exercise';
 import { plural } from '@/shared/format';
 import { feedbackOf } from './feedback';
@@ -67,8 +70,7 @@ function Prompt({ writing, item }: { writing: Writing; item: ExerciseProps['item
 
 function Tools({ writing }: { writing: Writing }) {
   const styles = useStyles();
-  const { strokes, grade, guide } = writing;
-  const locked = strokes.length === 0 || !!grade?.complete;
+  const locked = isLocked(writing);
   return (
     <View style={styles.tools}>
       <View style={styles.tool}>
@@ -78,24 +80,37 @@ function Tools({ writing }: { writing: Writing }) {
         <Button title="Limpar" variant="secondary" disabled={locked} onPress={writing.clear} />
       </View>
       <View style={styles.tool}>
-        <Button title={guide ? 'Sem guia' : 'Guia'} variant="secondary" onPress={writing.toggleGuide} />
+        <Button title={writing.guide ? 'Sem guia' : 'Guia'} variant="secondary" onPress={writing.toggleGuide} />
       </View>
     </View>
   );
 }
 
-function Actions({ writing, onFinish, onGiveUp }: { writing: Writing; onFinish: () => void; onGiveUp: () => void }) {
-  if (writing.grade?.complete) {
-    return writing.isLast ? (
-      <Button title="Continuar" size="lg" onPress={onFinish} />
-    ) : (
-      <Button title="Próximo caractere" size="lg" onPress={writing.next} />
-    );
+/** O botão principal do momento: conferir, ir ao próximo caractere ou terminar o card. */
+function primaryOf(writing: Writing, onFinish: () => void) {
+  if (!writing.grade?.complete) {
+    return { title: 'Verificar', run: writing.verify, disabled: writing.strokes.length === 0 || !!writing.grade };
   }
+  return writing.isLast
+    ? { title: 'Continuar', run: onFinish, disabled: false }
+    : { title: 'Próximo caractere', run: writing.next, disabled: false };
+}
+
+const isLocked = ({ strokes, grade }: Writing) => strokes.length === 0 || !!grade?.complete;
+
+function Actions({ writing, onFinish, onGiveUp }: { writing: Writing; onFinish: () => void; onGiveUp: () => void }) {
+  const primary = primaryOf(writing, onFinish);
+  const complete = !!writing.grade?.complete;
+  useShortcuts({
+    ...primaryKeys(primary.disabled ? null : primary.run),
+    Backspace: isLocked(writing) ? null : writing.undo,
+    G: writing.toggleGuide,
+  });
   return (
     <>
-      <Button title="Verificar" size="lg" disabled={writing.strokes.length === 0 || !!writing.grade} onPress={writing.verify} />
-      {writing.mistakes > 0 ? <Button title="Rever este card depois" variant="ghost" onPress={onGiveUp} /> : null}
+      <Button title={primary.title} size="lg" disabled={primary.disabled} onPress={primary.run} />
+      {writing.mistakes > 0 && !complete ? <Button title="Rever este card depois" variant="ghost" onPress={onGiveUp} /> : null}
+      <ShortcutHint text={complete ? `Enter: ${primary.title.toLowerCase()}` : 'Enter: verificar · Backspace: desfazer · G: guia'} />
     </>
   );
 }

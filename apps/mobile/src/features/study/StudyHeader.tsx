@@ -1,6 +1,7 @@
 import { Badge, IconButton, ProgressBar, Text, makeStyles } from '@hitaru/ui';
 import { View } from 'react-native';
 import { goBack } from '@/components/Headers';
+import { useShortcuts } from '@/features/shortcuts/useShortcuts';
 
 interface StudyHeaderProps {
   position: number;
@@ -10,6 +11,7 @@ interface StudyHeaderProps {
 
 export function StudyHeader({ position, total, badges }: StudyHeaderProps) {
   const styles = useStyles();
+  useShortcuts({ Escape: goBack });
   return (
     <>
       <View style={styles.row}>

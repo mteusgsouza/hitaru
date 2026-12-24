@@ -14,6 +14,7 @@ export * from './ProgressBar';
 export * from './SegmentedControl';
 export * from './StatBars';
 export * from './TabBar';
+export * from './SideNav';
 export * from './TextField';
 export * from './ToggleRow';
 export * from './RatingBar';
