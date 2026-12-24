@@ -90,6 +90,14 @@ export class SignOut {
   }
 }
 
+export class ResendConfirmation {
+  constructor(private readonly deps: Pick<AccountDeps, 'cloud'>) {}
+
+  async execute(email: string): Promise<void> {
+    await authOf(this.deps).resendConfirmation(normalizeEmail(email));
+  }
+}
+
 export class RequestPasswordReset {
   constructor(private readonly deps: Pick<AccountDeps, 'cloud'>) {}
 

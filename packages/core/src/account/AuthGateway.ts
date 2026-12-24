@@ -18,6 +18,8 @@ export interface AuthGateway {
   current(): Promise<Account | null>;
   /** null = conta criada, mas falta confirmar o e-mail antes de entrar. */
   signUp(credentials: Credentials): Promise<Account | null>;
+  /** Envia de novo o link do cadastro. Não revela se o endereço tem conta. */
+  resendConfirmation(email: string): Promise<void>;
   signIn(credentials: Credentials): Promise<Account>;
   signOut(): Promise<void>;
   /** Envia um código por e-mail. Não revela se o endereço tem conta. */

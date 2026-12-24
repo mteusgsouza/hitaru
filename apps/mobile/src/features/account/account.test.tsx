@@ -1,6 +1,6 @@
 import type { TestContext } from '@hitaru/core/testing';
 import { act, waitFor } from '@testing-library/react-native';
-import type { UserId } from '@hitaru/core';
+import { DomainError, type UserId } from '@hitaru/core';
 import { newContext, renderServiceHook } from '@/testing/renderServiceHook';
 import { syncedAtText } from './syncedAtText';
 import { useAccount } from './useAccount';
@@ -83,6 +83,32 @@ describe('useAccountForm', () => {
     ctx.cloud.social.resume = () => ctx.cloud.social.start('google');
     const { onSignedIn } = await renderForm(ctx);
     await waitFor(() => expect(onSignedIn).toHaveBeenCalledTimes(1));
+  });
+
+  it('reenvia o link de confirmação logo depois do cadastro', async () => {
+    const ctx = newContext();
+    ctx.cloud.server.confirmEmail = true;
+    const { result } = await renderForm(ctx);
+    expect(result.current.canResend).toBe(false);
+    await act(() => result.current.submit());
+    expect(result.current).toMatchObject({ canResend: true, resent: false });
+    await act(async () => void (await result.current.resend()));
+    expect(result.current).toMatchObject({ confirming: true, resent: true, error: null });
+    expect(ctx.cloud.server.resent).toEqual([ana.email]);
+  });
+
+  it('oferece outro link a quem tenta entrar sem ter confirmado', async () => {
+    const ctx = newContext();
+    ctx.cloud.auth.signIn = async () => {
+      throw new DomainError('email_not_confirmed', 'Confirme seu e-mail.');
+    };
+    const { result } = await renderForm(ctx);
+    await act(async () => result.current.goTo('signIn'));
+    await act(() => result.current.submit());
+    expect(result.current).toMatchObject({ canResend: true, confirming: false, error: 'Confirme seu e-mail.' });
+    ctx.cloud.server.offline = true;
+    await act(async () => void (await result.current.resend()));
+    expect(result.current).toMatchObject({ resent: false, canResend: true, error: 'Sem conexão.' });
   });
 
   it('mostra o erro do servidor', async () => {

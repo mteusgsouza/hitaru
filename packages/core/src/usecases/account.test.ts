@@ -3,7 +3,7 @@ import { createOriginalDeck } from '../decks/deckFactory';
 import type { DeckId, UserId } from '../shared/ids';
 import type { PendingChange } from '../sync/ports';
 import { FakeCloud, makeTestContext, SequentialIds } from '../testing';
-import { DeleteAccount, GetAccountStatus, RequestPasswordReset, ResetPassword, SignIn, SignOut, SignUp } from './account';
+import { DeleteAccount, GetAccountStatus, RequestPasswordReset, ResendConfirmation, ResetPassword, SignIn, SignOut, SignUp } from './account';
 import { SYNC_BATCH, SyncProgress } from './SyncProgress';
 
 const ana = { email: 'ana@exemplo.com', password: 'mergulho-1' };
@@ -30,6 +30,7 @@ function aDevice(server = new FakeCloud()) {
     decks: ctx.decks,
     requestReset: new RequestPasswordReset(deps),
     reset: new ResetPassword(deps),
+    resend: new ResendConfirmation(deps),
     remove: new DeleteAccount(deps),
     status: new GetAccountStatus(deps),
     title: (id: string) => ctx.syncStore.rows.get(`decks/${id}`)?.data?.title,
@@ -49,6 +50,13 @@ describe('conta', () => {
     const { signUp } = aDevice();
     await expect(signUp.execute({ ...ana, email: 'ana' })).rejects.toMatchObject({ code: 'invalid_email' });
     await expect(signUp.execute({ ...ana, password: 'curta' })).rejects.toMatchObject({ code: 'weak_password' });
+  });
+
+  it('reenvia a confirmação só para um e-mail válido', async () => {
+    const { resend, server } = aDevice();
+    await expect(resend.execute('ana')).rejects.toMatchObject({ code: 'invalid_email' });
+    await resend.execute(` ${ana.email} `);
+    expect(server.resent).toEqual([ana.email]);
   });
 
   it('quem usava sem conta leva os dados para ela e os vê no outro aparelho', async () => {

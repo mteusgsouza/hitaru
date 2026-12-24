@@ -16,6 +16,8 @@ export class FakeCloud {
   /** Imita o servidor que exige confirmar o e-mail. */
   confirmEmail = false;
   offline = false;
+  /** Para quem o link do cadastro foi reenviado. */
+  readonly resent: string[] = [];
   private readonly passwords = new Map<string, string>();
   private readonly rows = new Map<UserId, Map<string, ServerRow>>();
   /** Códigos de troca de senha enviados. */
@@ -37,6 +39,10 @@ export class FakeCloud {
       signUp: async (credentials) => {
         this.register(credentials);
         return this.confirmEmail ? null : (account = this.authenticate(credentials));
+      },
+      resendConfirmation: async (email) => {
+        this.assertOnline();
+        this.resent.push(email);
       },
       signIn: async (credentials) => (account = this.authenticate(credentials)),
       signOut: async () => void (account = null),

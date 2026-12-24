@@ -29,6 +29,14 @@ it('criar conta devolve null enquanto o e-mail não é confirmado', async () => 
   expect(await ready.signUp({ email: user.email, password: 'x' })).toEqual(user);
 });
 
+it('reenvia o link do cadastro e explica o limite de envios', async () => {
+  const resend = vi.fn(async () => ({ error: null }));
+  await authWith({ resend }).resendConfirmation(user.email);
+  expect(resend).toHaveBeenCalledWith({ type: 'signup', email: user.email });
+  const limited = authWith({ resend: async () => ({ error: { message: 'x', code: 'over_email_send_rate_limit', status: 429 } }) });
+  await expect(limited.resendConfirmation(user.email)).rejects.toThrow('Muitos e-mails enviados');
+});
+
 it('sair vale só para este aparelho', async () => {
   const signOut = vi.fn(async () => ({ error: null }));
   await authWith({ signOut }).signOut();

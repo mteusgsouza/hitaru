@@ -18,8 +18,8 @@ export function AccountForm({ form }: { form: AccountFormState }) {
   return (
     <View style={styles.form}>
       {form.confirming ? (
-        <FeedbackBox tone="success" title="Confirme seu e-mail"
-          message={`Enviamos um link para ${form.email.trim()}. Depois de abrir, volte aqui e entre.`} />
+        <FeedbackBox tone="success" title={form.resent ? 'Link reenviado' : 'Confirme seu e-mail'}
+          message={`Enviamos ${form.resent ? 'outro' : 'um'} link para ${form.email.trim()}. Depois de abrir, volte aqui e entre.`} />
       ) : null}
       {mode === 'forgot' ? <Text color="textMuted">Enviaremos um código para você criar uma senha nova.</Text> : null}
       {mode === 'reset' ? (
@@ -65,6 +65,7 @@ export function AccountFormActions({ form }: { form: AccountFormState }) {
   return (
     <>
       <Button title={SUBMIT_LABELS[mode]} variant="accent" size="lg" loading={busy} onPress={form.submit} />
+      {form.canResend ? <Button title="Reenviar confirmação" variant="secondary" disabled={busy} onPress={form.resend} /> : null}
       {mode === 'signIn' ? <Button title="Esqueci a senha" variant="ghost" disabled={busy} onPress={() => goTo('forgot')} /> : null}
       {mode === 'reset' ? <Button title="Pedir outro código" variant="ghost" disabled={busy} onPress={() => goTo('forgot')} /> : null}
       <Button title={mode === 'signIn' ? 'Criar uma conta' : 'Já tenho conta'} variant="ghost" disabled={busy}

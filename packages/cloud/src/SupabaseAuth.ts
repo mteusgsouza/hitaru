@@ -5,7 +5,7 @@ import { callRpc, type RpcClient } from './rpc';
 
 type AuthClient = Pick<
   SupabaseClient['auth'],
-  'getSession' | 'signUp' | 'signInWithPassword' | 'signOut' | 'resetPasswordForEmail' | 'verifyOtp' | 'updateUser'
+  'getSession' | 'signUp' | 'resend' | 'signInWithPassword' | 'signOut' | 'resetPasswordForEmail' | 'verifyOtp' | 'updateUser'
 >;
 
 export function accountOf(user: User): Account {
@@ -32,6 +32,11 @@ export class SupabaseAuth implements AuthGateway {
     const { data, error } = await this.auth.signUp(credentials);
     if (error) throw toDomainError(error);
     return data.session && accountOf(data.session.user);
+  }
+
+  async resendConfirmation(email: string): Promise<void> {
+    const { error } = await this.auth.resend({ type: 'signup', email });
+    if (error) throw toDomainError(error);
   }
 
   async signIn(credentials: Credentials): Promise<Account> {

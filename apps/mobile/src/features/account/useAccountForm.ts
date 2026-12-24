@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useServices } from '@/di/ServicesProvider';
 import { useAction } from '@/shared/useAction';
+import { useConfirmation } from './useConfirmation';
 import { isOtherAccount, useSocialLogin } from './useSocialLogin';
 
 /** Criar, entrar, pedir o código de senha nova e usá-lo. */
@@ -15,13 +16,13 @@ export function useAccountForm(onSignedIn: () => void | Promise<void>, initialMo
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  const [confirming, setConfirming] = useState(false);
+  const confirmation = useConfirmation(run, email);
   /** O aparelho tem dados de outra conta: só continua se a pessoa aceitar apagá-los. */
   const [conflict, setConflict] = useState(false);
 
   const goTo = (next: AccountMode) => {
     setMode(next);
-    setConfirming(false);
+    confirmation.clear();
     setConflict(false);
     setCode('');
     if (next === 'forgot') setPassword('');
@@ -32,7 +33,7 @@ export function useAccountForm(onSignedIn: () => void | Promise<void>, initialMo
   const attempt = (creating: boolean, replaceData: boolean) =>
     (creating ? signUp : signIn).execute({ email, password }, { replaceData }).catch((e: unknown) => {
       if (isOtherAccount(e)) return 'conflict' as const;
-      throw e;
+      throw confirmation.check(e);
     });
 
   const enter = async (creating: boolean, replaceData: boolean) => {
@@ -44,7 +45,7 @@ export function useAccountForm(onSignedIn: () => void | Promise<void>, initialMo
       setPassword('');
       return onSignedIn();
     }
-    setConfirming(true);
+    confirmation.sent();
     setMode('signIn');
   };
 
@@ -63,7 +64,7 @@ export function useAccountForm(onSignedIn: () => void | Promise<void>, initialMo
     });
 
   return {
-    mode, email, password, code, confirming, error, busy,
+    mode, email, password, code, error, busy, ...confirmation.view,
     conflict: conflict || social.conflict,
     providers: social.providers,
     enterWith: social.start,
