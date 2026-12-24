@@ -1,7 +1,8 @@
 import type { Account, AuthGateway, Credentials } from '../account/AuthGateway';
-import { assertStrongPassword, normalizeCredentials } from '../account/credentials';
+import { assertStrongPassword, normalizeCredentials, normalizeEmail } from '../account/credentials';
 import { DomainError } from '../shared/errors';
 import type { UserId } from '../shared/ids';
+import type { DeckRepository } from '../decks/DeckRepository';
 import type { SyncStore } from '../sync/ports';
 import { otherAccountError, type Cloud, type SyncProgress } from './SyncProgress';
 
@@ -22,7 +23,7 @@ export interface SignInResult {
   synced: boolean;
 }
 
-function authOf({ cloud }: AccountDeps): AuthGateway {
+function authOf({ cloud }: Pick<AccountDeps, 'cloud'>): AuthGateway {
   if (!cloud) throw new DomainError('no_cloud', 'Esta versão do app não tem contas.');
   return cloud.auth;
 }
@@ -85,6 +86,45 @@ export class SignOut {
   async execute(): Promise<void> {
     await this.deps.syncProgress.idle();
     await authOf(this.deps).signOut();
+  }
+}
+
+export class RequestPasswordReset {
+  constructor(private readonly deps: Pick<AccountDeps, 'cloud'>) {}
+
+  async execute(email: string): Promise<void> {
+    await authOf(this.deps).requestPasswordReset(normalizeEmail(email));
+  }
+}
+
+export class ResetPassword {
+  constructor(private readonly deps: AccountDeps) {}
+
+  /** Só troca a senha; para entrar com ela, use `SignIn`, que cuida dos dados do aparelho. */
+  async execute(input: Credentials, code: string): Promise<void> {
+    const credentials = normalizeCredentials(input);
+    assertStrongPassword(credentials.password);
+    const digits = code.replace(/\s/g, '');
+    if (!digits) throw new DomainError('missing_code', 'Digite o código que enviamos.');
+    await this.deps.syncProgress.idle();
+    await authOf(this.deps).resetPassword(credentials, digits);
+  }
+}
+
+/** Apaga a conta e tudo que está no servidor. O progresso continua neste aparelho, sem conta. */
+export class DeleteAccount {
+  constructor(private readonly deps: AccountDeps & { decks: DeckRepository }) {}
+
+  /** `localUser` é o dono dos decks deste aparelho. */
+  async execute(password: string, localUser: UserId): Promise<void> {
+    if (!password) throw new DomainError('missing_password', 'Digite a senha.');
+    const { syncProgress, syncStore, decks } = this.deps;
+    await syncProgress.idle();
+    await authOf(this.deps).deleteAccount(password);
+    await syncProgress.idle();
+    const published = (await decks.findAll()).filter((d) => d.ownerId === localUser && d.visibility === 'public');
+    for (const deck of published) await decks.save({ ...deck, visibility: 'private' });
+    await syncStore.unlink();
   }
 }
 

@@ -1,0 +1,64 @@
+import type {
+  Cloud,
+  SyncStore,
+  AnkiClient,
+  AnkiLinkRepository,
+  AnkiPackageCodec,
+  FileExchange,
+  CardRepository,
+  CatalogGateway,
+  ChallengeRepository,
+  Dictionary,
+  ImmersionRepository,
+  ImmersionSettingsRepository,
+  PhraseRepository,
+  SentenceCorrector,
+  HandwritingLibrary,
+  MockExamRepository,
+  SpeechRecognizer,
+  GoalRepository,
+  LearnerProfileRepository,
+  DeckRepository,
+  IdGenerator,
+  NoteRepository,
+  ReminderScheduler,
+  ReminderSettingsRepository,
+  ReviewLogRepository,
+  SrsScheduler,
+  TrainingPlanRepository,
+  UnitOfWork,
+} from '@hitaru/core';
+
+/** Implementações concretas (adaptadores) que o app injeta no domínio. */
+export interface Adapters {
+  decks: DeckRepository;
+  notes: NoteRepository;
+  cards: CardRepository;
+  reviewLogs: ReviewLogRepository;
+  plans: TrainingPlanRepository;
+  immersion: ImmersionRepository;
+  phrases: PhraseRepository;
+  challenges: ChallengeRepository;
+  settings: ImmersionSettingsRepository;
+  goals: GoalRepository;
+  learner: LearnerProfileRepository;
+  exams: MockExamRepository;
+  handwriting: HandwritingLibrary;
+  speech: SpeechRecognizer;
+  dictionary: Dictionary;
+  corrector: SentenceCorrector;
+  catalog: CatalogGateway;
+  reminders: ReminderScheduler;
+  reminderSettings: ReminderSettingsRepository;
+  anki: AnkiLinkRepository;
+  ankiCodec: AnkiPackageCodec;
+  /** null = não há Anki para sincronizar neste aparelho. */
+  ankiClient: AnkiClient | null;
+  files: FileExchange;
+  /** null = build sem servidor: o app funciona sem contas. */
+  cloud: Cloud | null;
+  syncStore: SyncStore;
+  scheduler: SrsScheduler;
+  ids: IdGenerator;
+  unitOfWork: UnitOfWork;
+}

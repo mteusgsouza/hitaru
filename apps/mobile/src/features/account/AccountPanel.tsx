@@ -1,6 +1,7 @@
 import type { Account, AccountStatus } from '@hitaru/core';
 import { Button, Surface, Text, makeStyles } from '@hitaru/ui';
 import { plural } from '@/shared/format';
+import { DeleteAccount } from './DeleteAccount';
 import { syncedAtText } from './syncedAtText';
 
 interface AccountPanelProps {
@@ -10,9 +11,10 @@ interface AccountPanelProps {
   busy: boolean;
   onSync: () => void;
   onLeave: () => void;
+  onDelete: (password: string) => Promise<void>;
 }
 
-export function AccountPanel({ account, status, now, busy, onSync, onLeave }: AccountPanelProps) {
+export function AccountPanel({ account, status, now, busy, onSync, onLeave, onDelete }: AccountPanelProps) {
   const styles = useStyles();
   return (
     <>
@@ -32,6 +34,7 @@ export function AccountPanel({ account, status, now, busy, onSync, onLeave }: Ac
       <Text variant="caption" color="textMuted">
         Ao sair, seu progresso continua neste aparelho.
       </Text>
+      <DeleteAccount busy={busy} onDelete={onDelete} />
     </>
   );
 }

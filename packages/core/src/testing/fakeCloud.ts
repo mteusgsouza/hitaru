@@ -17,6 +17,8 @@ export class FakeCloud {
   offline = false;
   private readonly passwords = new Map<string, string>();
   private readonly rows = new Map<UserId, Map<string, ServerRow>>();
+  /** Códigos de troca de senha enviados. */
+  private readonly codes = new Map<string, string>();
   private seq = 0;
 
   device(): { auth: AuthGateway; sync: SyncGateway; server: FakeCloud } {
@@ -34,6 +36,23 @@ export class FakeCloud {
       },
       signIn: async (credentials) => (account = this.authenticate(credentials)),
       signOut: async () => void (account = null),
+      requestPasswordReset: async (email) => {
+        this.assertOnline();
+        this.codes.set(email, '123456');
+      },
+      resetPassword: async ({ email, password }, code) => {
+        this.assertOnline();
+        if (this.codes.get(email) !== code) throw new DomainError('otp_expired', 'Código errado ou vencido.');
+        this.codes.delete(email);
+        this.passwords.set(email, password);
+      },
+      deleteAccount: async (password) => {
+        const { email } = account ?? { email: '' };
+        const { id } = this.authenticate({ email, password });
+        this.passwords.delete(email);
+        this.rows.delete(id);
+        account = null;
+      },
     };
     const sync: SyncGateway = {
       push: async (deviceId, changes) => this.receive(signedIn(), deviceId, changes),
@@ -121,6 +140,11 @@ export class InMemorySyncStore implements SyncStore {
   };
 
   finish = async (at: Date) => void (this.link_ = { ...this.link_, lastSyncedAt: at });
+
+  unlink = async () => {
+    this.link_ = NOT_LINKED;
+    this.rows.forEach((row) => this.edit({ ...row, changedAt: 0 }));
+  };
 
   erase = async () => {
     this.rows.clear();

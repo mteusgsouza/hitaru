@@ -21,7 +21,7 @@ export * from './catalog/BundledCatalog';
 export * from './catalog/LayeredCatalog';
 export { MAX_AUTHOR_NAME } from './catalog/publishable';
 export * from './training/TrainingPlan';
-export type * from './training/ReminderScheduler';
+export * from './training/ReminderScheduler';
 
 export * from './immersion/ImmersionEntry';
 export * from './immersion/settings';
@@ -83,6 +83,7 @@ export * from './usecases/PublishDeck';
 export * from './usecases/GetPublishPreview';
 export * from './usecases/ReportDeck';
 export * from './usecases/ScheduleTrainingReminders';
+export * from './usecases/RefreshReminders';
 export * from './usecases/LogImmersion';
 export * from './usecases/CapturePhrase';
 export * from './usecases/CreateDeckFromEntry';

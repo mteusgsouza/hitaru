@@ -9,6 +9,7 @@ import { AutoSync } from '@/features/account/AutoSync';
 import { OpenError } from '@/features/boot/OpenError';
 import { TabGate } from '@/features/boot/TabGate';
 import { OnboardingGate } from '@/features/onboarding/OnboardingGate';
+import { RemindersKeeper } from '@/features/reminders/RemindersKeeper';
 import { FontGate } from '@/theme/FontGate';
 
 function ThemedStack() {
@@ -22,6 +23,7 @@ function ThemedStack() {
           contentStyle: { backgroundColor: theme.colors.background },
         }}
       />
+      <RemindersKeeper />
     </>
   );
 }

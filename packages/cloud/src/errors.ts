@@ -6,6 +6,7 @@ const MESSAGES: Record<string, string> = {
   user_already_exists: 'Já existe uma conta com este e-mail. Tente entrar.',
   email_exists: 'Já existe uma conta com este e-mail. Tente entrar.',
   email_address_invalid: 'Confira o e-mail digitado.',
+  otp_expired: 'Código errado ou vencido. Confira ou peça outro.',
   weak_password: 'Escolha uma senha mais forte.',
   over_request_rate_limit: 'Muitas tentativas. Espere um pouco e tente de novo.',
   over_email_send_rate_limit: 'Muitos e-mails enviados. Espere um pouco e tente de novo.',

@@ -1,12 +1,13 @@
 import type { AccountStatus } from '@hitaru/core';
 import { useCallback } from 'react';
+import { LOCAL_USER_ID } from '@/di/currentUser';
 import { useServices } from '@/di/ServicesProvider';
 import { useAction } from '@/shared/useAction';
 import { useAsyncData } from '@/shared/useAsyncData';
 
 /** Situação da conta, sincronizar agora e sair. */
 export function useAccount() {
-  const { getAccountStatus, syncProgress, signOut } = useServices();
+  const { getAccountStatus, syncProgress, signOut, deleteAccount } = useServices();
   const load = useCallback(() => getAccountStatus.execute(), [getAccountStatus]);
   const { data: status, error, reload } = useAsyncData<AccountStatus>(load);
   const action = useAction();
@@ -23,5 +24,6 @@ export function useAccount() {
     reload,
     syncNow: () => act(() => syncProgress.execute()),
     leave: () => act(() => signOut.execute()),
+    remove: (password: string) => act(() => deleteAccount.execute(password, LOCAL_USER_ID)),
   };
 }

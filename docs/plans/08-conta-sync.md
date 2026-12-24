@@ -13,15 +13,18 @@ original dividida em três: esta, 08b (catálogo) e 08c (notificações).
 - Conflito: vale a edição mais recente de cada linha. Respostas de cards são só somadas.
 - Ao ligar um aparelho à conta, o que a conta já tem vence, menos nos cards: vale o estudado por último.
 - Um aparelho guarda os dados de uma conta só; entrar com outra pede para apagá-los.
+- Recuperar senha: código por e-mail e senha nova, sem sair do app.
+- Apagar a conta pede a senha e apaga tudo no servidor, inclusive decks publicados; o progresso fica no aparelho.
 - Tabela ou coluna nova sincronizada: ver `packages/db/src/syncedTables.ts`.
 
 ## Para ligar num ambiente
 
 1. Aplicar `supabase/migrations/` no projeto Supabase.
-2. Definir `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`apps/mobile/.env.example`).
+2. Em Authentication → Email Templates → Reset password, mostrar o código: `{{ .Token }}` (o modelo padrão só tem o
+   link, e o app pede o código). Projetos gratuitos novos só editam modelos com SMTP próprio.
+3. Definir `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`apps/mobile/.env.example`).
    Sem elas o app roda como antes, sem nada sobre contas.
 
 ## Falta antes de publicar
 
-- Recuperar senha e apagar a conta pelo app (as lojas exigem o segundo).
 - Entrar com Apple e Google (credenciais nos consoles deles).

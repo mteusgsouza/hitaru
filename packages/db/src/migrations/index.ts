@@ -5,6 +5,7 @@ import { profileSchema } from './004_profile';
 import { examsSchema } from './005_exams';
 import { ankiSchema } from './006_anki';
 import { syncSchema } from './007_sync';
+import { remindersSchema } from './008_reminders';
 
 /**
  * Um arquivo por versão: a posição na lista é a versão do schema.
@@ -18,4 +19,5 @@ export const MIGRATIONS: readonly string[] = [
   examsSchema,
   ankiSchema,
   syncSchema,
+  remindersSchema,
 ];

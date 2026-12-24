@@ -1,9 +1,9 @@
-import { IconButton, Text, ToggleRow } from '@hitaru/ui';
+import { IconButton, Text } from '@hitaru/ui';
 import { useState } from 'react';
 import { BackHeader, SectionHeader } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
-import { REMIND_BEFORE_MINUTES } from '@/features/schedule/planDraft';
+import { RemindersSection } from '@/features/reminders/RemindersSection';
 import { SessionRow } from '@/features/schedule/SessionRow';
 import { TrainingForm } from '@/features/schedule/TrainingForm';
 import { useAgenda } from '@/features/schedule/useAgenda';
@@ -26,13 +26,7 @@ export default function ScheduleScreen() {
       {agenda.sessions === null ? <ScreenStatus /> : null}
       {agenda.sessions?.length === 0 ? <Text color="textMuted">Nenhum treino neste dia.</Text> : null}
       {agenda.sessions?.map((session) => <SessionRow key={session.plan.id} session={session} />)}
-      <SectionHeader title="Lembretes" />
-      <ToggleRow
-        title={`Lembrar ${REMIND_BEFORE_MINUTES} min antes`}
-        description="Notificação em cada treino"
-        checked={agenda.remind}
-        onChange={agenda.setRemind}
-      />
+      <RemindersSection remind={agenda.remind} onRemind={agenda.setRemind} />
     </Screen>
   );
 }

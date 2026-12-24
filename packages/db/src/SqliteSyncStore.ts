@@ -97,6 +97,18 @@ export class SqliteSyncStore implements SyncStore {
 
   finish = (at: Date) => this.db.run('UPDATE sync_state SET last_synced_at = ?', [at.getTime()]);
 
+  unlink(): Promise<void> {
+    return this.db.transaction(async (tx) => {
+      for (const table of SYNCED_TABLES) {
+        await tx.run(
+          `INSERT OR IGNORE INTO sync_changes (table_name, row_id, changed_at) SELECT '${table}', id, 0 FROM ${table} ORDER BY rowid`,
+          [],
+        );
+      }
+      await tx.run('UPDATE sync_state SET account_id = NULL, device_id = NULL, cursor = 0, last_synced_at = NULL', []);
+    });
+  }
+
   erase(): Promise<void> {
     return this.untracked(async (tx) => {
       for (const table of SYNCED_TABLES) await tx.run(`DELETE FROM ${table}`, []);

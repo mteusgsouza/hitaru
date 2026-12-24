@@ -34,7 +34,7 @@ export function useAgenda() {
   const setRemind = async (on: boolean) => {
     setRemindChoice(on);
     const remindBeforeMinutes = on ? REMIND_BEFORE_MINUTES : null;
-    for (const plan of plans) await scheduleTraining.execute({ ...plan, remindBeforeMinutes });
+    await scheduleTraining.execute(...plans.map((plan) => ({ ...plan, remindBeforeMinutes })));
     await reload();
   };
 

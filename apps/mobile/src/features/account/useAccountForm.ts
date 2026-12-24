@@ -3,48 +3,69 @@ import { useState } from 'react';
 import { useServices } from '@/di/ServicesProvider';
 import { useAction } from '@/shared/useAction';
 
-export type AccountMode = 'signUp' | 'signIn';
+/** Criar, entrar, pedir o código de senha nova e usá-lo. */
+export type AccountMode = 'signUp' | 'signIn' | 'forgot' | 'reset';
 
 /** Criar conta ou entrar. `onSignedIn` só é chamado com a pessoa já dentro da conta. */
 export function useAccountForm(onSignedIn: () => void | Promise<void>, initialMode: AccountMode = 'signUp') {
-  const { signIn, signUp } = useServices();
-  const { run, error, busy } = useAction();
+  const { signIn, signUp, requestPasswordReset, resetPassword } = useServices();
+  const { run, error, busy, clearError } = useAction();
   const [mode, setMode] = useState<AccountMode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
   const [confirming, setConfirming] = useState(false);
   /** O aparelho tem dados de outra conta: só continua se a pessoa aceitar apagá-los. */
   const [conflict, setConflict] = useState(false);
 
-  const attempt = async (replaceData: boolean): Promise<SignInResult | null | 'conflict'> => {
-    const useCase = mode === 'signUp' ? signUp : signIn;
+  const goTo = (next: AccountMode) => {
+    setMode(next);
+    setConfirming(false);
+    setConflict(false);
+    setCode('');
+    if (next === 'forgot') setPassword('');
+    clearError();
+  };
+
+  const attempt = async (creating: boolean, replaceData: boolean): Promise<SignInResult | null | 'conflict'> => {
     try {
-      return await useCase.execute({ email, password }, { replaceData });
+      return await (creating ? signUp : signIn).execute({ email, password }, { replaceData });
     } catch (e) {
       if (e instanceof DomainError && e.code === 'other_account') return 'conflict';
       throw e;
     }
   };
 
-  const submit = (replaceData = false) =>
-    run(async () => {
-      const result = await attempt(replaceData);
-      setConflict(result === 'conflict');
-      if (result === 'conflict') return;
-      if (result) return onSignedIn();
-      setConfirming(true);
-      setMode('signIn');
-    });
-
-  const switchMode = () => {
-    setMode((m) => (m === 'signUp' ? 'signIn' : 'signUp'));
-    setConfirming(false);
-    setConflict(false);
+  const enter = async (creating: boolean, replaceData: boolean) => {
+    const result = await attempt(creating, replaceData);
+    setConflict(result === 'conflict');
+    if (result === 'conflict') return;
+    if (result) {
+      // Quem sair depois não deve achar a senha já preenchida.
+      setPassword('');
+      return onSignedIn();
+    }
+    setConfirming(true);
+    setMode('signIn');
   };
 
+  const submit = (replaceData = false) =>
+    run(async () => {
+      if (mode === 'forgot') {
+        await requestPasswordReset.execute(email);
+        return goTo('reset');
+      }
+      if (mode === 'reset') {
+        await resetPassword.execute({ email, password }, code);
+        // O código só vale uma vez: daqui em diante é entrar com a senha nova.
+        setMode('signIn');
+      }
+      return enter(mode === 'signUp', replaceData);
+    });
+
   return {
-    mode, email, password, confirming, conflict, error, busy,
-    setEmail, setPassword, switchMode,
+    mode, email, password, code, confirming, conflict, error, busy,
+    setEmail, setPassword, setCode, goTo,
     submit: () => submit(),
     replaceAndSubmit: () => submit(true),
     cancelReplace: () => setConflict(false),

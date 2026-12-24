@@ -31,5 +31,5 @@ export function createSupabaseCloud({ url, publishableKey, storage }: SupabaseCo
       detectSessionInUrl: false,
     },
   });
-  return { auth: new SupabaseAuth(client.auth), sync: new SupabaseSync(client), catalog: new SupabaseCatalog(client) };
+  return { auth: new SupabaseAuth(client.auth, client), sync: new SupabaseSync(client), catalog: new SupabaseCatalog(client) };
 }

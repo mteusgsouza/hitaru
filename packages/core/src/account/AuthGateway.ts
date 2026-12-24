@@ -18,4 +18,10 @@ export interface AuthGateway {
   signUp(credentials: Credentials): Promise<Account | null>;
   signIn(credentials: Credentials): Promise<Account>;
   signOut(): Promise<void>;
+  /** Envia um código por e-mail. Não revela se o endereço tem conta. */
+  requestPasswordReset(email: string): Promise<void>;
+  /** Troca a senha com o código recebido. Não deixa ninguém dentro da conta. */
+  resetPassword(credentials: Credentials, code: string): Promise<void>;
+  /** Apaga para sempre a conta que entrou e tudo que é dela no servidor. Pede a senha de novo. */
+  deleteAccount(password: string): Promise<void>;
 }

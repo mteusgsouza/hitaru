@@ -92,5 +92,13 @@ function challengeContract(make: MakeRepositories): void {
       await settings.save(changed);
       expect(await settings.load()).toEqual(changed);
     });
+
+    it('guarda quais avisos estão ligados', async () => {
+      const { reminderSettings } = await make();
+      expect(await reminderSettings.load()).toBeNull();
+      await reminderSettings.save({ streak: true, challenge: false });
+      await reminderSettings.save({ streak: false, challenge: true });
+      expect(await reminderSettings.load()).toEqual({ streak: false, challenge: true });
+    });
   });
 }

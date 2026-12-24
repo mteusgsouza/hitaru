@@ -25,6 +25,12 @@ import {
   GetPublishPreview,
   ReportDeck,
   ScheduleTrainingReminders,
+  RefreshReminders,
+  GetReminderStatus,
+  SetReminderSettings,
+  RequestPasswordReset,
+  ResetPassword,
+  DeleteAccount,
   SearchCatalog,
   SetNewCardScope,
   CompleteOnboarding,
@@ -43,68 +49,9 @@ import {
   SignUp,
   GetAccountStatus,
   systemClock,
-  type Cloud,
-  type SyncStore,
-  type AnkiClient,
-  type AnkiLinkRepository,
-  type AnkiPackageCodec,
-  type FileExchange,
-  type CardRepository,
-  type CatalogGateway,
-  type ChallengeRepository,
-  type Dictionary,
-  type ImmersionRepository,
-  type ImmersionSettingsRepository,
-  type PhraseRepository,
-  type SentenceCorrector,
   type Clock,
-  type HandwritingLibrary,
-  type MockExamRepository,
-  type SpeechRecognizer,
-  type GoalRepository,
-  type LearnerProfileRepository,
-  type DeckRepository,
-  type IdGenerator,
-  type NoteRepository,
-  type ReminderScheduler,
-  type ReviewLogRepository,
-  type SrsScheduler,
-  type TrainingPlanRepository,
-  type UnitOfWork,
 } from '@hitaru/core';
-
-/** Implementações concretas (adaptadores) que o app injeta no domínio. */
-export interface Adapters {
-  decks: DeckRepository;
-  notes: NoteRepository;
-  cards: CardRepository;
-  reviewLogs: ReviewLogRepository;
-  plans: TrainingPlanRepository;
-  immersion: ImmersionRepository;
-  phrases: PhraseRepository;
-  challenges: ChallengeRepository;
-  settings: ImmersionSettingsRepository;
-  goals: GoalRepository;
-  learner: LearnerProfileRepository;
-  exams: MockExamRepository;
-  handwriting: HandwritingLibrary;
-  speech: SpeechRecognizer;
-  dictionary: Dictionary;
-  corrector: SentenceCorrector;
-  catalog: CatalogGateway;
-  reminders: ReminderScheduler;
-  anki: AnkiLinkRepository;
-  ankiCodec: AnkiPackageCodec;
-  /** null = não há Anki para sincronizar neste aparelho. */
-  ankiClient: AnkiClient | null;
-  files: FileExchange;
-  /** null = build sem servidor: o app funciona sem contas. */
-  cloud: Cloud | null;
-  syncStore: SyncStore;
-  scheduler: SrsScheduler;
-  ids: IdGenerator;
-  unitOfWork: UnitOfWork;
-}
+import type { Adapters } from './adapters';
 
 /**
  * Composition root: o ÚNICO lugar que conhece todas as implementações.
@@ -121,6 +68,7 @@ export function createServices(adapters: Adapters, clock: Clock = systemClock) {
     ...ankiServices(deps),
     ...accountServices(deps),
     ...communityServices(deps),
+    ...reminderServices(deps, getWeeklyChallenge),
     getWeeklyChallenge,
     submitChallengeSentence: new SubmitChallengeSentence({ ...deps, challenge: getWeeklyChallenge }),
     addCatalogDeck: new AddCatalogDeck(deps),
@@ -129,7 +77,6 @@ export function createServices(adapters: Adapters, clock: Clock = systemClock) {
     getStudyQueue: new GetStudyQueue(deps),
     getStudySession: new GetStudySession(deps),
     answerCard: new AnswerCard(deps),
-    scheduleTraining: new ScheduleTrainingReminders(deps),
     searchCatalog: new SearchCatalog(deps),
     setNewCardScope: new SetNewCardScope(deps),
     getDeckOverviews: overviews,
@@ -188,6 +135,16 @@ function ankiServices(deps: Adapters & { clock: Clock }) {
   };
 }
 
+function reminderServices(deps: Adapters & { clock: Clock }, challenge: GetWeeklyChallenge) {
+  const refresh = new RefreshReminders({ ...deps, challenge });
+  return {
+    refreshReminders: refresh,
+    scheduleTraining: new ScheduleTrainingReminders({ ...deps, refresh }),
+    getReminderStatus: new GetReminderStatus(deps),
+    setReminderSettings: new SetReminderSettings({ ...deps, refresh }),
+  };
+}
+
 function communityServices(deps: Adapters & { clock: Clock }) {
   return {
     getPublishPreview: new GetPublishPreview(deps),
@@ -205,6 +162,9 @@ function accountServices(deps: Adapters & { clock: Clock }) {
     signIn: new SignIn(accountDeps),
     signUp: new SignUp(accountDeps),
     signOut: new SignOut(accountDeps),
+    requestPasswordReset: new RequestPasswordReset(deps),
+    resetPassword: new ResetPassword(accountDeps),
+    deleteAccount: new DeleteAccount(accountDeps),
     getAccountStatus: new GetAccountStatus(deps),
     hasAccounts: deps.cloud !== null,
   };

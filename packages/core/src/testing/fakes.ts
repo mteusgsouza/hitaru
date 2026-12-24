@@ -4,8 +4,8 @@ import type { Rating } from '../review/Rating';
 import type { SrsScheduler } from '../review/SrsScheduler';
 import type { SrsState } from '../review/SrsState';
 import type { Clock } from '../shared/clock';
-import type { DeckId, IdGenerator, TrainingPlanId } from '../shared/ids';
-import type { Reminder, ReminderScheduler } from '../training/ReminderScheduler';
+import type { DeckId, IdGenerator } from '../shared/ids';
+import type { Reminder, ReminderScheduler, ReminderSettings, ReminderSettingsRepository } from '../training/ReminderScheduler';
 
 export class FixedClock implements Clock {
   constructor(private current: Date) {}
@@ -63,10 +63,21 @@ export class FakeCatalog extends BundledCatalog implements CatalogGateway {
 }
 
 export class FakeReminderScheduler implements ReminderScheduler {
-  readonly scheduled: Reminder[] = [];
-  schedule = async (reminders: Reminder[]) => void this.scheduled.push(...reminders);
-  cancelForPlan = async (planId: TrainingPlanId) => {
-    const keep = this.scheduled.filter((r) => r.planId !== planId);
-    this.scheduled.splice(0, this.scheduled.length, ...keep);
+  supported = true;
+  allow = true;
+  /** Quantas vezes a permissão foi pedida. */
+  asked = 0;
+  scheduled: Reminder[] = [];
+  permitted = async () => this.asked > 0 && this.allow;
+  requestPermission = async () => {
+    this.asked++;
+    return this.allow;
   };
+  replaceAll = async (reminders: Reminder[]) => void (this.scheduled = reminders);
+}
+
+export class InMemoryReminderSettingsRepository implements ReminderSettingsRepository {
+  settings: ReminderSettings | null = null;
+  load = async () => this.settings;
+  save = async (settings: ReminderSettings) => void (this.settings = settings);
 }

@@ -12,6 +12,7 @@ import { SqliteImmersionSettingsRepository } from './repositories/SqliteImmersio
 import { SqlitePhraseRepository } from './repositories/SqlitePhraseRepository';
 import { SqliteDeckRepository } from './repositories/SqliteDeckRepository';
 import { SqliteNoteRepository } from './repositories/SqliteNoteRepository';
+import { SqliteReminderSettingsRepository } from './repositories/SqliteReminderSettingsRepository';
 import { SqliteReviewLogRepository } from './repositories/SqliteReviewLogRepository';
 import { SqliteTrainingPlanRepository } from './repositories/SqliteTrainingPlanRepository';
 import { serialize } from './serializedDatabase';
@@ -41,6 +42,7 @@ export async function createSqliteRepositories(connection: SqlDatabase) {
     ...transactional(db),
     unitOfWork,
     plans: new SqliteTrainingPlanRepository(db),
+    reminderSettings: new SqliteReminderSettingsRepository(db),
     immersion: new SqliteImmersionRepository(db),
     challenges: new SqliteChallengeRepository(db),
     exams: new SqliteMockExamRepository(db),

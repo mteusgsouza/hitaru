@@ -11,7 +11,7 @@ import type { MockExamRepository } from '../../jlpt/MockExam';
 import type { GoalRepository, LearnerProfileRepository } from '../../profile/repositories';
 import type { ReviewLogRepository } from '../../review/ReviewLog';
 import type { UnitOfWork } from '../../shared/UnitOfWork';
-import type { TrainingPlanRepository } from '../../training/ReminderScheduler';
+import type { ReminderSettingsRepository, TrainingPlanRepository } from '../../training/ReminderScheduler';
 
 export interface Repositories {
   decks: DeckRepository;
@@ -19,6 +19,7 @@ export interface Repositories {
   cards: CardRepository;
   reviewLogs: ReviewLogRepository;
   plans: TrainingPlanRepository;
+  reminderSettings: ReminderSettingsRepository;
   immersion: ImmersionRepository;
   phrases: PhraseRepository;
   challenges: ChallengeRepository;

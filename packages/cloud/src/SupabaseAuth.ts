@@ -1,11 +1,20 @@
 import { DomainError, type Account, type AuthGateway, type Credentials, type UserId } from '@hitaru/core';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { toDomainError } from './errors';
+import { callRpc, type RpcClient } from './rpc';
+
+type AuthClient = Pick<
+  SupabaseClient['auth'],
+  'getSession' | 'signUp' | 'signInWithPassword' | 'signOut' | 'resetPasswordForEmail' | 'verifyOtp' | 'updateUser'
+>;
 
 const accountOf = (user: User): Account => ({ id: user.id as UserId, email: user.email ?? '' });
 
 export class SupabaseAuth implements AuthGateway {
-  constructor(private readonly auth: Pick<SupabaseClient['auth'], 'getSession' | 'signUp' | 'signInWithPassword' | 'signOut'>) {}
+  constructor(
+    private readonly auth: AuthClient,
+    private readonly client: RpcClient,
+  ) {}
 
   async current(): Promise<Account | null> {
     const { data, error } = await this.auth.getSession();
@@ -32,5 +41,30 @@ export class SupabaseAuth implements AuthGateway {
   async signOut(): Promise<void> {
     const { error } = await this.auth.signOut({ scope: 'local' });
     if (error) throw toDomainError(error);
+  }
+
+  /** O modelo de e-mail do projeto precisa mostrar o código (`{{ .Token }}`). */
+  async requestPasswordReset(email: string): Promise<void> {
+    const { error } = await this.auth.resetPasswordForEmail(email);
+    if (error) throw toDomainError(error);
+  }
+
+  async resetPassword({ email, password }: Credentials, code: string): Promise<void> {
+    const { error } = await this.auth.verifyOtp({ email, token: code, type: 'recovery' });
+    if (error) throw toDomainError(error);
+    // O código abre uma sessão só para trocar a senha.
+    const { error: refused } = await this.auth.updateUser({ password });
+    await this.auth.signOut({ scope: 'local' });
+    // Escolher de novo a senha que já valia dá no mesmo.
+    if (refused && refused.code !== 'same_password') throw toDomainError(refused);
+  }
+
+  async deleteAccount(password: string): Promise<void> {
+    const account = await this.current();
+    if (!account) throw new DomainError('signed_out', 'Entre na sua conta para continuar.');
+    await this.signIn({ email: account.email, password });
+    await callRpc(this.client, 'delete_my_account', {});
+    // A conta já não existe: falhar ao encerrar a sessão não muda nada.
+    await this.auth.signOut({ scope: 'local' });
   }
 }

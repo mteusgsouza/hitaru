@@ -149,11 +149,13 @@ describe('proteção dos dados', () => {
     await expect(server.as(ana, `select * from public.sync_heads`)).rejects.toThrow(/permission denied/);
   });
 
-  it('apagar a conta apaga os dados dela', async () => {
+  it('apagar a conta apaga os dados dela, e só os dela', async () => {
     const phone = await aDevice();
     await phone.addDeck();
     await phone.sync.execute();
-    await server.db.query('delete from auth.users where id = $1', [ana]);
+    await expect(server.as(null, 'select public.delete_my_account()')).rejects.toThrow(/permission denied/);
+    await server.as(ana, 'select public.delete_my_account()');
+    expect((await server.db.query('select id from auth.users')).rows).toEqual([{ id: bia }]);
     expect((await server.db.query(read)).rows).toEqual([]);
   });
 });

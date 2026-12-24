@@ -44,7 +44,7 @@ it('toda tabela do usuário é registrada quando muda', async () => {
     expect(names).toContain(`${table}_sync_update`);
     expect(names).toContain(`${table}_sync_delete`);
   }
-  const tables = await db.all<{ name: string }>(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sync_%' AND name NOT LIKE 'sqlite_%'`);
+  const tables = await db.all<{ name: string }>(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sync_%' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'device_%'`);
   expect(tables.map((t) => t.name).sort()).toEqual([...SYNCED_TABLES].sort());
 });
 
@@ -89,4 +89,15 @@ it('trocar de conta apaga os dados e a ligação', async () => {
   expect(await decks.findAll()).toEqual([]);
   expect(await reviewLogs.listSince(new Date(0))).toEqual([]);
   expect(await syncStore.state()).toEqual({ accountId: null, deviceId: null, cursor: 0, lastSyncedAt: null, pending: 0 });
+});
+
+it('esquecer a conta guarda os dados e os deixa prontos para outra', async () => {
+  const { decks, notes, syncStore } = await open();
+  await decks.save(deck);
+  await notes.saveMany([aNote(deck.id, 1)]);
+  await syncStore.link(user, 'aparelho');
+  await syncStore.confirm(await syncStore.pending(10));
+  await syncStore.unlink();
+  expect(await decks.findAll()).toEqual([deck]);
+  expect(await syncStore.state()).toEqual({ accountId: null, deviceId: null, cursor: 0, lastSyncedAt: null, pending: 2 });
 });

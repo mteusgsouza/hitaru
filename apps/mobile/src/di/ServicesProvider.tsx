@@ -1,6 +1,7 @@
 import type { Clock } from '@hitaru/core';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { createServices, type Adapters, type Services } from './container';
+import type { Adapters } from './adapters';
+import { createServices, type Services } from './container';
 
 const ServicesContext = createContext<Services | null>(null);
 

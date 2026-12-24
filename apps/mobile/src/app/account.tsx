@@ -10,7 +10,7 @@ import { useAccountForm } from '@/features/account/useAccountForm';
 
 export default function AccountScreen() {
   const { clock } = useServices();
-  const { status, error, busy, reload, syncNow, leave } = useAccount();
+  const { status, error, busy, reload, syncNow, leave, remove } = useAccount();
   const form = useAccountForm(reload);
   const signedOut = status !== null && status.account === null;
 
@@ -31,7 +31,8 @@ export default function AccountScreen() {
       {status?.account ? (
         <>
           {error ? <Text color="accent">{error}</Text> : null}
-          <AccountPanel account={status.account} status={status} now={clock.now()} busy={busy} onSync={syncNow} onLeave={leave} />
+          <AccountPanel account={status.account} status={status} now={clock.now()} busy={busy} onSync={syncNow}
+            onLeave={leave} onDelete={remove} />
         </>
       ) : null}
       {status ? null : <ScreenStatus error={error} />}

@@ -34,7 +34,14 @@
           "speechRecognitionPermission": "O Hitaru reconhece sua fala em japonês para conferir a resposta."
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#B83A26"
+        }
+      ]
     ]
   }
 }

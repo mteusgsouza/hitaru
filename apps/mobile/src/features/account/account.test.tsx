@@ -43,10 +43,27 @@ describe('useAccountForm', () => {
     expect((await ctx.syncStore.state()).accountId).not.toBe('outra');
   });
 
+  it('recupera a senha por código e já entra', async () => {
+    const ctx = newContext();
+    await ctx.cloud.auth.signUp(ana);
+    await ctx.cloud.auth.signOut();
+    const { result, onSignedIn } = await renderForm(ctx);
+    await act(async () => result.current.goTo('forgot'));
+    await act(() => result.current.submit());
+    expect(result.current).toMatchObject({ mode: 'reset', password: '' });
+    await act(async () => {
+      result.current.setCode('123456');
+      result.current.setPassword('mergulho-novo');
+    });
+    await act(() => result.current.submit());
+    expect(onSignedIn).toHaveBeenCalled();
+    expect(await ctx.cloud.auth.current()).toMatchObject({ email: ana.email });
+  });
+
   it('mostra o erro do servidor', async () => {
     const ctx = newContext();
     const { result } = await renderForm(ctx);
-    await act(async () => result.current.switchMode());
+    await act(async () => result.current.goTo('signIn'));
     await act(() => result.current.submit());
     expect(result.current.error).toBe('E-mail ou senha incorretos.');
   });
@@ -75,4 +92,15 @@ it('syncedAtText', () => {
   expect(syncedAtText(null, now)).toBe('Ainda não sincronizado');
   expect(syncedAtText(new Date(2026, 11, 20, 9, 59, 30), now)).toBe('Sincronizado agora há pouco');
   expect(syncedAtText(new Date(2026, 11, 20, 8, 0), now)).toBe('Sincronizado há 2 h');
+});
+
+it('useAccount apaga a conta só com a senha certa', async () => {
+  const ctx = newContext();
+  await ctx.cloud.auth.signUp(ana);
+  const { result } = await renderServiceHook(() => useAccount(), ctx);
+  await waitFor(() => expect(result.current?.status?.account).toBeTruthy());
+  await act(() => result.current.remove('errada'));
+  expect(result.current).toMatchObject({ error: 'E-mail ou senha incorretos.', status: { account: { email: ana.email } } });
+  await act(() => result.current.remove(ana.password));
+  expect(result.current).toMatchObject({ error: null, status: { account: null } });
 });

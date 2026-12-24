@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { createOriginalDeck } from '../decks/deckFactory';
+import type { DeckId, UserId } from '../shared/ids';
 import type { PendingChange } from '../sync/ports';
 import { FakeCloud, makeTestContext, SequentialIds } from '../testing';
-import { GetAccountStatus, SignIn, SignOut, SignUp } from './account';
+import { DeleteAccount, GetAccountStatus, RequestPasswordReset, ResetPassword, SignIn, SignOut, SignUp } from './account';
 import { SYNC_BATCH, SyncProgress } from './SyncProgress';
 
 const ana = { email: 'ana@exemplo.com', password: 'mergulho-1' };
@@ -25,6 +27,10 @@ function aDevice(server = new FakeCloud()) {
     signIn: new SignIn(deps),
     signUp: new SignUp(deps),
     signOut: new SignOut(deps),
+    decks: ctx.decks,
+    requestReset: new RequestPasswordReset(deps),
+    reset: new ResetPassword(deps),
+    remove: new DeleteAccount(deps),
     status: new GetAccountStatus(deps),
     title: (id: string) => ctx.syncStore.rows.get(`decks/${id}`)?.data?.title,
   };
@@ -137,5 +143,53 @@ describe('sync', () => {
     const results = await Promise.all([phone.sync.execute(), phone.sync.execute()]);
     expect(results[0]).toBe(results[1]);
     expect(results[0]).toEqual({ sent: 1, received: 0 });
+  });
+});
+
+describe('recuperar senha', () => {
+  it('troca a senha com o código, e entrar com ela é outro passo', async () => {
+    const phone = aDevice();
+    await phone.signUp.execute(ana);
+    await phone.signOut.execute();
+    await phone.requestReset.execute(' ANA@exemplo.com ');
+    const next = { ...ana, password: 'mergulho-novo' };
+    await expect(phone.reset.execute(next, '000000')).rejects.toMatchObject({ code: 'otp_expired' });
+    await expect(phone.reset.execute({ ...ana, password: 'curta' }, '123456')).rejects.toMatchObject({ code: 'weak_password' });
+    await expect(phone.reset.execute(next, ' ')).rejects.toMatchObject({ code: 'missing_code' });
+    await phone.reset.execute(next, '123 456');
+    expect((await phone.status.execute()).account).toBeNull();
+    await expect(phone.signIn.execute(ana)).rejects.toMatchObject({ code: 'bad_credentials' });
+    expect((await phone.signIn.execute(next)).synced).toBe(true);
+  });
+});
+
+describe('apagar a conta', () => {
+  const local = 'local' as UserId;
+
+  it('com a senha errada nada muda', async () => {
+    const phone = aDevice();
+    await phone.signUp.execute(ana);
+    await expect(phone.remove.execute('errada', local)).rejects.toMatchObject({ code: 'bad_credentials' });
+    await expect(phone.remove.execute('', local)).rejects.toMatchObject({ code: 'missing_password' });
+    expect((await phone.status.execute()).account).not.toBeNull();
+    expect((await phone.store.state()).accountId).not.toBeNull();
+  });
+
+  it('o progresso fica no aparelho e sobe inteiro para uma conta nova', async () => {
+    const phone = aDevice();
+    phone.store.edit(row('kana', 10));
+    const deck = createOriginalDeck({ id: 'd' as DeckId, ownerId: local, title: 'Meu', now: new Date(0) });
+    await phone.decks.save({ ...deck, visibility: 'public' });
+    await phone.signUp.execute(ana);
+    await phone.remove.execute(ana.password, local);
+
+    expect(await phone.status.execute()).toMatchObject({ account: null, lastSyncedAt: null, pending: 1 });
+    expect(await phone.decks.findAll()).toMatchObject([{ visibility: 'private' }]);
+    await expect(phone.signIn.execute(ana)).rejects.toMatchObject({ code: 'bad_credentials' });
+
+    await phone.signUp.execute(bia);
+    const laptop = aDevice(phone.server);
+    await laptop.signIn.execute(bia);
+    expect(laptop.title('kana')).toBe('kana');
   });
 });

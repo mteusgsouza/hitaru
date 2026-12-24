@@ -43,6 +43,8 @@ export interface SyncStore {
   /** Grava tudo ou nada, junto com o cursor. */
   apply(changes: SyncChange[], cursor: number): Promise<void>;
   finish(at: Date): Promise<void>;
+  /** Esquece a conta e guarda os dados, prontos para subir inteiros se a pessoa entrar em outra. */
+  unlink(): Promise<void>;
   /** Apaga do aparelho os dados do usuário e a ligação com a conta. */
   erase(): Promise<void>;
 }

@@ -23,11 +23,12 @@ describe('useAgenda', () => {
     const { ctx, result } = await open();
     await act(async () => void (await result.current.addPlan(draft)));
     expect(result.current.sessions).toMatchObject([{ status: 'upcoming' }]);
-    expect(ctx.reminders.scheduled.length).toBeGreaterThan(0);
+    const trainings = () => ctx.reminders.scheduled.filter((r) => r.kind === 'training');
+    expect(trainings().length).toBeGreaterThan(0);
 
     await act(async () => result.current.setRemind(false));
     expect(result.current.remind).toBe(false);
-    expect(ctx.reminders.scheduled).toEqual([]);
+    expect(trainings()).toEqual([]);
   });
 
   it('explica o que falta no formulário', async () => {
