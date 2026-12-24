@@ -26,7 +26,7 @@ export default function ScheduleScreen() {
       {agenda.sessions === null ? <ScreenStatus /> : null}
       {agenda.sessions?.length === 0 ? <Text color="textMuted">Nenhum treino neste dia.</Text> : null}
       {agenda.sessions?.map((session) => <SessionRow key={session.plan.id} session={session} />)}
-      <RemindersSection remind={agenda.remind} onRemind={agenda.setRemind} />
+      <RemindersSection remind={agenda.remind} onRemind={agenda.setRemind} challenges={agenda.challenges} />
     </Screen>
   );
 }

@@ -4,19 +4,27 @@ import { useServices } from '@/di/ServicesProvider';
 import { errorMessage, useAsyncData } from '@/shared/useAsyncData';
 import { planFromDraft, remindsOf, withReminder, type PlanDraft } from './planDraft';
 
+/** O que a tela mostra enquanto carrega. */
+const LOADING = { agenda: { plans: [], sessions: null }, decks: [], challenges: false };
+
 export function useAgenda() {
-  const { getAgenda, getDeckOverviews, scheduleTraining, ids, clock } = useServices();
+  const { getAgenda, getDeckOverviews, getWeeklyChallenge, scheduleTraining, ids, clock } = useServices();
   const [day, setDay] = useState(() => clock.now());
   const [remindChoice, setRemindChoice] = useState(true);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const [agenda, overviews] = await Promise.all([getAgenda.execute(day), getDeckOverviews.execute()]);
-    return { agenda, decks: overviews.map((o) => o.deck) };
-  }, [getAgenda, getDeckOverviews, day]);
+    const [agenda, overviews, { settings }] = await Promise.all([
+      getAgenda.execute(day),
+      getDeckOverviews.execute(),
+      getWeeklyChallenge.execute(),
+    ]);
+    return { agenda, decks: overviews.map((o) => o.deck), challenges: settings.challengesEnabled };
+  }, [getAgenda, getDeckOverviews, getWeeklyChallenge, day]);
   const { data, error, reload } = useAsyncData(load);
 
-  const plans = data?.agenda.plans ?? [];
+  const { agenda, decks, challenges } = data ?? LOADING;
+  const plans = agenda.plans;
   const remind = plans.length > 0 ? remindsOf(plans) : remindChoice;
 
   const addPlan = async (draft: PlanDraft) => {
@@ -41,11 +49,12 @@ export function useAgenda() {
     week: weekOf(clock.now()),
     day,
     setDay,
-    sessions: data?.agenda.sessions ?? null,
+    sessions: agenda.sessions,
     plans,
-    decks: data?.decks ?? [],
+    decks,
     remind,
     setRemind,
+    challenges,
     addPlan,
     error: saveError ?? error,
   };

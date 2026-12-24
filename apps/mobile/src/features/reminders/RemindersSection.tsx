@@ -10,10 +10,10 @@ interface RemindersSectionProps {
   remind: boolean | null;
   onRemind: (on: boolean) => Promise<void>;
   /** Com os desafios desligados, não há do que avisar. */
-  challenges?: boolean;
+  challenges: boolean;
 }
 
-export function RemindersSection({ remind, onRemind, challenges = true }: RemindersSectionProps) {
+export function RemindersSection({ remind, onRemind, challenges }: RemindersSectionProps) {
   const { status, change, reload, error } = useReminders();
   if (!status || (!status.supported && remind === null)) return null;
   const setRemind = async (on: boolean) => {
