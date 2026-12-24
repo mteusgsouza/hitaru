@@ -9,7 +9,7 @@ import { SeaFlood } from './SeaFlood';
 import { SUN_HIDDEN, driftLoop } from './seaMotion';
 import { SeaScene } from './SeaScene';
 import { seaWave } from './seaWave';
-import { GLINTS } from './SunGlints';
+import { GLINTS, glintLayout } from './SunGlints';
 
 describe('HitaruLogo', () => {
   it.each(Object.keys(brandColors) as LogoVariant[])('renderiza a variante %s', async (variant) => {
@@ -56,6 +56,19 @@ describe('SeaScene', () => {
     expect(appears).toEqual([...appears].sort((a, b) => b - a));
     // Com o sol no lugar das boas-vindas (0,12), todos já estão inteiros.
     expect(Math.min(...GLINTS.map((glint) => glint.full))).toBeGreaterThan(0.12);
+  });
+});
+
+describe('glintLayout', () => {
+  it('num sol pequeno os reflexos encolhem e cabem todos na faixa do celular', () => {
+    const { top, spacing, thickness } = glintLayout(40);
+    const waterAboveSheet = 44;
+    expect(top + spacing * (GLINTS.length - 1) + thickness).toBeLessThan(waterAboveSheet);
+    expect(thickness).toBeLessThan(glintLayout(120).thickness);
+  });
+
+  it('acima de um certo tamanho as medidas param de crescer', () => {
+    expect(glintLayout(101)).toEqual(glintLayout(120));
   });
 });
 

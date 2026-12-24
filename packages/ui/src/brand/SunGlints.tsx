@@ -20,23 +20,34 @@ export const GLINTS = [
   { size: 0.8, opacity: 0.6, appears: 0.55, full: 0.3, shimmer: shimmerLoop(450) },
   { size: 0.4, opacity: 0.35, appears: 0.4, full: 0.15, shimmer: shimmerLoop(900) },
 ];
-const THICKNESS = 5;
-const SPACING = 17;
+
+/** Medidas para um sol grande; abaixo de `FULL_SIZE` de raio, encolhem com ele. */
+const FULL_SIZE = 80;
+export function glintLayout(radius: number) {
+  const scale = Math.min(1, radius / FULL_SIZE);
+  return { top: 22 * scale, spacing: 17 * scale, thickness: 5 * scale };
+}
 
 /** Surgem com o sol, tremulam enquanto ele está à vista e somem antes dele. */
 export function SunGlints({ depth, horizon, radius, sunX }: SunGlintsProps) {
-  // Um sol pequeno só comporta o primeiro.
-  const glints = radius > 60 ? GLINTS : GLINTS.slice(0, 1);
+  const { top, spacing, thickness } = glintLayout(radius);
   return (
-    <View style={[styles.group, { left: sunX - radius, top: horizon + 22 - THICKNESS / 2, width: radius * 2 }]}>
-      {glints.map((glint) => (
-        <Glint key={glint.size} glint={glint} depth={depth} width={radius * glint.size + THICKNESS} />
+    <View style={[styles.group, { left: sunX - radius, top: horizon + top - thickness / 2, width: radius * 2, gap: spacing - thickness }]}>
+      {GLINTS.map((glint) => (
+        <Glint key={glint.size} glint={glint} depth={depth} width={radius * glint.size + thickness} thickness={thickness} />
       ))}
     </View>
   );
 }
 
-function Glint({ glint, depth, width }: { glint: (typeof GLINTS)[number]; depth: SharedValue<number>; width: number }) {
+interface GlintProps {
+  glint: (typeof GLINTS)[number];
+  depth: SharedValue<number>;
+  width: number;
+  thickness: number;
+}
+
+function Glint({ glint, depth, width, thickness }: GlintProps) {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
   const { appears, full, opacity, shimmer } = glint;
@@ -46,12 +57,11 @@ function Glint({ glint, depth, width }: { glint: (typeof GLINTS)[number]; depth:
   });
   return (
     <Animated.View style={glow}>
-      <Animated.View style={[styles.glint, { width, backgroundColor: colors.accent }, !reduced && shimmer]} />
+      <Animated.View style={[{ width, height: thickness, borderRadius: thickness / 2, backgroundColor: colors.accent }, !reduced && shimmer]} />
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  group: { position: 'absolute', alignItems: 'center', gap: SPACING - THICKNESS },
-  glint: { height: THICKNESS, borderRadius: THICKNESS / 2 },
+  group: { position: 'absolute', alignItems: 'center' },
 });
