@@ -33,8 +33,9 @@ export function Flashcard({ item, revealed, onReveal }: FlashcardProps) {
 /** Um ou poucos caracteres ficam grandes; palavras e padrões longos encolhem para caber. */
 function Expression({ text }: { text: string }) {
   const styles = useStyles();
+  const { length } = [...text];
   return (
-    <Text variant="kanji" style={[styles.center, [...text].length > 4 && styles.long]}>
+    <Text variant="kanji" style={[styles.center, length > 4 && styles.long, length > 8 && styles.longer]}>
       {text}
     </Text>
   );
@@ -76,6 +77,7 @@ const useStyles = makeStyles((t) => ({
   card: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: t.spacing(4), borderRadius: t.radii.xl },
   center: { textAlign: 'center' },
   long: { fontSize: 34, lineHeight: 48 },
+  longer: { fontSize: 28, lineHeight: 42 },
   answer: { alignSelf: 'stretch', alignItems: 'center', gap: t.spacing(3) },
   example: { alignSelf: 'stretch', gap: t.spacing(1), paddingTop: t.spacing(3), borderTopWidth: 1, borderTopColor: t.colors.border },
 }));

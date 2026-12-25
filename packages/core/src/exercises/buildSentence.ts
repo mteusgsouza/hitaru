@@ -1,4 +1,5 @@
 import type { NoteFields } from '../cards/Note';
+import { shuffle } from '../shared/shuffle';
 
 /** Frase para montar com peças. */
 export interface SentenceExercise {
@@ -29,16 +30,6 @@ export interface Tile {
   /** Peças iguais (dois は) continuam distintas. */
   id: number;
   text: string;
-}
-
-/** Embaralha uma cópia (Fisher–Yates). */
-export function shuffle<T>(items: readonly T[], random: () => number): T[] {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [result[i], result[j]] = [result[j]!, result[i]!];
-  }
-  return result;
 }
 
 const joined = (words: readonly string[]) => words.join('');

@@ -1,0 +1,22 @@
+[
+  ["高くない", "たかくない", "高い", "alto, caro", "negativo", "い vira くない"],
+  ["寒くない", "さむくない", "寒い", "frio", "negativo", "い vira くない"],
+  ["よくない", "よくない", "いい", "bom", "negativo", "exceção: いい conjuga como よい"],
+  ["静かじゃない", "しずかじゃない", "静か", "silencioso", "negativo", "adjetivo な: + じゃない"],
+  ["便利じゃない", "べんりじゃない", "便利", "prático", "negativo", "adjetivo な: + じゃない"],
+  ["きれいじゃない", "きれいじゃない", "きれい", "bonito, limpo", "negativo", "termina em い, mas é adjetivo な"],
+  ["高かった", "たかかった", "高い", "alto, caro", "passado", "い vira かった"],
+  ["楽しかった", "たのしかった", "楽しい", "divertido", "passado", "い vira かった"],
+  ["よかった", "よかった", "いい", "bom", "passado", "exceção: いい conjuga como よい"],
+  ["静かだった", "しずかだった", "静か", "silencioso", "passado", "adjetivo な: + だった"],
+  ["元気だった", "げんきだった", "元気", "animado, com saúde", "passado", "adjetivo な: + だった"],
+  ["高くなかった", "たかくなかった", "高い", "alto, caro", "passado negativo", "くない vira くなかった"],
+  ["おいしくなかった", "おいしくなかった", "おいしい", "gostoso", "passado negativo", "くない vira くなかった"],
+  ["静かじゃなかった", "しずかじゃなかった", "静か", "silencioso", "passado negativo", "じゃない vira じゃなかった"],
+  ["安くて", "やすくて", "安い", "barato", "forma て", "い vira くて, para ligar a outra ideia"],
+  ["よくて", "よくて", "いい", "bom", "forma て", "exceção: いい conjuga como よい"],
+  ["静かで", "しずかで", "静か", "silencioso", "forma て", "adjetivo な: + で"],
+  ["早く", "はやく", "早い", "cedo, rápido", "advérbio", "い vira く"],
+  ["静かに", "しずかに", "静か", "silencioso", "advérbio", "adjetivo な: + に"],
+  ["上手に", "じょうずに", "上手", "habilidoso", "advérbio", "adjetivo な: + に"]
+]

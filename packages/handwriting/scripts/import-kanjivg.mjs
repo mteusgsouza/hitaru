@@ -15,8 +15,9 @@ const KANA = [...range(0x3041, 0x3093), ...range(0x30a1, 0x30f4), 'ー'];
 
 const textOf = (path) => readFileSync(new URL(path, SEED), 'utf8');
 const sources = readdirSync(SEED).filter((file) => file.endsWith('.ts')).map(textOf);
-// Das listas, só as palavras: ninguém escreve à mão as frases de exemplo.
-const words = readdirSync(new URL('data/', SEED)).flatMap((file) => JSON.parse(textOf(`data/${file}`)).map(([word]) => word));
+// Das listas, só as palavras: ninguém escreve à mão uma frase inteira.
+const lists = readdirSync(new URL('data/', SEED)).filter((file) => !file.startsWith('sentences-'));
+const words = lists.flatMap((file) => JSON.parse(textOf(`data/${file}`)).map(([word]) => word));
 const seedKanji = [...sources, ...words].join('').match(/\p{Script=Han}/gu) ?? [];
 const chars = [...new Set([...KANA, ...N5, ...seedKanji])];
 /** Os que já temos não são baixados de novo. Para refazer tudo, apague o arquivo. */

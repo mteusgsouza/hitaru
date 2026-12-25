@@ -52,7 +52,8 @@ assistir, ler ou ouvir  →  registrar no diário  →  guardar frases  →  vir
 ### Decks
 
 - **Oficiais, em português:** hiragana e katakana, vocabulário, kanji e gramática N5 e N4, e frases do dia a dia
-- **Por tema:** anime e mangá, viagem, conversa, trabalho, comida, jogos e música
+- **Variações:** kana fora de ordem e parecidos, kanji por partes, contadores, conjugações, keigo, provérbios e mais
+- **Por tema:** 18 assuntos, como anime e mangá, viagem, trabalho, comida, onomatopeias, placas e lendas
 - **Seus:** crie do zero ou faça a sua versão de um deck pronto
 - **Da comunidade:** publique, encontre e receba atualizações sem perder o progresso
 - **Anki:** importe e exporte `.apkg` e sincronize com o Anki

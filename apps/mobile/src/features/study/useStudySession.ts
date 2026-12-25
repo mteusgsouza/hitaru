@@ -1,8 +1,10 @@
 import {
+  requeue,
   shouldRepeatInSession,
   type CardTemplate,
   type DeckId,
   type Rating,
+  type SessionQueue,
   type StudyItem,
 } from '@hitaru/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -10,15 +12,10 @@ import { useServices } from '@/di/ServicesProvider';
 import { errorMessage } from '@/shared/useAsyncData';
 import { formatInterval } from '@/shared/format';
 
-interface SessionState {
-  queue: StudyItem[] | null;
-  index: number;
-}
-
-/** Uma sessão de estudo num único modo. A fila é montada uma vez, ao abrir. */
-export function useStudySession(template: CardTemplate, deckId?: DeckId) {
+/** Uma sessão de estudo num único modo. A fila é montada ao abrir; o que se repete volta embaralhado. */
+export function useStudySession(template: CardTemplate, deckId?: DeckId, random: () => number = Math.random) {
   const { getStudySession, answerCard, scheduler, clock } = useServices();
-  const [state, setState] = useState<SessionState>({ queue: null, index: 0 });
+  const [queue, setQueue] = useState<SessionQueue<StudyItem> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const shownAt = useRef(0);
   const answering = useRef(false);
@@ -26,9 +23,9 @@ export function useStudySession(template: CardTemplate, deckId?: DeckId) {
   useEffect(() => {
     let active = true;
     getStudySession.execute({ template, deckId }).then(
-      (queue) => {
+      (items) => {
         shownAt.current = clock.now().getTime();
-        if (active) setState({ queue, index: 0 });
+        if (active) setQueue({ items, fresh: items.length, index: 0 });
       },
       (e) => active && setError(errorMessage(e)),
     );
@@ -37,19 +34,18 @@ export function useStudySession(template: CardTemplate, deckId?: DeckId) {
     };
   }, [getStudySession, clock, template, deckId]);
 
-  const { queue, index } = state;
-  const item = queue?.[index] ?? null;
+  const item = queue?.items[queue.index] ?? null;
 
   const rate = useCallback(
     async (rating: Rating) => {
-      if (!item || answering.current) return;
+      if (!queue || !item || answering.current) return;
       answering.current = true;
       try {
         const now = clock.now();
         const card = await answerCard.execute({ cardId: item.card.id, rating, durationMs: now.getTime() - shownAt.current });
-        const repeat = shouldRepeatInSession(card, now) ? [{ ...item, card }] : [];
+        const items = shouldRepeatInSession(card, now) ? requeue(queue, { ...item, card }, random) : queue.items;
         shownAt.current = clock.now().getTime();
-        setState((s) => ({ queue: [...(s.queue ?? []), ...repeat], index: s.index + 1 }));
+        setQueue({ ...queue, items, index: queue.index + 1 });
         setError(null);
       } catch (e) {
         setError(errorMessage(e));
@@ -57,14 +53,14 @@ export function useStudySession(template: CardTemplate, deckId?: DeckId) {
         answering.current = false;
       }
     },
-    [item, answerCard, clock],
+    [queue, item, answerCard, clock, random],
   );
 
   return {
     loading: queue === null && !error,
     item,
-    index,
-    total: queue?.length ?? 0,
+    index: queue?.index ?? 0,
+    total: queue?.items.length ?? 0,
     intervals: item ? previewLabels(scheduler.preview(item.card.srs, clock.now()), clock.now()) : null,
     rate,
     error,

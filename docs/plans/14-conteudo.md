@@ -15,12 +15,29 @@
 | Gramática N4 | 38 | eram 10; versão 2 |
 | Temas: anime e mangá, viagem, conversa, trabalho, comida, jogos, música | 24 a 30 cada | novos |
 
+## Variações e mais temas (24/12/2026)
+
+36 decks novos, todos com conteúdo original, e 51 no total. Ficam em `variations.ts` e `themes.ts`.
+
+| Grupo | Decks |
+|---|---|
+| Kana | hiragana e katakana fora de ordem, com ゛ e ゜, combinados, parecidos, primeiras palavras em cada escrita |
+| Kanji | por partes, parecidos |
+| Vocabulário | perguntas, horas e datas, contadores, opostos, verbos em pares, keigo, katakana que engana, palavras do português, expressões com o corpo, provérbios |
+| Gramática | forma て, negativo e passado, adjetivos; frases para montar: N4, viagem e entre amigos |
+| Temas | onomatopeias, internet, konbini e lojas, casa, família, sentimentos, saúde, natureza, placas, festas, lendas |
+
+- Só "Frases do dia a dia N4" tem a etiqueta do nível e entra no simulado.
+- Vocabulário N5 e N4 vêm de listas em ordem alfabética: os itens agora são apresentados espalhados (`spreadAfter`),
+  sem mudar os ids. Quem já tinha o deck mantém a ordem antiga dos cards novos.
+
 ## Como funciona
 
 - Os textos ficam em `apps/mobile/src/di/seed/data/*.json`, uma linha por item. A posição é o id da nota: só se
-  acrescenta no fim, e a cada mudança a `version` do deck sobe em `catalog.ts`.
+  acrescenta no fim, e a cada mudança a `version` do deck sobe em `course.ts`,
+  `variations.ts` ou `themes.ts`.
 - Quem já tem um dos decks antigos vê "Atualizar deck" e mantém o progresso (etapa 12).
-- Kanji novo nas listas pede `pnpm --filter @hitaru/handwriting import`, que baixa só os traços que faltam.
+- Kanji novo nas listas pede `pnpm --filter @hitaru/handwriting run import`, que baixa só os traços que faltam.
 
 ## Fontes
 

@@ -1,7 +1,8 @@
 import type { Note } from '../cards/Note';
 import type { DeckPackage } from '../catalog/CatalogGateway';
-import { sentenceOf, shuffle } from '../exercises/buildSentence';
+import { sentenceOf } from '../exercises/buildSentence';
 import { spokenText } from '../exercises/SpeechSynthesizer';
+import { shuffle } from '../shared/shuffle';
 import { BLANK, EXAM_SECTIONS, type ExamQuestion, type ExamSection } from './MockExam';
 
 type Random = () => number;

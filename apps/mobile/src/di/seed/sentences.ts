@@ -1,8 +1,11 @@
 import { SENTENCE_FIELDS } from '@hitaru/core';
 import type { SeedEntry } from './buildDeck';
+import friends from './data/sentences-friends.json';
+import n4 from './data/sentences-n4.json';
+import travel from './data/sentences-travel.json';
 
-/** [peças, leitura, tradução, peças que sobram, outra ordem certa?] — frases originais. */
-type Row = [string, string, string, string, string?];
+/** [peças, leitura, tradução, peças que sobram, outras ordens certas?] — frases originais. */
+type Row = string[];
 
 /** As peças que sobram nunca formam outra frase válida para a mesma tradução. */
 const SENTENCES: Row[] = [
@@ -24,13 +27,19 @@ const SENTENCES: Row[] = [
   ['少し|休みましょう', 'すこし やすみましょう', 'Vamos descansar um pouco.', 'を|休みました'],
 ];
 
-export const SENTENCE_ENTRIES: SeedEntry[] = SENTENCES.map(([segments, reading, meaning, distractors, accepted]) => ({
-  expression: `${segments.replaceAll('|', '')}${meaning.endsWith('?') ? '' : '。'}`,
-  reading,
-  meaning,
-  extra: {
-    [SENTENCE_FIELDS.segments]: segments,
-    [SENTENCE_FIELDS.distractors]: distractors,
-    ...(accepted ? { [SENTENCE_FIELDS.accepted]: accepted } : {}),
-  },
-}));
+const toSentences = (rows: Row[]): SeedEntry[] =>
+  rows.map(([segments = '', reading = '', meaning = '', distractors = '', accepted]) => ({
+    expression: `${segments.replaceAll('|', '')}${meaning.endsWith('?') ? '' : '。'}`,
+    reading,
+    meaning,
+    extra: {
+      [SENTENCE_FIELDS.segments]: segments,
+      [SENTENCE_FIELDS.distractors]: distractors,
+      ...(accepted ? { [SENTENCE_FIELDS.accepted]: accepted } : {}),
+    },
+  }));
+
+export const SENTENCES_N5 = toSentences(SENTENCES);
+export const SENTENCES_N4 = toSentences(n4);
+export const SENTENCES_TRAVEL = toSentences(travel);
+export const SENTENCES_FRIENDS = toSentences(friends);

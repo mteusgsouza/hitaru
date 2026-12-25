@@ -1,4 +1,4 @@
-import type { Card, CardTemplate } from '../cards/Card';
+import { isNew, type Card, type CardTemplate } from '../cards/Card';
 import type { CardRepository, NoteRepository } from '../cards/CardRepository';
 import type { Note } from '../cards/Note';
 import type { Deck } from '../decks/Deck';
@@ -7,6 +7,7 @@ import type { ReviewLogRepository } from '../review/ReviewLog';
 import type { StudySettings } from '../review/studySettings';
 import type { Clock } from '../shared/clock';
 import type { DeckId } from '../shared/ids';
+import { shuffle } from '../shared/shuffle';
 import { GetStudyQueue } from './GetStudyQueue';
 import { GetStudySettings, type StudySettingsDeps } from './StudySettings';
 
@@ -22,6 +23,7 @@ export interface GetStudySessionDeps extends StudySettingsDeps {
   cards: CardRepository;
   reviewLogs: ReviewLogRepository;
   clock: Clock;
+  random?: () => number;
 }
 
 export interface StudySessionInput {
@@ -31,7 +33,10 @@ export interface StudySessionInput {
   template: CardTemplate;
 }
 
-/** Fila de uma sessão: revisões de todos os decks primeiro, depois os novos (limites por deck). */
+/**
+ * Fila de uma sessão: revisões de todos os decks primeiro, embaralhadas, depois os novos (limites por deck).
+ * Só o que nunca foi visto segue a ordem do deck.
+ */
 export class GetStudySession {
   private readonly queue: GetStudyQueue;
 
@@ -43,7 +48,7 @@ export class GetStudySession {
     const decks = (await this.deps.decks.findAll()).filter((d) => !deckId || d.id === deckId);
     const settings = await new GetStudySettings(this.deps).execute();
     const perDeck = await Promise.all(decks.map((deck) => this.deckQueue(deck, settings, template)));
-    return [...perDeck.flatMap((q) => q.reviews), ...perDeck.flatMap((q) => q.newCards)];
+    return [...this.shuffled(perDeck.flatMap((q) => q.reviews)), ...perDeck.flatMap((q) => q.newCards)];
   }
 
   private async deckQueue(deck: Deck, settings: StudySettings, template: CardTemplate) {
@@ -54,6 +59,16 @@ export class GetStudySession {
         const note = notes.get(card.noteId);
         return note ? [{ card, note, deckTitle: deck.title }] : [];
       });
-    return { reviews: toItems(reviews), newCards: toItems(newCards) };
+    return { reviews: toItems(reviews), newCards: toItems(await this.newOrder(deck.id, newCards)) };
   }
+
+  /** O que já foi estudado em outro modo vem antes e embaralhado: a ordem do deck entregaria a resposta. */
+  private async newOrder(deckId: DeckId, newCards: Card[]): Promise<Card[]> {
+    if (newCards.length < 2) return newCards;
+    const studied = new Set((await this.deps.cards.findByDeck(deckId)).filter((c) => !isNew(c)).map((c) => c.noteId));
+    const known = newCards.filter((c) => studied.has(c.noteId));
+    return [...this.shuffled(known), ...newCards.filter((c) => !studied.has(c.noteId))];
+  }
+
+  private shuffled = <T>(items: T[]) => shuffle(items, this.deps.random ?? Math.random);
 }
