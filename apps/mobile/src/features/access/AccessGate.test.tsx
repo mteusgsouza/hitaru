@@ -79,6 +79,20 @@ it('onde é permitido, dá para seguir sem conta', async () => {
   expect(await findAppAfterDive()).toBeOnTheScreen();
 });
 
+it('quem sai da conta não continua no app, nem onde dá para usar sem conta', async () => {
+  const ctx = newContext();
+  await renderGate(ctx);
+  // Começou sem conta e só depois criou uma: ter escolhido seguir sem ela não vale mais ao sair.
+  await fireEvent.press(await screen.findByText('Continuar sem conta'));
+  const app = await findAppAfterDive();
+  await ctx.learner.save({ declaredLevel: null, onboardedAt: new Date(0) });
+  await ctx.cloud.auth.signUp(ana);
+  await act(async () => void (await fireEvent.press(app)));
+  expect(await screen.findByText('Entrar')).toBeOnTheScreen();
+  expect(screen.queryByText('app')).toBeNull();
+  expect(screen.queryByText('Continuar sem conta')).toBeNull();
+});
+
 it('app instalado sem o endereço do servidor avisa, em vez de abrir', async () => {
   await renderGate({ ...required(), cloud: null });
   expect(await screen.findByText(/gerada sem o endereço do servidor/)).toBeOnTheScreen();

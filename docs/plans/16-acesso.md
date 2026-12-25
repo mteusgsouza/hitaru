@@ -38,6 +38,9 @@ O cadastro termina com um código de 6 dígitos digitado no próprio Hitaru. Dec
 - **Quem já usava o app sem conta** vê as telas de acesso na atualização, com o aviso de que o progresso do aparelho vai
   junto. Nada é apagado.
 - **Sair ou apagar a conta** leva às telas de acesso. O progresso continua no aparelho e vai para a próxima conta que entrar.
+- **"Continuar sem conta" só vale enquanto nenhuma conta entrou no aparelho**, também no site e no desenvolvimento. Depois
+  disso os dados são da conta: sair, ou a sessão cair, fecha o app até alguém entrar. Apagar a conta solta os dados, e onde
+  dá para usar sem conta a pessoa continua com eles.
 - Um app instalado sem as variáveis do Supabase não teria como entrar: a geração do build falha com uma mensagem clara.
 
 ## Telas

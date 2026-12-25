@@ -68,6 +68,5 @@ export function accountServices(deps: Deps) {
     getAccess: new GetAccess(deps),
     hasSession: new HasSession(deps),
     hasAccounts: deps.cloud !== null,
-    guestAccess: deps.guestAccess,
   };
 }

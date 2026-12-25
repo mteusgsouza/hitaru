@@ -19,6 +19,7 @@ export function aDevice(server = new FakeCloud()) {
   const syncProgress = new SyncProgress(ctx);
   const deps = { ...ctx, syncProgress };
   return {
+    ctx,
     server,
     cloud,
     store: ctx.syncStore,

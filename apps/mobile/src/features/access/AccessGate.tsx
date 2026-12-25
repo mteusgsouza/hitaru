@@ -11,15 +11,15 @@ import { RecheckContext } from './recheckAccess';
 
 /** Só mostra o app a quem pode usá-lo: quem entrou numa conta ou, onde é permitido, escolheu seguir sem ela. */
 export function AccessGate({ children }: { children: ReactNode }) {
-  const { getAccess, guestAccess } = useServices();
+  const { getAccess } = useServices();
   const [access, setAccess] = useState<Access | null>(null);
   const [error, setError] = useState<string | null>(null);
   const open = useRef(false);
   /** Escolheu seguir sem conta agora; ainda falta responder o nível, que é o que fica gravado. */
-  const guest = useRef(false);
+  const choseGuest = useRef(false);
 
   const show = useCallback((checked: Access) => {
-    const next = { ...checked, open: checked.open || guest.current };
+    const next = { ...checked, open: checked.open || (checked.guest && choseGuest.current) };
     // Quem entrar de novo começa em Hoje, e não na tela de onde saiu.
     if (open.current && !next.open) router.replace('/');
     open.current = next.open;
@@ -38,14 +38,14 @@ export function AccessGate({ children }: { children: ReactNode }) {
   }, [recheck]);
 
   const enterAsGuest = () => {
-    guest.current = true;
+    choseGuest.current = true;
     if (access) show(access);
   };
 
   if (error || !access) return <ScreenStatus error={error} />;
   const outside = (leaving: boolean) => (
     <AccessScreen onSignedIn={recheck} carriesProgress={access.carriesProgress} leaving={leaving}
-      onGuest={guestAccess ? enterAsGuest : undefined} />
+      onGuest={access.guest ? enterAsGuest : undefined} />
   );
   return (
     <DiveIn open={access.open} outside={outside}>

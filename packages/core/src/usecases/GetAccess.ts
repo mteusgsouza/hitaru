@@ -14,6 +14,8 @@ export interface GetAccessDeps {
 export interface Access {
   /** false = mostrar as telas de entrar e criar conta antes do app. */
   open: boolean;
+  /** Dá para seguir sem conta? Depois que uma conta entrou neste aparelho, não: os dados aqui são dela. */
+  guest: boolean;
   /** O aparelho tem progresso feito sem conta, que vai junto quando a pessoa entrar. */
   carriesProgress: boolean;
 }
@@ -31,7 +33,8 @@ export class GetAccess {
     const { accountId } = await syncStore.state();
     // Sem servidor não há conta para pedir.
     const signedIn = !cloud || (await cloud.auth.hasSession());
-    return { open: signedIn || (guestAccess && known), carriesProgress: known && accountId === null };
+    const guest = guestAccess && accountId === null;
+    return { open: signedIn || (guest && known), guest, carriesProgress: known && accountId === null };
   }
 }
 
