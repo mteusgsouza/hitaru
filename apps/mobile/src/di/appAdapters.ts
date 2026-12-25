@@ -11,7 +11,6 @@ import { createAnkiClient } from './ankiClient';
 import { createCloud } from './cloud';
 import type { Adapters } from './adapters';
 import { fileExchange } from './fileExchange';
-import { guestAccess } from './guestAccess';
 import { createReminderScheduler } from './reminders';
 import { reportPrinter } from './reportPrinter';
 import { seedCatalog } from './seed/catalog';
@@ -35,7 +34,8 @@ async function build(): Promise<Adapters> {
     files: fileExchange,
     printer: reportPrinter,
     cloud,
-    guestAccess: guestAccess(),
+    // Só para testar no desenvolvimento local: o app, o desktop e o site pedem conta.
+    guestAccess: __DEV__,
     scheduler: await FsrsScheduler.create(),
     ids: { next: randomUUID },
   };

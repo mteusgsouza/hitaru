@@ -25,23 +25,24 @@ O cadastro termina com um código de 6 dígitos digitado no próprio Hitaru. Dec
 - Toda conta em uso tem e-mail confirmado, como o Supabase já exige hoje: não muda nada no banco, e um e-mail de outra
   pessoa não vira conta.
 
-## Decisão: conta obrigatória no app e no desktop
+## Decisão: conta obrigatória em tudo que é publicado
+
+O site aceitava uso sem conta, como versão de teste, até 24/12/2026, quando o usuário decidiu exigir conta nele também.
 
 | Onde | "Continuar sem conta" |
 |---|---|
-| App (Android/iOS) e desktop instalados | não existe |
-| Site (versão de teste) e desenvolvimento local | existe, nas telas 1 e 3 |
+| App (Android/iOS), desktop e site | não existe |
+| Desenvolvimento local | existe, nas telas 1 e 3 |
 
-- A regra fica num lugar só do `di/` (`guestAccess`) e vale a cada abertura, não só no primeiro uso.
+- A regra fica num lugar só do `di/` (`guestAccess`, em `appAdapters.ts`) e vale a cada abertura, não só no primeiro uso.
 - **Sem internet não tranca ninguém:** quem já entrou continua usando com a sessão guardada, mesmo vencida. Só o primeiro
   acesso exige conexão.
-- **Quem já usava o app sem conta** vê as telas de acesso na atualização, com o aviso de que o progresso do aparelho vai
-  junto. Nada é apagado.
+- **Quem já usava o app ou o site sem conta** vê as telas de acesso na atualização, com o aviso de que o progresso do
+  aparelho vai junto. Nada é apagado.
 - **Sair ou apagar a conta** leva às telas de acesso. O progresso continua no aparelho e vai para a próxima conta que entrar.
-- **"Continuar sem conta" só vale enquanto nenhuma conta entrou no aparelho**, também no site e no desenvolvimento. Depois
-  disso os dados são da conta: sair, ou a sessão cair, fecha o app até alguém entrar. Apagar a conta solta os dados, e onde
-  dá para usar sem conta a pessoa continua com eles.
-- Um app instalado sem as variáveis do Supabase não teria como entrar: a geração do build falha com uma mensagem clara.
+- **"Continuar sem conta" só vale enquanto nenhuma conta entrou no aparelho**, mesmo no desenvolvimento. Depois disso
+  os dados são da conta: sair, ou a sessão cair, fecha o app até alguém entrar. Apagar a conta solta os dados.
+- Um app ou site gerado sem as variáveis do Supabase não tem como entrar: no lugar das telas, mostra um aviso.
 
 ## Telas
 
@@ -57,11 +58,11 @@ Visual:
 - **Campos** com o rótulo dentro; o código, em seis casas (um campo só por baixo, para colar e preencher sozinho).
 - **Janela larga** (a partir de 900 px): a cena à esquerda e o formulário à direita.
 
-1. **Boas-vindas:** "Criar conta" (principal) e "Entrar" (secundário). Na web de teste, também "Continuar sem conta".
+1. **Boas-vindas:** "Criar conta" (principal) e "Entrar" (secundário). No desenvolvimento, também "Continuar sem conta".
 2. **Criar conta:** e-mail e senha, com botão de mostrar a senha e "mínimo de 8 caracteres" sempre visível. Google e Apple,
    quando ligados, ficam acima do e-mail. Link para Entrar.
 3. **Código do cadastro:** mostra o e-mail usado; "Confirmar e entrar". Reenviar com espera de 60 s. Voltar permite corrigir
-   o e-mail. Na web de teste, também "Continuar sem conta por enquanto".
+   o e-mail. No desenvolvimento, também "Continuar sem conta por enquanto".
 4. **Entrar:** e-mail e senha, com "Esqueci a senha" junto do campo. Link para Criar conta.
 5. **Recuperar senha:** primeiro o e-mail; depois o código e a senha nova, na mesma tela.
 6. **Conta** (quem já entrou): um cartão com o e-mail, a situação da sincronização e "Sair". "Apagar conta" fica fora do
@@ -86,8 +87,8 @@ progresso do onboarding, que passa a contar só nível e objetivos. `/account` s
 - **Senha:** depois do código, gravar de novo a senha digitada. Se alguém tiver começado antes um cadastro com o e-mail de
   outra pessoa, a senha dele não pode continuar valendo.
 - **Trocar a senha** pelo código encerra as sessões dos outros aparelhos.
-- **Exportar relatório** (PDF e CSV) passa a pedir conta, como publicar e denunciar já pedem. Só aparece para quem está sem
-  conta na web de teste. Num build de desenvolvimento sem servidor, exportar continua livre.
+- **Exportar relatório** (PDF e CSV) passa a pedir conta, como publicar e denunciar já pedem. Só aparece no
+  desenvolvimento, para quem está sem conta; sem servidor configurado, exportar continua livre.
 
 ## E-mails
 
@@ -122,7 +123,7 @@ No painel do Supabase, só o usuário tem acesso; o README dos modelos ganha o p
 ## Pronto quando
 
 - Um cadastro feito no app, na web e no desktop termina no mesmo lugar, já dentro da conta e com o progresso enviado.
-- No app e no desktop instalados não há como usar sem conta; na web de teste e no desenvolvimento, há.
+- No app, no desktop e no site não há como usar sem conta; no desenvolvimento local, há.
 - Quem já entrou abre o app sem internet, mesmo dias depois.
 - Código errado, vencido e reenviado, falta de internet, e-mail já cadastrado e app fechado no meio têm mensagem clara e
   saída.

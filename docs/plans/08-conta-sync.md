@@ -3,7 +3,7 @@
 Decidido com o usuário: Supabase, login por e-mail primeiro (Apple e Google depois) e a etapa
 original dividida em três: esta, 08b (catálogo) e 08c (notificações).
 
-- Cadastro/login por e-mail e uso sem conta com migração depois. Desde a etapa 16, sem conta só no site e no desenvolvimento.
+- Cadastro/login por e-mail e uso sem conta com migração depois. Desde a etapa 16, sem conta só no desenvolvimento local.
 - Sync de progresso entre aparelhos.
 
 ## Como funciona

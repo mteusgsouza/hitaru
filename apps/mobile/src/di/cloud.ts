@@ -11,7 +11,7 @@ export function socialProviders(enabled: string | undefined = process.env.EXPO_P
   return SOCIAL_PROVIDERS.filter((provider) => names.includes(provider));
 }
 
-/** null = build sem servidor configurado (veja `.env.example`): só com os decks que vêm no app e sem contas. Só serve onde `guestAccess` permite. */
+/** null = build sem servidor configurado (veja `.env.example`): só com os decks que vêm no app e sem contas. Só serve no desenvolvimento local. */
 export function createCloud(): SupabaseCloud | null {
   const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
