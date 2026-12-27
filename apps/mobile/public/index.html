@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>%WEB_TITLE%</title>
+    <script>
+      // Um arquivo do app sumiu do servidor porque saiu uma versão nova: recarregar traz a página que aponta para os certos.
+      // Fica aqui, e não no app, porque o arquivo que falta pode ser o próprio app.
+      window.addEventListener(
+        'error',
+        (event) => {
+          const { src } = event.target;
+          if (!src || !src.includes('/_expo/')) return;
+          const key = 'hitaru-reloaded-at';
+          // Se recarregar não resolveu, insistir viraria um laço.
+          if (Date.now() - Number(sessionStorage.getItem(key)) < 60000) return;
+          const reload = () => {
+            sessionStorage.setItem(key, String(Date.now()));
+            location.reload();
+          };
+          // A versão nova leva alguns segundos para chegar a todos os servidores.
+          setTimeout(() => {
+            // Sem internet, recarregar trocaria o app aberto por uma página de erro.
+            fetch('/', { method: 'HEAD', cache: 'no-store' }).then(reload, () => undefined);
+          }, 2000);
+        },
+        // Falhas ao baixar um arquivo só passam por aqui na fase de captura.
+        true,
+      );
+    </script>
+    <!-- Do modelo do Expo: a tela ocupa a altura toda e quem rola são as listas do app. -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>Ative o JavaScript do navegador para usar o Hitaru.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
