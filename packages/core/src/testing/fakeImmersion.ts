@@ -1,4 +1,6 @@
-import type { Dictionary, DictionaryMatch } from '../immersion/Dictionary';
+import {
+  newDictionaryEntry, type Dictionary, type DictionaryEntry, type DictionaryMatch, type OnlineDictionary,
+} from '../dictionary/Dictionary';
 import type { Correction, SentenceCorrector } from '../immersion/SentenceCorrector';
 
 const WORDS: Record<string, DictionaryMatch> = {
@@ -14,9 +16,33 @@ const WORDS: Record<string, DictionaryMatch> = {
   先生: { reading: 'せんせい', meaning: 'professor' },
 };
 
-/** Dicionário de poucas palavras, até existir o adaptador JMdict. */
+/** Dicionário de poucas palavras. */
 export class FakeDictionary implements Dictionary {
   lookup = async (text: string): Promise<DictionaryMatch | null> => WORDS[text] ?? null;
+
+  search = async (text: string): Promise<DictionaryEntry[]> =>
+    Object.entries(WORDS)
+      .filter(([expression, { reading, meaning }]) => text !== '' && [expression, reading, meaning].some((t) => t.includes(text)))
+      .map(([expression, match]) => newDictionaryEntry({ expression, ...match }));
+
+  /** As que começam com as mesmas três letras. */
+  similar = async (text: string): Promise<DictionaryEntry[]> =>
+    Object.entries(WORDS)
+      .filter(([, { meaning }]) => text.length > 2 && meaning.startsWith(text.slice(0, 3)))
+      .map(([expression, match]) => newDictionaryEntry({ expression, ...match }));
+}
+
+/** Responde o que o teste puser em `entries` e guarda o que foi buscado. */
+export class FakeOnlineDictionary implements OnlineDictionary {
+  entries: DictionaryEntry[] = [];
+  offline = false;
+  readonly searches: string[] = [];
+
+  search = async (text: string): Promise<DictionaryEntry[]> => {
+    this.searches.push(text);
+    if (this.offline) throw new Error('Sem conexão.');
+    return this.entries;
+  };
 }
 
 /** Só conhece dois ajustes previsíveis: "だでした" e a falta do ponto final. */

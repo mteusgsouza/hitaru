@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Note } from '../cards/Note';
 import type { DeckPackage } from '../catalog/CatalogGateway';
 import { anOfficialDeck, aNote } from '../testing/fixtures';
+import { BLANK, GAP_FIELDS } from '../exercises/grammarGap';
+import { RELATION_FIELDS, wordsToText } from '../exercises/relatedWords';
 import { makeTestContext, type TestContext } from '../testing/context';
 import type { DeckId } from '../shared/ids';
 import { AddCatalogDeck } from '../usecases/AddCatalogDeck';
@@ -12,7 +14,7 @@ import { GetDeckOverviews } from '../usecases/GetDeckOverviews';
 import { GetJlptDashboard } from '../usecases/GetJlptDashboard';
 import { StartMockExam } from '../usecases/StartMockExam';
 import { SubmitMockExam } from '../usecases/SubmitMockExam';
-import { BLANK, examScore, gradeExam } from './MockExam';
+import { examScore, gradeExam } from './MockExam';
 import { sectionReadiness, weakestSection } from './sections';
 import { estimateSkill } from '../profile/SkillEstimate';
 
@@ -77,8 +79,22 @@ describe('simulado', () => {
   it('não usa a mesma frase em gramática e leitura', async () => {
     const { questions } = await start();
     const grammar = questions.filter((q) => q.kind === 'fill-blank').map((q) => q.prompt.replace(BLANK, 'を'));
-    const reading = questions.filter((q) => q.section === 'reading').map((q) => q.prompt.replace('。', ''));
+    const reading = questions.filter((q) => q.section === 'reading').map((q) => q.prompt);
     expect(grammar.filter((g) => reading.includes(g))).toEqual([]);
+  });
+
+  it('pergunta um padrão de gramática na lacuna da frase dele, nunca solto', async () => {
+    const pattern = (i: number, extra: Record<string, string>): Note => ({
+      ...aNote(phrasesId, 300 + i), fields: { expression: `〜padrão ${i}`, reading: 'よみ', meaning: `sentido ${i}`, extra },
+    });
+    const example = { example: '日本に来たばかりです。', translation: 'Acabei de chegar ao Japão.' };
+    const gap = { [GAP_FIELDS.prompt]: `日本に来た${BLANK}です。`, [GAP_FIELDS.options]: 'ばかり/はず/ため/まま' };
+    ctx = makeTestContext([{ ...phrases, notes: [pattern(0, { ...example, ...gap }), pattern(1, example), pattern(2, gap)] }]);
+    const { questions } = await start();
+    expect(questions).toHaveLength(1);
+    expect(questions[0]).toMatchObject({ kind: 'fill-blank', prompt: '日本に来た＿＿です。', support: 'Acabei de chegar ao Japão.' });
+    expect(questions[0]!.options[questions[0]!.answer]).toBe('ばかり');
+    expect([...questions[0]!.options].sort()).toEqual(['ばかり', 'はず', 'ため', 'まま'].sort());
   });
 
   it('corrige por seção, com questão sem resposta contando como erro', async () => {
@@ -109,6 +125,29 @@ describe('simulado', () => {
     expect(heard.every((q) => q.kind === 'heard-meaning' && q.options.length === 4)).toBe(true);
     ctx.voice.available = false;
     expect((await start()).questions.some((q) => q.section === 'listening')).toBe(false);
+  });
+
+  it('os sinônimos têm lugar garantido, no fim da seção de vocabulário', async () => {
+    const words = (names: string) => wordsToText([...names].map((expression) => ({ expression, reading: 'よ', meaning: 'm' })));
+    const synonyms: DeckPackage = {
+      deck: anOfficialDeck({ id: 'sin' as DeckId, category: 'vocabulary' }),
+      notes: [...'甲乙丙丁戊'].map((expression, i): Note => ({
+        ...aNote('sin' as DeckId, 200 + i),
+        fields: {
+          expression, reading: `かな${i}`, meaning: `palavra ${i}`,
+          extra: { [RELATION_FIELDS.relation]: 'synonym', [RELATION_FIELDS.right]: words('東西'), [RELATION_FIELDS.wrong]: words('南北上下') },
+        },
+      })),
+      templates: ['relating'],
+    };
+    ctx = makeTestContext([kanji, synonyms]);
+    const language = (await start()).questions.filter((q) => q.section === 'language');
+    expect(language.map((q) => q.kind === 'synonym-of').indexOf(true)).toBe(language.length - 3);
+    for (const q of language.slice(-3)) {
+      expect(q.options.filter((o) => '東西'.includes(o))).toEqual([q.options[q.answer]]);
+      expect(new Set(q.options).size).toBe(4);
+    }
+    expect(new Set(language.map((q) => q.prompt)).size).toBe(language.length);
   });
 
   it('avisa quando o nível não tem questões', async () => {

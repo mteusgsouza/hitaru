@@ -1,3 +1,4 @@
+import { GAP_FIELDS } from '@hitaru/core';
 import type { SeedEntry } from './buildDeck';
 import calendar from './data/calendar.json';
 import counters from './data/counters.json';
@@ -50,6 +51,16 @@ const toEntries = (rows: string[][]): SeedEntry[] =>
     extra: example ? { example, translation } : {},
   }));
 
+/**
+ * As linhas têm mais duas colunas: a frase de exemplo com a lacuna e as alternativas, a certa primeiro. Só o simulado
+ * as usa, lendo direto daqui: mudá-las não pede outra `version` do deck.
+ */
+const toGrammar = (rows: string[][]): SeedEntry[] =>
+  toEntries(rows).map((entry, i) => {
+    const [prompt = '', options = ''] = rows[i]!.slice(5);
+    return { ...entry, extra: { ...entry.extra, [GAP_FIELDS.prompt]: prompt, [GAP_FIELDS.options]: options } };
+  });
+
 /** Cada linha: [forma, leitura, palavra de origem, significado, nome da forma, regra]. */
 const toForms = (rows: string[][]): SeedEntry[] =>
   rows.map(([expression = '', reading = '', base = '', meaning = '', form = '', rule = '']) => ({
@@ -68,8 +79,8 @@ export const CONTENT = {
   kanjiN4: toEntries(kanjiN4),
   vocabularyN5: toEntries(vocabularyN5),
   vocabularyN4: toEntries(vocabularyN4),
-  grammarN5: toEntries(grammarN5),
-  grammarN4: toEntries(grammarN4),
+  grammarN5: toGrammar(grammarN5),
+  grammarN4: toGrammar(grammarN4),
   anime: toEntries(anime),
   travel: toEntries(travel),
   work: toEntries(work),

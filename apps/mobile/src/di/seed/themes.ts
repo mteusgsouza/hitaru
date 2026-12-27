@@ -1,8 +1,8 @@
 import type { SeedDeck } from './buildDeck';
 import { CONTENT } from './content';
 
-const theme = (name: string, title: string, description: string, tags: string[], entries: SeedDeck['entries']): SeedDeck => ({
-  id: `official-theme-${name}`, title, description, category: 'vocabulary', tags: ['tema', 'temas', 'frases', ...tags], entries,
+const theme = (name: string, title: string, description: string, tags: string[], entries: SeedDeck['entries'], version = 1): SeedDeck => ({
+  id: `official-theme-${name}`, title, description, category: 'vocabulary', tags: ['tema', 'temas', 'frases', ...tags], version, entries,
 });
 
 /** Palavras de um assunto, cada uma numa frase original no estilo dele. */
@@ -10,8 +10,8 @@ export const THEMES: SeedDeck[] = [
   theme('anime', 'Japonês de anime e mangá', 'Falas informais e dramáticas', ['anime', 'mangá'], CONTENT.anime),
   theme('travel', 'Viajar ao Japão', 'Do aeroporto ao hotel, com frases prontas', ['viagem', 'turismo'], CONTENT.travel),
   theme('talk', 'Conversar no dia a dia', 'O que se diz entre amigos', ['conversa', 'amigos'], CONTENT.talk),
-  theme('work', 'Japonês no trabalho', 'Reuniões, prazos e e-mails', ['trabalho', 'negócios'], CONTENT.work),
-  theme('food', 'Comida e restaurante', 'Pedir, provar e cozinhar', ['comida', 'restaurante'], CONTENT.food),
+  theme('work', 'Japonês no trabalho', 'Reuniões, prazos e e-mails', ['trabalho', 'negócios'], CONTENT.work, 2),
+  theme('food', 'Comida e restaurante', 'Pedir, provar e cozinhar', ['comida', 'restaurante'], CONTENT.food, 2),
   theme('games', 'Japonês de jogos', 'Menus, batalhas e aventuras', ['jogos', 'games'], CONTENT.games),
   theme('music', 'Japonês de música', 'Shows, instrumentos e palavras de canção', ['música'], CONTENT.music),
   theme('sounds', 'Onomatopeias', 'ドキドキ, ふわふわ: palavras que soam como o que dizem', ['mangá', 'sons'], CONTENT.sounds),

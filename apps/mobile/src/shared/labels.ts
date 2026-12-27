@@ -7,6 +7,7 @@ export const MODE_LABELS: Record<CardTemplate, string> = {
   speaking: 'Falar',
   building: 'Montar',
   listening: 'Ouvir',
+  relating: 'Relacionar',
 };
 
 export const MODE_DESCRIPTIONS: Record<CardTemplate, string> = {
@@ -16,6 +17,7 @@ export const MODE_DESCRIPTIONS: Record<CardTemplate, string> = {
   speaking: 'Dizer a resposta em japonês',
   building: 'Formar a frase com peças',
   listening: 'Entender só de ouvido',
+  relating: 'Achar sinônimos, opostos e pares',
 };
 
 /** Aparece junto de toda contagem de cards dominados. */

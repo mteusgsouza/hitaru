@@ -16,6 +16,7 @@ export function Shortcuts({ canWrite }: { canWrite: boolean }) {
         <Shortcut icon="pencil" title="Escrever kanji" hint={canWrite ? 'Traço a traço' : 'Escolha um deck'} onPress={canWrite ? write : explore} />
         <Shortcut icon="immersion" title="Registrar imersão" hint="O que você viu hoje" onPress={() => router.push('/entry/form')} />
       </View>
+      <ListItem glyph="辞" title="Dicionário" meta="Busque em japonês ou em português" onPress={() => router.push('/dictionary')} />
       <ListItem glyph="試" title="JLPT" meta="Seu preparo, plano do dia e simulado" onPress={() => router.push('/jlpt')} />
     </>
   );

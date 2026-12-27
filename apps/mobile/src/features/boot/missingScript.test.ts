@@ -56,6 +56,6 @@ describe('arquivo do app que sumiu do servidor', () => {
   it('o servidor só manda a página inicial no lugar de telas, nunca de arquivos', () => {
     const isPage = (path: string) => vercel.rewrites.some(({ source }) => new RegExp(`^${source}$`).test(path));
     expect(['/', '/decks', '/deck/form'].every(isPage)).toBe(true);
-    expect(['/_expo/static/js/web/decks-1a2b.js', '/assets/fonte.ttf'].some(isPage)).toBe(false);
+    expect(['/_expo/static/js/web/decks-1a2b.js', '/assets/fonte.ttf', '/api/jisho'].some(isPage)).toBe(false);
   });
 });

@@ -28,7 +28,6 @@ export * from './immersion/settings';
 export * from './immersion/WeeklyChallenge';
 export type * from './immersion/CapturedPhrase';
 export type * from './immersion/repositories';
-export type * from './immersion/Dictionary';
 export type * from './immersion/SentenceCorrector';
 
 export * from './profile/Goal';
@@ -49,8 +48,13 @@ export type * from './exercises/SpeechRecognizer';
 export * from './exercises/SpeechSynthesizer';
 export * from './exercises/matchesAnswer';
 export * from './exercises/buildSentence';
+export * from './exercises/grammarGap';
+export * from './exercises/relatedWords';
 export * from './exercises/exerciseRating';
 export * from './exercises/studyModes';
+
+export * from './dictionary/Dictionary';
+export { BundledDictionary } from './dictionary/BundledDictionary';
 
 export * from './jlpt/sections';
 export * from './jlpt/MockExam';
@@ -80,6 +84,7 @@ export * from './usecases/GetDeckOverviews';
 export * from './usecases/GetStudySession';
 export * from './usecases/GetTodaySummary';
 export * from './usecases/SearchCatalog';
+export * from './usecases/SearchDictionary';
 export * from './usecases/SetNewCardScope';
 export { GetStudySettings, SetStudySettings } from './usecases/StudySettings';
 export * from './usecases/AddCatalogDeck';

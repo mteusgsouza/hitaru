@@ -41,7 +41,7 @@ const KANA = inCategory('kana', [
 const KANJI = inCategory('kanji', [
   {
     id: 'official-kanji-parts', title: 'Kanji por partes', description: 'Sol + lua = claro: de que pedaços cada um é feito',
-    tags: ['radicais', 'componentes'], entries: CONTENT.kanjiParts,
+    tags: ['radicais', 'componentes'], version: 2, entries: CONTENT.kanjiParts,
   },
   {
     id: 'official-kanji-lookalikes', title: 'Kanji parecidos', description: '土 ou 士? 持 ou 待? O que olhar para não trocar',
@@ -76,7 +76,7 @@ const WORDS = inCategory('vocabulary', [
   },
   {
     id: 'official-wasei', title: 'Katakana que engana', description: 'マンション não é mansão: palavras que mudaram de sentido',
-    tags: ['katakana', 'falsos amigos', 'frases'], entries: CONTENT.wasei,
+    tags: ['katakana', 'falsos amigos', 'frases'], version: 2, entries: CONTENT.wasei,
   },
   {
     id: 'official-portuguese', title: 'Palavras que vieram do português', description: 'De pão a パン: a herança dos navegadores',

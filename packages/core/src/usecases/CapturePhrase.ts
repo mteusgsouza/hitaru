@@ -1,5 +1,5 @@
+import type { Dictionary } from '../dictionary/Dictionary';
 import type { CapturedPhrase } from '../immersion/CapturedPhrase';
-import type { Dictionary } from '../immersion/Dictionary';
 import type { PhraseRepository } from '../immersion/repositories';
 import type { Clock } from '../shared/clock';
 import { DomainError, NotFoundError } from '../shared/errors';

@@ -16,8 +16,9 @@ const TEXTS = {
 };
 
 export default function NoteFormScreen() {
-  const { deckId, noteId, expression } = useLocalSearchParams<{ deckId: string; noteId?: string; expression?: string }>();
-  const form = useNoteForm({ deckId: deckId as DeckId, noteId: noteId as NoteId | undefined, expression });
+  const { deckId, noteId, ...typed } =
+    useLocalSearchParams<{ deckId: string; noteId?: string; expression?: string; reading?: string; meaning?: string }>();
+  const form = useNoteForm({ ...typed, deckId: deckId as DeckId, noteId: noteId as NoteId | undefined });
   const { deck, draft, added, busy } = form;
   const texts = noteId ? TEXTS.edit : TEXTS.create;
 

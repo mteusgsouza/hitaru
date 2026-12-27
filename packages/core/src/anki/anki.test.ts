@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Card } from '../cards/Card';
+import { RELATION_FIELDS, wordsToText } from '../exercises/relatedWords';
 import { newSrsState } from '../review/SrsState';
 import type { CardId, DeckId, NoteId } from '../shared/ids';
 import { ANKI_NOW, anAnkiCard, anAnkiReview, vocabType } from '../testing';
 import { ankiDay, dateOfAnkiDay } from './days';
 import { guessMapping } from './fieldMapping';
-import { hitaruNoteType, isHitaruNoteType, ordOfMode } from './hitaruNoteType';
+import { fieldsFromHitaru, hitaruFields, hitaruNoteType, isHitaruNoteType, ordOfMode } from './hitaruNoteType';
 import { logsFromAnki, reviewsFromLogs, unknownReviews } from './reviews';
 import { ankiFromSrs, memoryFromSm2, srsFromAnki } from './schedule';
 import { modesOfTemplates } from './templateModes';
@@ -52,7 +53,23 @@ describe('modelos de card → modos', () => {
     const twice = { ...vocabType, templates: [vocabType.templates[0]!, vocabType.templates[0]!] };
     expect(modesOfTemplates(twice, mapping)).toEqual(['recognition', null]);
     expect(modesOfTemplates({ ...vocabType, cloze: true }, mapping)).toEqual(['recognition']);
-    expect(modesOfTemplates(hitaruNoteType, mapping)).toEqual(['recognition', 'recall', 'writing', 'speaking', 'building', 'listening']);
+    expect(modesOfTemplates(hitaruNoteType, mapping)).toEqual(['recognition', 'recall', 'writing', 'speaking', 'building', 'listening', 'relating']);
+  });
+
+  it('as palavras relacionadas vão e voltam, também num tipo de nota de antes do modo', () => {
+    const word = { expression: '早い', reading: 'はやい', meaning: 'cedo; rápido' };
+    const other = { expression: '赤い', reading: 'あかい', meaning: 'vermelho' };
+    const extra = {
+      [RELATION_FIELDS.relation]: 'synonym', [RELATION_FIELDS.right]: wordsToText([word, other]),
+      [RELATION_FIELDS.wrong]: wordsToText([other, word]), [RELATION_FIELDS.tip]: 'dica',
+    };
+    const fields = { expression: '速い', reading: 'はやい', meaning: 'rápido', extra };
+    const older = { ...hitaruNoteType, fields: hitaruNoteType.fields.filter((f) => !/^(use_relating|relat|related|unrelated)/.test(f)) };
+    expect(older.fields.length).toBeLessThan(hitaruNoteType.fields.length);
+    for (const type of [hitaruNoteType, older]) {
+      expect(fieldsFromHitaru(type, hitaruFields(fields, ['relating'], type))).toEqual(fields);
+      expect(isHitaruNoteType(type)).toBe(true);
+    }
   });
 
   it('um arquivo exportado antes do modo Ouvir continua sendo do Hitaru', () => {

@@ -1,7 +1,7 @@
 import { createAnkiCodec } from '@hitaru/anki-io';
 import { openExpoSqlite } from '@hitaru/anki-io/expo';
-import { BundledCatalog, LayeredCatalog } from '@hitaru/core';
-import { FakeDictionary, FakeSentenceCorrector } from '@hitaru/core/testing';
+import { BundledCatalog, BundledDictionary, LayeredCatalog } from '@hitaru/core';
+import { FakeSentenceCorrector } from '@hitaru/core/testing';
 import { createSqliteRepositories } from '@hitaru/db';
 import { openExpoDatabase } from '@hitaru/db/expo';
 import { bundledHandwriting } from '@hitaru/handwriting';
@@ -11,20 +11,23 @@ import { createAnkiClient } from './ankiClient';
 import { createCloud } from './cloud';
 import type { Adapters } from './adapters';
 import { fileExchange } from './fileExchange';
+import { createOnlineDictionary } from './onlineDictionary';
 import { createReminderScheduler } from './reminders';
 import { reportPrinter } from './reportPrinter';
-import { seedCatalog } from './seed/catalog';
+import { dictionaryWords, seedCatalog } from './seed/catalog';
 import { createSpeechRecognizer } from './speechRecognizer';
 import { createSpeechSynthesizer } from './speechSynthesizer';
 
 async function build(): Promise<Adapters> {
   const cloud = createCloud();
+  const official = seedCatalog();
   return {
     ...(await createSqliteRepositories(await openExpoDatabase())),
-    // Provisórios, em memória: dicionário (JMdict) e correção de frases (IA).
-    dictionary: new FakeDictionary(),
+    dictionary: new BundledDictionary(() => official, dictionaryWords),
+    onlineDictionary: createOnlineDictionary(),
+    // Provisória, em memória: a correção de frases (IA).
     corrector: new FakeSentenceCorrector(),
-    catalog: new LayeredCatalog(new BundledCatalog(seedCatalog()), cloud?.catalog ?? null),
+    catalog: new LayeredCatalog(new BundledCatalog(official), cloud?.catalog ?? null),
     reminders: createReminderScheduler(),
     handwriting: bundledHandwriting,
     speech: await createSpeechRecognizer(),

@@ -15,6 +15,17 @@ describe('TextField', () => {
     expect(onChangeText).toHaveBeenCalledWith('n5');
   });
 
+  it('o foco marca a caixa inteira e ainda avisa quem usa o campo', async () => {
+    const [onFocus, onBlur] = [jest.fn(), jest.fn()];
+    await renderWithTheme(<TextField label="Buscar" onFocus={onFocus} onBlur={onBlur} />);
+    const box = () => screen.getByLabelText('Buscar').parent!.parent!;
+    await fireEvent(screen.getByLabelText('Buscar'), 'focus');
+    expect(box()).toHaveStyle({ outlineWidth: 1 });
+    await fireEvent(screen.getByLabelText('Buscar'), 'blur');
+    expect(box()).not.toHaveStyle({ outlineWidth: 1 });
+    expect([onFocus, onBlur].map((fn) => fn.mock.calls.length)).toEqual([1, 1]);
+  });
+
   it('mostra e esconde a senha', async () => {
     await renderWithTheme(<TextField label="Senha" labelInside secureTextEntry />);
     expect(screen.getByLabelText('Senha').props.secureTextEntry).toBe(true);

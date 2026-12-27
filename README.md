@@ -44,8 +44,10 @@ assistir, ler ou ouvir  →  registrar no diário  →  guardar frases  →  vir
 | Falar | Dizer a resposta em japonês |
 | Ouvir | Entender só de ouvido |
 | Montar | Formar a frase com peças |
+| Relacionar | Achar sinônimos, opostos e palavras que andam juntas |
 
 - Preparação para o JLPT: prontidão por seção, plano do dia e simulado N5 e N4
+- Dicionário com busca em japonês, letras latinas ou português, completado pelo Jisho
 - Agenda de treinos com lembretes no celular
 - Perfil com nível estimado, evolução e objetivos
 
@@ -53,6 +55,7 @@ assistir, ler ou ouvir  →  registrar no diário  →  guardar frases  →  vir
 
 - **Oficiais, em português:** hiragana e katakana, vocabulário, kanji e gramática N5 e N4, e frases do dia a dia
 - **Variações:** kana fora de ordem e parecidos, kanji por partes, contadores, conjugações, keigo, provérbios e mais
+- **Para ampliar o vocabulário:** sinônimos, antônimos e palavras que andam juntas
 - **Por tema:** 18 assuntos, como anime e mangá, viagem, trabalho, comida, onomatopeias, placas e lendas
 - **Seus:** crie do zero ou faça a sua versão de um deck pronto
 - **Da comunidade:** publique, encontre e receba atualizações sem perder o progresso
@@ -94,6 +97,7 @@ packages/
   db/            SQLite local e migrações
   cloud/         Conta, sincronização e catálogo
   anki-io/       Leitura e escrita de .apkg
+  jisho/         Busca no dicionário online
   handwriting/   Traços e correção da escrita
   ui/            Design system: paleta, tokens, temas e componentes
 supabase/        SQL do servidor
@@ -130,14 +134,15 @@ pnpm lint
 ## Roadmap
 
 - [x] Diário de imersão, metas e desafios
-- [x] Seis modos de estudo e preparação para o JLPT
+- [x] Sete modos de estudo e preparação para o JLPT
 - [x] Decks oficiais N5 e N4 e decks por tema
 - [x] Criação de decks e catálogo da comunidade
 - [x] Integração com o Anki
 - [x] Conta e sincronização
 - [x] Versão desktop
+- [x] Dicionário integrado
 - [ ] Entrar com Google e Apple
-- [ ] Dicionário integrado e correção de frases do diário
+- [ ] Correção de frases do diário
 - [ ] Frases de exemplo em todo o vocabulário N5 e N4
 - [ ] Imagens e áudios nos decks importados do Anki
 - [ ] Atualização automática no desktop

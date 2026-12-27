@@ -7,20 +7,18 @@ export const EXAM_SECTIONS = ['language', 'grammar', 'reading', 'listening'] as 
 export type ExamSection = (typeof EXAM_SECTIONS)[number];
 
 /** O que a questão pede; o texto da pergunta fica por conta da tela. */
-export type QuestionKind = 'reading-of' | 'meaning-of' | 'fill-blank' | 'translation-of' | 'heard-meaning';
+export type QuestionKind = 'reading-of' | 'meaning-of' | 'synonym-of' | 'fill-blank' | 'translation-of' | 'heard-meaning';
 
 export interface ExamQuestion {
   section: ExamSection;
   kind: QuestionKind;
-  /** Texto em japonês; em 'fill-blank' a lacuna é `BLANK`. Em 'heard-meaning' é para tocar, não mostrar. */
+  /** Texto em japonês; em 'fill-blank' a lacuna é `BLANK` (`grammarGap.ts`). Em 'heard-meaning' é para tocar, não mostrar. */
   prompt: string;
   /** Tradução de apoio, quando a frase sozinha seria ambígua. */
   support: string | null;
   options: string[];
   answer: number;
 }
-
-export const BLANK = '＿＿';
 
 export interface MockExam {
   level: JlptLevel;

@@ -10,6 +10,16 @@ const CREDITS = [
     url: 'https://www.tanos.co.uk/jlpt/',
   },
   {
+    title: 'Dicionário em inglês',
+    text: 'JMdict, do Electronic Dictionary Research and Development Group (EDRDG), Creative Commons BY-SA 4.0.',
+    url: 'https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project',
+  },
+  {
+    title: 'Busca do dicionário',
+    text: 'Jisho.org, de Kim Ahlström, Miwa Ahlström e Andrew Plummer.',
+    url: 'https://jisho.org/about',
+  },
+  {
     title: 'Traços dos caracteres',
     text: 'KanjiVG, de Ulrich Apel, Creative Commons BY-SA 3.0.',
     url: 'https://kanjivg.tagaini.net',

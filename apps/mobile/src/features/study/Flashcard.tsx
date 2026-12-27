@@ -31,7 +31,7 @@ export function Flashcard({ item, revealed, onReveal }: FlashcardProps) {
 }
 
 /** Um ou poucos caracteres ficam grandes; palavras e padrões longos encolhem para caber. */
-function Expression({ text }: { text: string }) {
+export function Expression({ text }: { text: string }) {
   const styles = useStyles();
   const { length } = [...text];
   return (

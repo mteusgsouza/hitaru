@@ -10,6 +10,7 @@ export const SECTION_LABELS: Record<JlptSection, { jp: string; pt: string }> = {
 export const QUESTION_LABELS: Record<QuestionKind, string> = {
   'reading-of': 'Como se lê?',
   'meaning-of': 'O que significa?',
+  'synonym-of': 'Qual palavra tem o mesmo sentido?',
   'fill-blank': 'O que completa a frase?',
   'translation-of': 'Qual é o sentido da frase?',
   'heard-meaning': 'O que foi dito?',

@@ -1,6 +1,6 @@
 import { makeStyles } from '@hitaru/ui';
 import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Platform, ScrollView, View, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 export interface ScreenProps {
@@ -15,12 +15,18 @@ export interface ScreenProps {
   wide?: boolean;
 }
 
+/**
+ * No navegador, o lugar da barra de rolagem fica sempre guardado, dos dois lados: senão a tela inteira andaria para o
+ * lado quando o conteúdo passasse a rolar. Onde a barra flutua sobre a página (celular), não muda nada.
+ */
+const SCROLLBAR = Platform.OS === 'web' ? ({ scrollbarGutter: 'stable both-edges' } as ViewStyle) : null;
+
 /** Moldura das telas: área segura, rolagem e largura de leitura na web. */
 export function Screen({ children, footer, edges = ['top'], scrollEnabled = true, wide = false }: ScreenProps) {
   const styles = useStyles();
   return (
     <SafeAreaView edges={edges} style={styles.root}>
-      <ScrollView scrollEnabled={scrollEnabled} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <ScrollView style={SCROLLBAR} scrollEnabled={scrollEnabled} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={[styles.column, wide && styles.wide]}>{children}</View>
       </ScrollView>
       {footer ? (

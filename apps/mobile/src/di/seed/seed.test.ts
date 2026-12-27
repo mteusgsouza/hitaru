@@ -1,8 +1,8 @@
-import { sentenceOf, StartMockExam } from '@hitaru/core';
+import { BLANK, BundledDictionary, gapOf, relationOf, sentenceOf, StartMockExam } from '@hitaru/core';
 import { FakeCatalog, FakeVoice } from '@hitaru/core/testing';
 import { bundledHandwriting } from '@hitaru/handwriting';
 import { spread } from './buildDeck';
-import { seedCatalog } from './catalog';
+import { dictionaryWords, seedCatalog } from './catalog';
 
 const catalog = seedCatalog();
 const deck = (id: string) => catalog.find((p) => p.deck.id === id)!;
@@ -72,9 +72,68 @@ describe('decks oficiais', () => {
     }
   });
 
+  it('cada palavra a relacionar tem três erradas, e nenhuma alternativa se repete', () => {
+    const relating = catalog.filter((p) => p.templates.includes('relating'));
+    expect(relating).toHaveLength(5);
+    for (const { fields } of relating.flatMap((p) => p.notes)) {
+      const { right, wrong, prompt } = relationOf(fields)!;
+      const words = [...right, ...wrong].map((w) => w.expression);
+      expect(wrong).toHaveLength(3);
+      expect(new Set([...words, fields.expression]).size).toBe(words.length + 1);
+      for (const word of [...right, ...wrong]) expect(word.reading && word.meaning).toBeTruthy();
+      // A frase com a lacuna e a resposta certa formam a expressão da nota.
+      if (prompt) expect(prompt.replace('＿＿', right[0]!.expression)).toBe(fields.expression);
+    }
+  });
+
+  it('sinônimo de uma palavra não aparece como o contrário dela', () => {
+    const pairs = (id: string) =>
+      deck(id).notes.flatMap(({ fields }) => relationOf(fields)!.right.map((w) => [fields.expression, w.expression].sort().join('/')));
+    const antonyms = new Set([...pairs('official-antonyms-n5'), ...pairs('official-antonyms-n4')]);
+    expect([...pairs('official-synonyms-n5'), ...pairs('official-synonyms-n4')].filter((pair) => antonyms.has(pair))).toEqual([]);
+  });
+
+  it('o dicionário do app acha as palavras dos decks, com sinônimos e opostos', async () => {
+    const dictionary = new BundledDictionary(() => catalog, dictionaryWords);
+    const first = async (text: string) => (await dictionary.search(text))[0];
+    expect(await first('comer')).toMatchObject({ expression: '食べる', level: 'N5' });
+    expect(await first('taberu')).toMatchObject({ expression: '食べる' });
+    expect(await first('簡単')).toMatchObject({ synonyms: ['易しい'], antonyms: expect.arrayContaining(['難しい', '複雑']) });
+    expect(await first('viajar')).toMatchObject({ expression: '旅行する' });
+    expect(await first('cerveja')).toMatchObject({ expression: 'ビール' });
+    expect(await first('desligar')).toMatchObject({ expression: '消す', meaning: 'apagar, desligar' });
+    expect(await first('comprei')).toMatchObject({ expression: '買う' });
+    expect(await first('viagens')).toMatchObject({ expression: '旅行' });
+    expect((await dictionary.similar('viajante')).map((e) => e.expression)).toContain('旅行する');
+    expect(await dictionary.lookup('友達')).toEqual({ reading: 'ともだち', meaning: 'amigo' });
+  });
+
+  it('as palavras extras do dicionário estão completas e acrescentam algo aos decks', async () => {
+    expect(new Set(dictionaryWords.map((w) => `${w.expression}/${w.reading}`)).size).toBe(dictionaryWords.length);
+    const decks = new BundledDictionary(() => catalog);
+    for (const { expression, reading, meaning } of dictionaryWords) {
+      expect(reading).toMatch(/^[ぁ-ゖァ-ヶー]+$/);
+      expect(meaning && meaning === meaning.trim()).toBeTruthy();
+      const known = (await decks.search(expression)).find((e) => e.expression === expression && e.reading === reading);
+      expect(known?.meaning).not.toBe(meaning);
+    }
+  });
+
+  it('cada padrão de gramática tem uma lacuna que a resposta certa completa', () => {
+    const notes = ['official-grammar-n5', 'official-grammar-n4'].flatMap((id) => deck(id).notes);
+    expect(notes).toHaveLength(64);
+    for (const { fields } of notes) {
+      const { prompt, right, wrong } = gapOf(fields)!;
+      expect(prompt.replace(BLANK, right)).toBe(fields.extra.example);
+      expect(new Set([right, ...wrong]).size).toBe(4);
+    }
+  });
+
   it.each(['N5', 'N4'] as const)('o simulado %s tem as quatro seções', async (level) => {
     const exam = await new StartMockExam({ catalog: new FakeCatalog(catalog), voice: new FakeVoice() }).execute(level);
     expect(new Set(exam.questions.map((q) => q.section)).size).toBe(4);
     expect(exam.questions).toHaveLength(30);
+    expect(exam.questions.filter((q) => q.kind === 'synonym-of')).toHaveLength(3);
+    expect(exam.questions.filter((q) => q.section === 'grammar').every((q) => q.kind === 'fill-blank' && q.support)).toBe(true);
   });
 });

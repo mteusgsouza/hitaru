@@ -5,7 +5,10 @@ Objetivo: o app responder ao toque e deixar claro de onde cada tela vem, sem atr
 ## Regras
 
 - **Frequência decide**: o que se repete a cada card dura até 160 ms; troca de tela, 220 ms; comemoração (rara), 300 ms.
-- Só `transform` e `opacity`. Exceção: a marca do `SegmentedControl` (absoluta e sem filhos) também muda de largura.
+- Só `transform` e `opacity`. Exceções: a marca do `SegmentedControl` (absoluta e sem filhos) também muda de largura, e o
+  `Expandable`, de altura.
+- Antes de animar, tire o que pula: aviso que chega depois entra embaixo do conteúdo, e o `Screen` guarda na web o lugar da
+  barra de rolagem.
 - Com "reduzir movimento" ligado no sistema, nada se desloca: fica só o esmaecer.
 - Números e curvas ficam em `packages/ui/src/motion/motions.ts`; telas não definem duração própria.
 
@@ -14,6 +17,7 @@ Objetivo: o app responder ao toque e deixar claro de onde cada tela vem, sem atr
 - `Reveal`: `View` que entra com um movimento (`fade`, `rise`, `pop`, `celebrate`, `forward`, `back`, `sheet`, `dive`).
 - `Cascade`: itens de uma lista que sobem um depois do outro (30 ms entre eles, até o nono). Só os que acabaram de chegar se
   mexem; trocar a `key` faz a lista inteira entrar de novo, como nos filtros do Explorar.
+- `Expandable`: conteúdo que abre e fecha no lugar; o que vem abaixo desliza junto, também se ele crescer depois de aberto.
 - `StepTransition`: passos de um fluxo na mesma tela (acesso, onboarding); avançar vem da direita, voltar vem da esquerda.
 - `PressableScale`: botões encolhem 3% ao toque. Só a face encolhe, para o clique na beirada não se perder na web.
 - `dimOnPress`: linhas e áreas largas só esmaecem.

@@ -1,6 +1,6 @@
 import type { DeckPackage } from '../catalog/CatalogGateway';
 import { FakeHandwriting, FakeSpeechRecognizer, FakeVoice } from './fakeExercises';
-import { FakeDictionary, FakeSentenceCorrector } from './fakeImmersion';
+import { FakeDictionary, FakeOnlineDictionary, FakeSentenceCorrector } from './fakeImmersion';
 import {
   FakeCatalog, FakeReminderScheduler, FakeReportPrinter, FakeScheduler, FixedClock, InMemoryReminderSettingsRepository,
   InMemoryStudySettingsRepository, SequentialIds,
@@ -48,6 +48,7 @@ export function makeTestContext(catalogPackages: DeckPackage[] = []) {
     exams: new InMemoryMockExamRepository(),
     studySettings: new InMemoryStudySettingsRepository(),
     dictionary: new FakeDictionary(),
+    onlineDictionary: new FakeOnlineDictionary(),
     corrector: new FakeSentenceCorrector(),
     handwriting: new FakeHandwriting(),
     speech: new FakeSpeechRecognizer(),

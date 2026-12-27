@@ -1,15 +1,19 @@
 import type { Note } from '../cards/Note';
 import type { DeckPackage } from '../catalog/CatalogGateway';
 import { sentenceOf } from '../exercises/buildSentence';
+import { BLANK, gapOf, type GrammarGap } from '../exercises/grammarGap';
+import { relationOf } from '../exercises/relatedWords';
 import { spokenText } from '../exercises/SpeechSynthesizer';
 import { shuffle } from '../shared/shuffle';
-import { BLANK, EXAM_SECTIONS, type ExamQuestion, type ExamSection } from './MockExam';
+import { EXAM_SECTIONS, type ExamQuestion, type ExamSection } from './MockExam';
+import { OPTIONS, alike, wrongOptions, type Choice } from './wrongOptions';
 
 type Random = () => number;
 
-const OPTIONS = 4;
 /** Questões por seção, no máximo. */
 const LIMITS: Record<ExamSection, number> = { language: 12, grammar: 6, reading: 6, listening: 6 };
+/** Lugares garantidos para os sinônimos (言い換え類義 na prova): são poucos perto do vocabulário todo. */
+const SYNONYMS = 3;
 
 /**
  * Partículas erradas para cada lacuna. Ficam de fora as que também caberiam na frase
@@ -25,43 +29,56 @@ const WRONG_PARTICLES: Record<string, string[]> = {
 };
 
 /** `source` é a frase ou palavra inteira: a mesma não aparece em duas questões. */
-type Draft = Omit<ExamQuestion, 'options' | 'answer'> & { source: string; right: string; wrong: string[] };
-
-/** Alternativas erradas tiradas das outras notas, sem repetir a certa nem entre si. */
-function wrongFrom(pool: string[], right: string, random: Random): string[] {
-  return shuffle([...new Set(pool)].filter((o) => o && o !== right), random).slice(0, OPTIONS - 1);
+interface Draft extends Omit<ExamQuestion, 'options' | 'answer'> {
+  source: string;
+  right: string;
+  /** Só é calculado para as questões sorteadas: comparar com o deck inteiro custa caro. */
+  wrong: () => string[];
 }
 
 function vocabularyDrafts(notes: Note[], random: Random): Draft[] {
-  const readings = notes.map((n) => n.fields.reading);
-  const meanings = notes.map((n) => n.fields.meaning);
-  return notes.map(({ fields: { expression, reading, meaning } }, i): Draft => {
+  const readings = notes.map(({ fields }): Choice => ({ source: fields.expression, option: fields.reading }));
+  const meanings = notes.map(({ fields }): Choice => ({ source: fields.expression, option: fields.meaning }));
+  return notes.map(({ fields: { expression } }, i): Draft => {
     const askReading = i % 2 === 0 && /\p{Script=Han}/u.test(expression);
-    const [kind, right, pool] = askReading
-      ? (['reading-of', reading, readings] as const)
-      : (['meaning-of', meaning, meanings] as const);
-    const wrong = wrongFrom(pool, right, random);
-    return { section: 'language', kind, source: expression, prompt: expression, support: null, right, wrong };
+    const pool = askReading ? readings : meanings;
+    return {
+      section: 'language', kind: askReading ? 'reading-of' : 'meaning-of', source: expression, prompt: expression, support: null,
+      right: pool[i]!.option, wrong: () => wrongOptions(pool, pool[i]!, random, askReading),
+    };
   });
 }
 
-function blankDraft(note: Note): Draft | null {
-  const segments = sentenceOf(note.fields)?.segments ?? [];
+/** Só com uma resposta certa entre as alternativas: as demais palavras da nota são de outro sentido. */
+function synonymDrafts(notes: Note[], random: Random): Draft[] {
+  return notes.flatMap(({ fields }): Draft[] => {
+    const exercise = relationOf(fields);
+    if (exercise?.relation !== 'synonym') return [];
+    const { expression } = fields;
+    const [right] = shuffle(exercise.right, random);
+    const wrong = () => shuffle(exercise.wrong, random).slice(0, OPTIONS - 1).map((w) => w.expression);
+    return [{ section: 'language', kind: 'synonym-of', source: expression, prompt: expression, support: null, right: right!.expression, wrong }];
+  });
+}
+
+/** A lacuna fica na primeira partícula da frase. */
+function particleGap({ fields }: Note): GrammarGap | null {
+  const segments = sentenceOf(fields)?.segments ?? [];
   const at = segments.findIndex((s) => s in WRONG_PARTICLES);
   if (at < 0) return null;
   const right = segments[at]!;
-  const prompt = segments.map((s, i) => (i === at ? BLANK : s)).join('');
-  const { expression: source, meaning: support } = note.fields;
-  return { section: 'grammar', kind: 'fill-blank', source, prompt, support, right, wrong: WRONG_PARTICLES[right]! };
+  // As peças não trazem a pontuação do fim.
+  const ending = fields.expression.slice(segments.join('').length);
+  return { prompt: segments.map((s, i) => (i === at ? BLANK : s)).join('') + ending, right, wrong: WRONG_PARTICLES[right]! };
 }
 
-function grammarDrafts(notes: Note[], random: Random): Draft[] {
-  const meanings = notes.filter((n) => !sentenceOf(n.fields)).map((n) => n.fields.meaning);
+/** Gramática é sempre perguntada dentro de uma frase, como na prova: um padrão solto pode ter mais de um sentido. */
+function grammarDrafts(notes: Note[]): Draft[] {
   return notes.flatMap((note): Draft[] => {
-    if (sentenceOf(note.fields)) return [blankDraft(note)].filter((d) => d !== null);
-    const { expression, meaning } = note.fields;
-    const wrong = wrongFrom(meanings, meaning, random);
-    return [{ section: 'grammar', kind: 'meaning-of', source: expression, prompt: expression, support: null, right: meaning, wrong }];
+    const gap = gapOf(note.fields) ?? particleGap(note);
+    const [source, support] = sentencePair(note) ?? [];
+    if (!gap || !source || !support) return [];
+    return [{ section: 'grammar', kind: 'fill-blank', source, prompt: gap.prompt, support, right: gap.right, wrong: () => gap.wrong }];
   });
 }
 
@@ -73,26 +90,27 @@ function sentencePair({ fields }: Note): [string, string] | null {
 }
 
 function readingDrafts(notes: Note[], random: Random): Draft[] {
-  const pairs = notes.map(sentencePair).filter((p) => p !== null);
-  const translations = pairs.map(([, translation]) => translation);
-  return pairs.map(([prompt, right]): Draft => {
-    const wrong = wrongFrom(translations, right, random);
-    return { section: 'reading', kind: 'translation-of', source: prompt, prompt, support: null, right, wrong };
-  });
+  const pool = notes.map(sentencePair).filter((p) => p !== null).map(([source, option]): Choice => ({ source, option }));
+  return pool.map((right): Draft => ({
+    section: 'reading', kind: 'translation-of', source: right.source, prompt: right.source, support: null,
+    right: right.option, wrong: () => wrongOptions(pool, right, random),
+  }));
 }
 
 /** Palavras e frases só ouvidas; as alternativas são do mesmo tipo, para o tamanho não entregar a certa. */
 function listeningDrafts(notes: Note[], random: Random): Draft[] {
-  const meanings = notes.map((n) => n.fields.meaning);
-  return notes.filter((n) => !/^[〜～]/.test(n.fields.expression)).map(({ fields }): Draft => {
-    const wrong = wrongFrom(meanings, fields.meaning, random);
-    const [source, prompt, right] = [fields.expression, spokenText(fields), fields.meaning];
-    return { section: 'listening', kind: 'heard-meaning', source, prompt, support: null, right, wrong };
-  });
+  const pool = notes.filter((n) => !/^[〜～]/.test(n.fields.expression))
+    .map(({ fields }) => ({ source: fields.expression, option: fields.meaning, sound: spokenText(fields) }));
+  return pool.map((right): Draft => ({
+    section: 'listening', kind: 'heard-meaning', source: right.source, prompt: right.sound, support: null,
+    right: right.option, wrong: () => wrongOptions(pool, right, random),
+  }));
 }
 
-function finish({ section, kind, prompt, support, right, wrong }: Draft, random: Random): ExamQuestion {
-  const options = shuffle([right, ...wrong], random);
+/** null quando faltam alternativas. */
+function finish({ section, kind, prompt, support, right, wrong }: Draft, random: Random): ExamQuestion | null {
+  const options = shuffle([right, ...wrong()], random);
+  if (options.length < OPTIONS) return null;
   return { section, kind, prompt, support, options, answer: options.indexOf(right) };
 }
 
@@ -100,21 +118,26 @@ function finish({ section, kind, prompt, support, right, wrong }: Draft, random:
 export function buildQuestions(packages: DeckPackage[], random: Random, audio: boolean): ExamQuestion[] {
   const drafts = packages.flatMap(({ deck, notes }) => {
     const language = deck.category === 'kanji' || deck.category === 'vocabulary';
-    const main = language ? vocabularyDrafts(notes, random) : deck.category === 'grammar' ? grammarDrafts(notes, random) : [];
+    const main = language ? [...vocabularyDrafts(notes, random), ...synonymDrafts(notes, random)] : deck.category === 'grammar' ? grammarDrafts(notes) : [];
     // Um kanji solto tem várias leituras: ouvir uma delas não diz qual é ele.
     const heard = audio && deck.category !== 'kanji' ? listeningDrafts(notes, random) : [];
     return [...main, ...readingDrafts(notes, random), ...heard];
   });
-  const complete = shuffle(drafts.filter((d) => d.wrong.length === OPTIONS - 1), random);
-  const used = new Set<string>();
+  const mixed = shuffle(drafts, random);
+  const isSynonym = ({ kind }: { kind: ExamQuestion['kind'] }) => kind === 'synonym-of';
+  const ordered = [...mixed.filter(isSynonym).slice(0, SYNONYMS), ...mixed.filter((d) => !isSynonym(d))];
+  const used: string[] = [];
   return EXAM_SECTIONS.flatMap((section) => {
-    const picked: Draft[] = [];
-    for (const draft of complete) {
+    const picked: ExamQuestion[] = [];
+    for (const draft of ordered) {
       if (picked.length === LIMITS[section]) break;
-      if (draft.section !== section || used.has(draft.source)) continue;
-      used.add(draft.source);
-      picked.push(draft);
+      if (draft.section !== section || used.some((source) => alike(source, draft.source))) continue;
+      const question = finish(draft, random);
+      if (!question) continue;
+      used.push(draft.source);
+      picked.push(question);
     }
-    return picked.map((draft) => finish(draft, random));
+    // Como na prova, os sinônimos fecham a seção.
+    return [...picked.filter((q) => !isSynonym(q)), ...picked.filter(isSynonym)];
   });
 }

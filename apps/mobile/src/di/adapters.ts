@@ -15,6 +15,7 @@ import type {
   SentenceCorrector,
   HandwritingLibrary,
   MockExamRepository,
+  OnlineDictionary,
   SpeechRecognizer,
   SpeechSynthesizer,
   GoalRepository,
@@ -51,6 +52,8 @@ export interface Adapters {
   speech: SpeechRecognizer;
   voice: SpeechSynthesizer;
   dictionary: Dictionary;
+  /** Dicionário completo, pela internet. */
+  onlineDictionary: OnlineDictionary;
   corrector: SentenceCorrector;
   catalog: CatalogGateway;
   reminders: ReminderScheduler;

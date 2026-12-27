@@ -1,16 +1,15 @@
 import { JLPT_LEVELS } from '@hitaru/core';
-import { Button, IconButton, ProgressBar, Text, makeStyles } from '@hitaru/ui';
+import { Button, Text, makeStyles } from '@hitaru/ui';
 import { useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
-import { goBack } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
+import { ExamHeader } from '@/features/exam/ExamHeader';
 import { ExamResult } from '@/features/exam/ExamResult';
 import { QuestionView } from '@/features/exam/QuestionView';
 import { useExamShortcuts } from '@/features/exam/useExamShortcuts';
 import { useMockExam } from '@/features/exam/useMockExam';
 import { ShortcutHint } from '@/features/shortcuts/ShortcutHint';
-import { formatClock } from '@/shared/format';
 
 export default function ExamScreen() {
   const params = useLocalSearchParams<{ level?: string }>();
@@ -47,15 +46,7 @@ export default function ExamScreen() {
         </>
       }
     >
-      <View style={styles.row}>
-        <IconButton icon="close" label="Sair do simulado" onPress={goBack} />
-        <View style={styles.grow}>
-          <ProgressBar label="Progresso do simulado" value={index / total} tone="link" />
-        </View>
-        <Text variant="label" color="textMuted">
-          {index + 1}/{total} · {formatClock(exam.remainingMs)}
-        </Text>
-      </View>
+      <ExamHeader index={index} total={total} remainingMs={exam.remainingMs} />
       {error ? <Text color="accent">{error}</Text> : null}
       <QuestionView question={question} selected={selected} onChoose={exam.choose} />
     </Screen>
