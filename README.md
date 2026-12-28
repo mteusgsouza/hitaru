@@ -47,7 +47,7 @@ assistir, ler ou ouvir  →  registrar no diário  →  guardar frases  →  vir
 | Relacionar | Achar sinônimos, opostos e palavras que andam juntas |
 
 - Preparação para o JLPT: prontidão por seção, plano do dia e simulado N5 e N4
-- Dicionário com busca em japonês, letras latinas ou português, completado pelo Jisho
+- Dicionário com busca em japonês, letras latinas ou português: mais de 22 mil palavras sem internet, completadas pelo Jisho
 - Agenda de treinos com lembretes no celular
 - Perfil com nível estimado, evolução e objetivos
 
@@ -98,6 +98,7 @@ packages/
   cloud/         Conta, sincronização e catálogo
   anki-io/       Leitura e escrita de .apkg
   jisho/         Busca no dicionário online
+  jmdict/        Dicionário offline em português, com dados do JMdict
   handwriting/   Traços e correção da escrita
   ui/            Design system: paleta, tokens, temas e componentes
 supabase/        SQL do servidor

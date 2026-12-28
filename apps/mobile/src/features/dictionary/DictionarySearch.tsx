@@ -36,7 +36,7 @@ export function DictionarySearch({ initial }: { initial?: string }) {
         </Section>
       ) : null}
       {entries.length > 0 ? <Progress searching={searching} offline={offline} /> : null}
-      {entries.some((e) => e.senses.length > 0) ? <Source /> : null}
+      {entries.length + similar.length > 0 ? <Source /> : null}
     </Screen>
   );
 }
@@ -92,7 +92,7 @@ function Source() {
   return (
     <Reveal>
       <Text variant="caption" color="textMuted">
-        Sentidos em inglês: Jisho.org, com o dicionário JMdict (EDRDG), Creative Commons BY-SA 4.0.
+        Inclui palavras do dicionário JMdict (EDRDG), Creative Commons BY-SA 4.0. Busca na internet: Jisho.org.
       </Text>
       <TextLink title="Ver créditos" onPress={() => router.push('/credits')} />
     </Reveal>

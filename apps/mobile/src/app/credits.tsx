@@ -10,12 +10,12 @@ const CREDITS = [
     url: 'https://www.tanos.co.uk/jlpt/',
   },
   {
-    title: 'Dicionário em inglês',
-    text: 'JMdict, do Electronic Dictionary Research and Development Group (EDRDG), Creative Commons BY-SA 4.0.',
+    title: 'Dicionário',
+    text: 'JMdict, do Electronic Dictionary Research and Development Group (EDRDG), Creative Commons BY-SA 4.0. Seleção e tradução para o português do Hitaru, sob a mesma licença.',
     url: 'https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project',
   },
   {
-    title: 'Busca do dicionário',
+    title: 'Busca do dicionário na internet',
     text: 'Jisho.org, de Kim Ahlström, Miwa Ahlström e Andrew Plummer.',
     url: 'https://jisho.org/about',
   },

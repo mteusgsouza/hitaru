@@ -88,7 +88,7 @@ describe('BundledDictionary', () => {
 
   it('conhece palavras fora dos decks e soma sentidos às que estão neles', async () => {
     expect(await found('viajar')).toEqual(['旅行する']);
-    expect((await dictionary.search('veloz'))[0]).toMatchObject({ expression: '速い', meaning: 'rápido, veloz', level: 'N5' });
+    expect((await dictionary.search('veloz'))[0]).toMatchObject({ expression: '速い', meaning: 'rápido; veloz', level: 'N5' });
     expect((await dictionary.search('学校'))[0]).toMatchObject({ meaning: 'escola' });
   });
 

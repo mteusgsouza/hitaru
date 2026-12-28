@@ -36,3 +36,7 @@ Thumbs.db
 
 # local env files
 .env*.local
+
+# Atualização do JMdict: o que falta traduzir
+packages/jmdict/data/pending.txt
+packages/jmdict/data/translated.txt

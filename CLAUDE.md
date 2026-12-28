@@ -9,6 +9,7 @@ os cards e exercícios são o apoio. Mobile primeiro, também web e desktop. Fal
 - `packages/srs-fsrs` — adaptador FSRS-6 da porta `SrsScheduler`.
 - `packages/db` — SQLite local e migrações; `packages/cloud` — conta, sync e catálogo (Supabase), com o SQL do servidor em `supabase/migrations`.
 - `packages/jisho` — dicionário online (Jisho); no site e no desktop passa pela função `apps/mobile/api/jisho.ts`.
+- `packages/jmdict` — dicionário offline: palavras comuns do JMdict em português, carregadas só na primeira busca. Licença e atualização em `NOTICE.md`.
 - `packages/ui` — design system: `theme/` (palette → tokens → temas, `makeStyles`) e `components/`.
 - `apps/mobile` — Expo Router (`src/app/` = telas), composição em `src/di/container.ts`. Leia `apps/mobile/AGENTS.md` antes de mexer em Expo.
 - `apps/desktop` — Tauri: empacota o build web do Expo (`src-tauri/tauri.conf.json` tem os cabeçalhos que o SQLite exige).

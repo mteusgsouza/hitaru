@@ -1,0 +1,1 @@
+export { jmdictWords } from './jmdictWords';

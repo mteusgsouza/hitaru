@@ -1,6 +1,7 @@
 import { BLANK, BundledDictionary, gapOf, relationOf, sentenceOf, StartMockExam } from '@hitaru/core';
 import { FakeCatalog, FakeVoice } from '@hitaru/core/testing';
 import { bundledHandwriting } from '@hitaru/handwriting';
+import { words as jmdict } from '@hitaru/jmdict/data';
 import { spread } from './buildDeck';
 import { dictionaryWords, seedCatalog } from './catalog';
 
@@ -106,6 +107,17 @@ describe('decks oficiais', () => {
     expect(await first('viagens')).toMatchObject({ expression: '旅行' });
     expect((await dictionary.similar('viajante')).map((e) => e.expression)).toContain('旅行する');
     expect(await dictionary.lookup('友達')).toEqual({ reading: 'ともだち', meaning: 'amigo' });
+  });
+
+  it('com o JMdict, o que já se achava continua em primeiro', async () => {
+    const dictionary = new BundledDictionary(() => catalog, dictionaryWords, { load: async () => jmdict });
+    const first = async (text: string) => (await dictionary.search(text))[0]?.expression;
+    const known = {
+      viajar: '旅行する', comprei: '買う', fui: '行く', pães: 'パン', animais: '動物', cerveja: 'ビール', taberu: '食べる', 食べる: '食べる',
+    };
+    for (const [text, expression] of Object.entries(known)) expect([text, await first(text)]).toEqual([text, expression]);
+    expect(await dictionary.lookup('友達')).toEqual({ reading: 'ともだち', meaning: 'amigo' });
+    expect(await dictionary.lookup('離婚')).toEqual({ reading: 'りこん', meaning: expect.stringContaining('divórcio') });
   });
 
   it('as palavras extras do dicionário estão completas e acrescentam algo aos decks', async () => {

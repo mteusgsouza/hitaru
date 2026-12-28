@@ -21,6 +21,7 @@
     "@hitaru/db": "workspace:*",
     "@hitaru/handwriting": "workspace:*",
     "@hitaru/jisho": "workspace:*",
+    "@hitaru/jmdict": "workspace:*",
     "@hitaru/srs-fsrs": "workspace:*",
     "@hitaru/ui": "workspace:*",
     "@shopify/react-native-skia": "2.14.0",

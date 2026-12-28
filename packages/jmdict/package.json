@@ -1,0 +1,23 @@
+{
+  "name": "@hitaru/jmdict",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Palavras comuns do JMdict com significados em português (CC BY-SA 4.0, ver NOTICE.md): adaptador da porta WordSource.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./data": "./src/data.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "import": "node scripts/import-jmdict.mjs"
+  },
+  "dependencies": {
+    "@hitaru/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

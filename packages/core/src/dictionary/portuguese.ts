@@ -56,8 +56,11 @@ const regularVerbs = (text: string): string[] =>
       return stem === null || stem.length < MIN_STEM ? [] : [stemFor(stem, infinitive) + infinitive];
     }));
 
-const irregularVerbs = (text: string): string[] =>
-  Object.entries(IRREGULAR).filter(([, forms]) => forms.split(' ').includes(text)).map(([infinitive]) => infinitive);
+/** "fui" → ir: não é palpite, vem de uma lista. */
+export const irregularVerbsOf = (text: string): string[] => {
+  const plain = plainText(text);
+  return Object.entries(IRREGULAR).filter(([, forms]) => forms.split(' ').includes(plain)).map(([infinitive]) => infinitive);
+};
 
 const nouns = (text: string): string[] =>
   NOUN_ENDINGS.flatMap(([ending, base]) => {
@@ -72,5 +75,5 @@ const nouns = (text: string): string[] =>
 export function baseFormsOf(text: string): string[] {
   const plain = plainText(text);
   if (!/^[a-z]+$/.test(plain)) return [];
-  return [...new Set([...irregularVerbs(plain), ...nouns(plain), ...regularVerbs(plain)])];
+  return [...new Set([...irregularVerbsOf(plain), ...nouns(plain), ...regularVerbs(plain)])];
 }

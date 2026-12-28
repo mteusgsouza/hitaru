@@ -60,7 +60,7 @@ Aberto por um atalho em Hoje. Aceita japonês, letras latinas e português.
 
 ## Fora
 
-- Dicionário completo no aparelho, com sentidos em português. O caminho é o JMdict (EDRDG, CC BY-SA 4.0), e não copiar o
+- Dicionário completo no aparelho, com sentidos em português (as palavras comuns vieram na etapa 20). O caminho é o JMdict (EDRDG, CC BY-SA 4.0), e não copiar o
   Jisho, que usa os dados dele. A versão traduzida teria de ficar sob a mesma licença, separada do resto do conteúdo, e
   ser atualizada de tempos em tempos. Só as palavras comuns ocupam cerca de 1,4 MB comprimidas; tudo, cerca de 11,6 MB.
 - Criar cards de Relacionar pelo formulário: hoje eles vêm dos decks oficiais.

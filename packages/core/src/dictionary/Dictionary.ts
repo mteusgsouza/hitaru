@@ -32,6 +32,19 @@ export const newDictionaryEntry = (known: Partial<DictionaryEntry> & Pick<Dictio
   meaning: '', example: null, level: null, common: false, forms: [], senses: [], synonyms: [], antonyms: [], ...known,
 });
 
+/** Uma palavra que já vem no app, com o significado em português. */
+export interface KnownWord extends DictionaryMatch {
+  expression: string;
+  /** Outras grafias. */
+  forms?: readonly string[];
+  common?: boolean;
+}
+
+/** Muitas palavras num arquivo à parte, que só é lido na primeira busca. */
+export interface WordSource {
+  load(): Promise<readonly KnownWord[]>;
+}
+
 /** As palavras que vêm no app, em português: na hora e sem conexão. */
 export interface Dictionary {
   /** Só a palavra exata, para preencher um card. */

@@ -56,6 +56,9 @@ importers:
       '@hitaru/jisho':
         specifier: workspace:*
         version: link:../../packages/jisho
+      '@hitaru/jmdict':
+        specifier: workspace:*
+        version: link:../../packages/jmdict
       '@hitaru/srs-fsrs':
         specifier: workspace:*
         version: link:../../packages/srs-fsrs
@@ -267,6 +270,19 @@ importers:
         version: 5.1.2(@types/node@26.6.12)(jsdom@26.1.0)(vite@8.4.4(@types/node@26.6.12)(terser@5.51.4))
 
   packages/jisho:
+    dependencies:
+      '@hitaru/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.12)(jsdom@26.1.0)(vite@8.4.4(@types/node@26.6.12)(terser@5.51.4))
+
+  packages/jmdict:
     dependencies:
       '@hitaru/core':
         specifier: workspace:*
@@ -6815,9 +6831,7 @@ snapshots:
       metro-config: 0.88.2
     transitivePeerDependencies:
       - '@babel/core'
-      - bufferutil
       - supports-color
-      - utf-8-validate
 
   '@react-native/normalize-colors@0.74.89': {}
 

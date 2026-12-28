@@ -5,6 +5,7 @@ import { FakeSentenceCorrector } from '@hitaru/core/testing';
 import { createSqliteRepositories } from '@hitaru/db';
 import { openExpoDatabase } from '@hitaru/db/expo';
 import { bundledHandwriting } from '@hitaru/handwriting';
+import { jmdictWords } from '@hitaru/jmdict';
 import { FsrsScheduler } from '@hitaru/srs-fsrs';
 import { randomUUID } from 'expo-crypto';
 import { createAnkiClient } from './ankiClient';
@@ -23,7 +24,7 @@ async function build(): Promise<Adapters> {
   const official = seedCatalog();
   return {
     ...(await createSqliteRepositories(await openExpoDatabase())),
-    dictionary: new BundledDictionary(() => official, dictionaryWords),
+    dictionary: new BundledDictionary(() => official, dictionaryWords, jmdictWords),
     onlineDictionary: createOnlineDictionary(),
     // Provisória, em memória: a correção de frases (IA).
     corrector: new FakeSentenceCorrector(),

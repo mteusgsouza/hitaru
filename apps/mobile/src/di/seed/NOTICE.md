@@ -9,4 +9,7 @@ alguns itens retirados. Não são listas oficiais do JLPT, que não publica nenh
 
 O resto é original do Hitaru: decks por tema, gramática e todas as frases de exemplo.
 
+As palavras do JMdict, que completam a busca do dicionário, ficam à parte e têm outra licença:
+`packages/jmdict/NOTICE.md`.
+
 O crédito aparece no app em Perfil → Configurações → Créditos (`src/app/credits.tsx`).

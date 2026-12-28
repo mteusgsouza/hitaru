@@ -59,7 +59,8 @@ describe('dicionário', () => {
     await open(ctx, '魔法');
     expect(await screen.findByText(/Sem acesso ao dicionário completo/)).toBeTruthy();
     expect(screen.getByText('magia')).toBeTruthy();
-    expect(screen.queryByText(/JMdict/)).toBeNull();
+    // As palavras do app também vêm do JMdict: o crédito aparece com ou sem internet.
+    expect(screen.getByText(/JMdict \(EDRDG\)/)).toBeTruthy();
   });
 
   it('diz quando não acha nada, e uma palavra ligada vira a busca', async () => {
