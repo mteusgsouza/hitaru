@@ -45,12 +45,17 @@ const WEIGHT: Record<Comprehension, number> = { most: 1, some: 0.6, little: 0.3 
 const UNRATED_WEIGHT = WEIGHT.some;
 
 const READING: ImmersionKind[] = ['manga', 'book'];
-const LISTENING: ImmersionKind[] = ['anime', 'series', 'audio'];
+const LISTENING: ImmersionKind[] = ['anime', 'series', 'video', 'live', 'audio'];
+/** Quem participa do chat também lê, só que não o tempo todo: referência aproximada. */
+const CHAT_READING_SHARE = 0.25;
 
 /** Horas de imersão ponderadas pelo quanto a pessoa entendeu. */
 export function immersionHours(entries: ImmersionEntry[]) {
   const weighted = (e: ImmersionEntry) => e.minutes * (e.comprehension ? WEIGHT[e.comprehension] : UNRATED_WEIGHT);
-  const hours = (kinds: ImmersionKind[]) =>
-    entries.filter((e) => kinds.includes(e.kind)).reduce((sum, e) => sum + weighted(e), 0) / 60;
-  return { reading: hours(READING), listening: hours(LISTENING) };
+  const hours = (test: (e: ImmersionEntry) => boolean) =>
+    entries.filter(test).reduce((sum, e) => sum + weighted(e), 0) / 60;
+  return {
+    reading: hours((e) => READING.includes(e.kind)) + hours((e) => e.joinedChat) * CHAT_READING_SHARE,
+    listening: hours((e) => LISTENING.includes(e.kind)),
+  };
 }

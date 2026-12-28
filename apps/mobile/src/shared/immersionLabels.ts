@@ -2,11 +2,13 @@ import type { Comprehension, ImmersionEntry, ImmersionKind, LearnerLevel } from 
 import type { Tone } from '@hitaru/ui';
 import { WEEKDAY_SHORT } from './labels';
 
-export const KINDS: ImmersionKind[] = ['anime', 'series', 'manga', 'audio', 'book'];
+export const KINDS: ImmersionKind[] = ['anime', 'series', 'video', 'live', 'manga', 'audio', 'book'];
 
 export const KIND_LABELS: Record<ImmersionKind, string> = {
   anime: 'Anime',
   series: 'Série',
+  video: 'Vídeo',
+  live: 'Live',
   manga: 'Mangá',
   audio: 'Áudio',
   book: 'Livro',
@@ -15,6 +17,8 @@ export const KIND_LABELS: Record<ImmersionKind, string> = {
 export const KIND_GLYPHS: Record<ImmersionKind, { glyph: string; tone: Tone }> = {
   anime: { glyph: 'ア', tone: 'accent' },
   series: { glyph: 'ド', tone: 'primary' },
+  video: { glyph: '動', tone: 'primary' },
+  live: { glyph: '生', tone: 'accent' },
   manga: { glyph: '漫', tone: 'success' },
   audio: { glyph: '耳', tone: 'neutral' },
   book: { glyph: '本', tone: 'neutral' },
@@ -50,12 +54,13 @@ export function relativeDay(date: Date, now: Date): string {
   return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
 
-/** "Anime · ep. 3 · 24 min · hoje". */
+/** "Anime · ep. 3 · 24 min · hoje", "Live · com chat · 1h · ontem". */
 export function entryMeta(entry: ImmersionEntry, now: Date): string {
   const unit = entry.kind === 'manga' || entry.kind === 'book' ? 'cap.' : 'ep.';
   const parts = [
     KIND_LABELS[entry.kind],
     entry.episode === null ? null : `${unit} ${entry.episode}`,
+    entry.joinedChat ? 'com chat' : null,
     formatMinutes(entry.minutes),
     relativeDay(entry.consumedAt, now),
   ];

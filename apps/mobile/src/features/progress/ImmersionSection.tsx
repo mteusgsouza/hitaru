@@ -53,7 +53,7 @@ function Works({ works }: Pick<StudyReport['immersion'], 'works'>) {
   const styles = useStyles();
   return (
     <>
-      <ChartTitle>Obras com mais tempo</ChartTitle>
+      <ChartTitle>Títulos com mais tempo</ChartTitle>
       {works.map((work) => (
         <View key={`${work.kind}:${work.title}`} style={styles.work}>
           <KanjiTile {...KIND_GLYPHS[work.kind]} size={32} />

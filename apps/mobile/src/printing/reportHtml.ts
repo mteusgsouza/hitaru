@@ -56,7 +56,7 @@ function immersion({ immersion: data, unit }: StudyReport): Html {
     ...COMPREHENSION_OPTIONS.map((o) => String(c[o.value])),
   ]);
   return html`<div class="columns half"><div><h2>Tempo por tipo</h2>${kinds}<p class="muted">${plural(data.phrases, 'frase anotada', 'frases anotadas')}</p></div>
-<div><h2>Obras com mais tempo</h2>${works}</div></div>
+<div><h2>Títulos com mais tempo</h2>${works}</div></div>
 ${comprehension.length > 0 ? section(`Compreensão por ${UNIT_LABELS[unit]}, em registros`, table(['', ...COMPREHENSION_OPTIONS.map((o) => o.label)], comprehension)) : ''}`;
 }
 

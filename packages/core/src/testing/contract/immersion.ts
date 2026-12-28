@@ -12,6 +12,7 @@ const entry: ImmersionEntry = {
   episode: 3,
   minutes: 24,
   comprehension: 'some',
+  joinedChat: false,
   consumedAt: new Date(2026, 11, 19, 21, 0),
   createdAt: new Date(2026, 11, 20, 8, 0),
 };
@@ -37,7 +38,8 @@ function logContract(make: MakeRepositories): void {
   describe('diário de imersão', () => {
     it('salva e atualiza registros, inclusive campos vazios', async () => {
       const { immersion } = await make();
-      const other = { ...entry, id: 'e2' as ImmersionEntryId, episode: null, comprehension: null };
+      const id = 'e2' as ImmersionEntryId;
+      const other: ImmersionEntry = { ...entry, id, kind: 'live', episode: null, comprehension: null, joinedChat: true };
       await immersion.save(entry);
       await immersion.save(other);
       await immersion.save({ ...entry, minutes: 30 });

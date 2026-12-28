@@ -19,8 +19,8 @@ assistir, ler ou ouvir  →  registrar no diário  →  guardar frases  →  vir
 
 ## Conceitos
 
-- **Imersão primeiro.** O dia começa pelo que você assistiu, leu ou ouviu. Séries, animes, mangás, livros e áudios
-  contam para a meta da semana.
+- **Imersão primeiro.** O dia começa pelo que você assistiu, leu ou ouviu. Séries, animes, vídeos, lives,
+  mangás, livros e áudios contam para a meta da semana.
 - **Repetição espaçada.** Cada card volta perto da hora em que seria esquecido, com o algoritmo FSRS-6.
 - **Um modo por sessão.** Você escolhe o que treinar antes de começar, e cada habilidade tem seu próprio progresso.
 - **Funciona offline.** Tudo fica no aparelho. A conta sincroniza, e só o primeiro acesso precisa de internet.
@@ -30,7 +30,7 @@ assistir, ler ou ouvir  →  registrar no diário  →  guardar frases  →  vir
 
 ### Imersão
 
-- Diário com registro de sessões e das frases encontradas
+- Diário com registro de sessões, da participação no chat das lives e das frases encontradas
 - Deck criado a partir das próprias frases
 - Meta semanal de minutos, sequência de dias e desafios da semana
 

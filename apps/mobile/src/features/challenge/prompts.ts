@@ -12,6 +12,16 @@ const PROMPTS: Record<ImmersionKind | 'free', string[]> = {
     'Conte uma cena da série em {n} frases',
     'Descreva um lugar da série em {n} frases',
   ],
+  video: [
+    'Escreva {n} frases sobre o vídeo que você viu',
+    'Resuma o vídeo em {n} frases',
+    'Diga o que você achou do vídeo em {n} frases',
+  ],
+  live: [
+    'Escreva {n} frases que você mandaria no chat da live',
+    'Conte o que aconteceu na live em {n} frases',
+    'Descreva quem fazia a live em {n} frases',
+  ],
   manga: [
     'Escreva {n} frases sobre o mangá que você leu',
     'Conte o que aconteceu no capítulo em {n} frases',

@@ -1,4 +1,4 @@
-import type { Comprehension, ImmersionEntry, ImmersionKind } from '../immersion/ImmersionEntry';
+import { hasEpisodes, type Comprehension, type ImmersionEntry, type ImmersionKind } from '../immersion/ImmersionEntry';
 import type { ImmersionRepository } from '../immersion/repositories';
 import type { Clock } from '../shared/clock';
 import { DomainError, NotFoundError } from '../shared/errors';
@@ -12,6 +12,7 @@ export interface LogImmersionInput {
   episode?: number | null;
   minutes: number;
   comprehension?: Comprehension | null;
+  joinedChat?: boolean;
   /** Padrão: agora (ou a data atual do registro, ao editar). */
   consumedAt?: Date;
 }
@@ -28,17 +29,26 @@ function validate({ title, minutes, episode }: LogImmersionInput): void {
   }
 }
 
+/** Só o que existe naquele tipo: ao trocar de tipo, o que era do anterior não fica no registro. */
+const fitToKind = (input: LogImmersionInput): LogImmersionInput => ({
+  ...input,
+  episode: hasEpisodes(input.kind) ? input.episode : null,
+  joinedChat: input.kind === 'live' ? input.joinedChat : false,
+});
+
 /** Registra (ou edita) algo visto, ouvido ou lido em japonês. */
 export class LogImmersion {
   constructor(private readonly deps: { immersion: ImmersionRepository; ids: IdGenerator; clock: Clock }) {}
 
-  async execute(input: LogImmersionInput): Promise<ImmersionEntry> {
+  async execute(raw: LogImmersionInput): Promise<ImmersionEntry> {
+    const input = fitToKind(raw);
     validate(input);
     const base = input.id ? await this.find(input.id) : this.blank();
     // O que não veio (ou veio undefined) mantém o valor anterior.
     const { consumedAt = base.consumedAt, comprehension = base.comprehension, episode = null } = input;
-    const { kind, minutes } = input;
-    const entry = { ...base, kind, minutes, episode, comprehension, consumedAt, title: input.title.trim() };
+    const { kind, minutes, joinedChat = base.joinedChat } = input;
+    const title = input.title.trim();
+    const entry = { ...base, kind, minutes, episode, comprehension, joinedChat, consumedAt, title };
     await this.deps.immersion.save(entry);
     return entry;
   }
@@ -46,7 +56,7 @@ export class LogImmersion {
   private blank() {
     const now = this.deps.clock.now();
     const id = this.deps.ids.next() as ImmersionEntryId;
-    return { id, comprehension: null, consumedAt: now, createdAt: now };
+    return { id, comprehension: null, joinedChat: false, consumedAt: now, createdAt: now };
   }
 
   private async find(id: ImmersionEntryId): Promise<ImmersionEntry> {

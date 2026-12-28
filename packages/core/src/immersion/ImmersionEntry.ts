@@ -1,6 +1,9 @@
 import type { ImmersionEntryId } from '../shared/ids';
 
-export type ImmersionKind = 'anime' | 'series' | 'manga' | 'audio' | 'book';
+export type ImmersionKind = 'anime' | 'series' | 'video' | 'live' | 'manga' | 'audio' | 'book';
+
+/** Vídeos avulsos e lives não têm número de episódio nem de capítulo. */
+export const hasEpisodes = (kind: ImmersionKind): boolean => kind !== 'video' && kind !== 'live';
 
 /** Quanto a pessoa entendeu: quase tudo, uma parte ou pouco. */
 export type Comprehension = 'most' | 'some' | 'little';
@@ -14,6 +17,8 @@ export interface ImmersionEntry {
   episode: number | null;
   minutes: number;
   comprehension: Comprehension | null;
+  /** Leu e escreveu no chat, além de assistir. Só numa live. */
+  joinedChat: boolean;
   consumedAt: Date;
   createdAt: Date;
 }

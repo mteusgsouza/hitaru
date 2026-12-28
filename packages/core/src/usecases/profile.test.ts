@@ -66,6 +66,17 @@ describe('EstimateJlptReadiness', () => {
     expect(skills.find((s) => s.area === 'reading')?.value).toBeCloseTo(0.3);
     expect({ level, next }).toEqual({ level: null, next: 'N5' });
   });
+
+  it('vídeos e lives contam como audição, e o chat também como um pouco de leitura', async () => {
+    const log = new LogImmersion(ctx);
+    const hour = { minutes: 60, comprehension: 'most' as const };
+    await log.execute({ ...hour, kind: 'video', title: 'A' });
+    await log.execute({ ...hour, kind: 'live', title: 'B' });
+    await log.execute({ ...hour, kind: 'live', title: 'C', joinedChat: true });
+    const { skills } = await new EstimateJlptReadiness(ctx).execute('recognition');
+    expect(skills.find((s) => s.area === 'listening')?.value).toBeCloseTo(3);
+    expect(skills.find((s) => s.area === 'reading')?.value).toBeCloseTo(0.25);
+  });
 });
 
 describe('GetEvolution', () => {

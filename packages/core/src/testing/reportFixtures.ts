@@ -22,6 +22,7 @@ export const anEntry = (id: string, consumedAt: Date, overrides: Partial<Immersi
   episode: 1,
   minutes: 24,
   comprehension: 'some',
+  joinedChat: false,
   createdAt: consumedAt,
   consumedAt,
   ...overrides,

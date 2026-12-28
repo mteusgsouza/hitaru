@@ -36,6 +36,16 @@ describe('registrar e capturar', () => {
     await expect(log.execute({ ...anime, episode: 1.5 })).rejects.toThrow('episódio');
   });
 
+  it('guarda o chat só em lives e descarta o que o tipo novo não tem', async () => {
+    const log = new LogImmersion(makeTestContext());
+    const live = await log.execute({ ...anime, kind: 'live', episode: 1.5, joinedChat: true });
+    expect(live).toMatchObject({ kind: 'live', episode: null, joinedChat: true });
+
+    const rated = await log.execute({ ...anime, id: live.id, kind: 'live', comprehension: 'some' });
+    expect(rated).toMatchObject({ comprehension: 'some', joinedChat: true });
+    expect(await log.execute({ ...live, kind: 'video' })).toMatchObject({ kind: 'video', joinedChat: false });
+  });
+
   it('o dicionário preenche o que conhece e o usuário pode ajustar', async () => {
     const { capture, entry, known, unknown } = await withPhrases();
     expect(known).toMatchObject({ reading: 'まほう', meaning: 'magia' });

@@ -2,7 +2,7 @@
 
 Mock: `Diary`, `Entry`, `Challenge`.
 
-- Domínio (`core/src/immersion`): `ImmersionEntry` (tipo: anime/série/mangá/áudio/livro, título em texto, episódio, minutos, compreensão), `CapturedPhrase` (texto, leitura, significado, timestamp opcional), `WeeklyChallenge`.
+- Domínio (`core/src/immersion`): `ImmersionEntry` (tipo: anime/série/vídeo/live/mangá/áudio/livro, título em texto, episódio, minutos, compreensão e, na live, se participou do chat), `CapturedPhrase` (texto, leitura, significado, timestamp opcional), `WeeklyChallenge`.
 - Casos de uso: `LogImmersion`, `CapturePhrase`, `CreateDeckFromEntry` (deck privado ou deck existente), `GetWeeklyImmersion` (minutos por dia vs meta), `SubmitChallengeSentence`.
 - Porta `Dictionary` (preenche leitura/significado; adaptador JMdict depois — por ora fake).
 - Porta `SentenceCorrector` para o desafio; adaptador real (IA) fica para decisão do usuário, usar fake.

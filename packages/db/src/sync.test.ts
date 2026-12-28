@@ -1,4 +1,4 @@
-import type { DeckId, MockExamId, UserId } from '@hitaru/core';
+import type { DeckId, ImmersionEntry, ImmersionEntryId, MockExamId, UserId } from '@hitaru/core';
 import { aNote, anOfficialDeck } from '@hitaru/core/testing';
 import { expect, it } from 'vitest';
 import { createSqliteRepositories } from './createRepositories';
@@ -155,4 +155,28 @@ it('o limite de cards novos chega ao outro aparelho, mesmo que ele já tivesse p
   await desktop.syncStore.apply([sent!], 8);
   expect(await desktop.studySettings.load()).toEqual({ newPerDay: 20 });
   expect((await desktop.syncStore.state()).pending).toBe(0);
+});
+
+it('o chat da live chega ao outro aparelho, e os registros antigos continuam lá', async () => {
+  const at = new Date(5);
+  const entry: ImmersionEntry = {
+    id: 'e1' as ImmersionEntryId, kind: 'live', title: 'Canal', episode: null, minutes: 60,
+    comprehension: null, joinedChat: true, consumedAt: at, createdAt: at,
+  };
+  const phone = await open();
+  await phone.immersion.save(entry);
+  const [sent] = await phone.syncStore.pending(10);
+
+  // Um aparelho com o schema 011 recebeu a linha sem a coluna nova e avançou o cursor.
+  const db = openNodeDatabase();
+  await migrate(db, MIGRATIONS.slice(0, 11));
+  await db.run(`INSERT INTO immersion_entries VALUES ('e1', 'live', 'Canal', NULL, 60, NULL, 5, 5)`, []);
+  await db.run('UPDATE sync_state SET cursor = 7', []);
+  const desktop = await createSqliteRepositories(db);
+  expect(await desktop.immersion.findAll()).toEqual([{ ...entry, joinedChat: false }]);
+  expect((await desktop.syncStore.state()).cursor).toBe(0);
+
+  await db.run('DELETE FROM sync_changes', []);
+  await desktop.syncStore.apply([sent!], 8);
+  expect(await desktop.immersion.findAll()).toEqual([entry]);
 });

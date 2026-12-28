@@ -8,6 +8,7 @@ export interface EntryDraft {
   episode: string;
   minutes: string;
   comprehension: Comprehension | null;
+  joinedChat: boolean;
   day: DayChoice;
 }
 
@@ -17,15 +18,17 @@ export const emptyDraft: EntryDraft = {
   episode: '',
   minutes: '',
   comprehension: null,
+  joinedChat: false,
   day: 'today',
 };
 
 export function draftOf(entry: ImmersionEntry): EntryDraft {
-  const { kind, title, episode, minutes, comprehension } = entry;
+  const { kind, title, episode, minutes, comprehension, joinedChat } = entry;
   return {
     kind,
     title,
     comprehension,
+    joinedChat,
     episode: episode === null ? '' : String(episode),
     minutes: String(minutes),
     day: 'keep',

@@ -144,7 +144,7 @@ describe('ExportStudyReport', () => {
     columns: ['Data', 'Tipo', 'Modo ou mídia', 'Título', 'Minutos', 'Respostas', 'Acertos'],
     kinds: { cards: 'Cards', diary: 'Diário', exam: 'Simulado', challenge: 'Desafio' },
     templates: { recognition: 'Reconhecer', recall: '', writing: '', speaking: '', building: '', listening: 'Ouvir', relating: '' },
-    media: { anime: 'Anime', series: 'Série', manga: 'Mangá', audio: '', book: '' },
+    media: { anime: 'Anime', series: 'Série', video: 'Vídeo', live: 'Live', manga: 'Mangá', audio: '', book: '' },
   };
   const exporter = () => new ExportStudyReport({ ...ctx, csvLabels });
   beforeEach(async () => void (await ctx.cloud.auth.signUp({ email: 'ana@exemplo.com', password: 'mergulho-1' })));
