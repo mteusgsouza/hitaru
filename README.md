@@ -8,6 +8,8 @@
 
 Android · iOS · Web · Desktop
 
+Versão 1.1.0 · [O que mudou](CHANGELOG.md)
+
 </div>
 
 *Hitaru* (浸る) é "mergulhar", "ficar imerso". O app ajuda brasileiros a aprender japonês criando o hábito da
@@ -50,6 +52,7 @@ assistir, ler ou ouvir  →  registrar no diário  →  guardar frases  →  vir
 - Dicionário com busca em japonês, letras latinas ou português: mais de 22 mil palavras sem internet, completadas pelo Jisho
 - Agenda de treinos com lembretes no celular
 - Perfil com nível estimado, evolução e objetivos
+- Relatórios de horas com calendário de estudo e exportação em CSV e PDF
 
 ### Decks
 
@@ -64,7 +67,8 @@ assistir, ler ou ouvir  →  registrar no diário  →  guardar frases  →  vir
 ### Conta e aparência
 
 - Conta por e-mail, confirmada por código, com sincronização entre aparelhos
-- Temas claro e escuro
+- Configurações num lugar só: tema, metas, cards novos por dia, desafios e lembretes
+- Temas claro e escuro, ou o do sistema
 - No desktop, navegação lateral e atalhos de teclado
 
 ## Tecnologias
@@ -117,6 +121,13 @@ pnpm dev          # Expo: "a" abre no Android, "w" na web
 Para usar conta, sincronização e decks da comunidade, copie `apps/mobile/.env.example` para `apps/mobile/.env.local`
 e preencha com os dados do seu projeto Supabase.
 
+Para o Android, com uma conta no [Expo](https://expo.dev), dentro de `apps/mobile`:
+
+```bash
+npx eas-cli@latest build -p android -e development   # app de desenvolvimento, usado com "pnpm dev"
+npx eas-cli@latest build -p android -e preview       # APK que funciona sozinho
+```
+
 No desktop, com o [Rust](https://rustup.rs) instalado (no Windows, também as Build Tools do Visual Studio com C++):
 
 ```bash
@@ -141,7 +152,8 @@ pnpm lint
 - [x] Integração com o Anki
 - [x] Conta e sincronização
 - [x] Versão desktop
-- [x] Dicionário integrado
+- [x] Dicionário integrado, também sem internet
+- [x] Relatórios e calendário de estudo
 - [ ] Entrar com Google e Apple
 - [ ] Correção de frases do diário
 - [ ] Frases de exemplo em todo o vocabulário N5 e N4
@@ -154,4 +166,7 @@ O andamento de cada etapa está em [docs/plans/STATUS.md](docs/plans/STATUS.md).
 
 - Seleção de vocabulário e kanji: [Jonathan Waller, JLPT Resources](https://www.tanos.co.uk/jlpt/) (CC BY), com
   tradução e adaptação do Hitaru
+- Dicionário: [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project), do Electronic Dictionary
+  Research and Development Group (CC BY-SA 4.0), com seleção e tradução do Hitaru
+- Busca do dicionário na internet: [Jisho](https://jisho.org/about)
 - Traços dos caracteres: [KanjiVG](https://kanjivg.tagaini.net), de Ulrich Apel (CC BY-SA 3.0)

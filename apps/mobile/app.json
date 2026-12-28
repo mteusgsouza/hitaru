@@ -2,15 +2,18 @@
   "expo": {
     "name": "Hitaru",
     "slug": "hitaru",
+    "owner": "mateusgs3s-team",
     "scheme": "hitaru",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "br.hitaru.app",
       "supportsTablet": true
     },
     "android": {
+      "package": "br.hitaru.app",
       "adaptiveIcon": {
         "backgroundColor": "#F6F3EC",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -54,6 +57,11 @@
         }
       ],
       "expo-web-browser"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "34a94989-0fa8-402a-b345-07103db6a155"
+      }
+    }
   }
 }
