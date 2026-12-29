@@ -15,6 +15,7 @@ export interface IconButtonProps extends Omit<PressableProps, 'children' | 'styl
 const useStyles = makeStyles((t) => ({
   area: { width: t.hitSlop, height: t.hitSlop },
   face: {
+    flexGrow: 1,
     borderRadius: t.radii.md,
     borderWidth: 1,
     borderColor: t.colors.border,

@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react-native';
+import type { ViewStyle } from 'react-native';
 import { Text } from '../components/Text';
 import { ThemeProvider } from '../theme/ThemeProvider';
 import { lightTheme } from '../theme/themes';
@@ -53,6 +54,20 @@ describe('PressableScale', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Falar' }));
 
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  // No Android e no iOS, crescer num lugar sem largura definida estica o botão até a altura da tela.
+  it('a face só cresce quando quem usa pede', async () => {
+    const face = (style?: ViewStyle) => (
+      <PressableScale accessibilityRole="button" faceStyle={style}>
+        <Text>mic</Text>
+      </PressableScale>
+    );
+    const { rerender } = await renderWithTheme(face());
+    expect(screen.getByRole('button').children[0]).not.toHaveStyle({ flexGrow: 1 });
+
+    await rerender(<ThemeProvider theme={lightTheme}>{face({ flexGrow: 1 })}</ThemeProvider>);
+    expect(screen.getByRole('button').children[0]).toHaveStyle({ flexGrow: 1 });
   });
 
   it('linhas largas só esmaecem enquanto o dedo está nelas', () => {

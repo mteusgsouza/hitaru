@@ -60,6 +60,8 @@ const useStyles = makeStyles((t) => ({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing(2) },
   cell: { flexBasis: '47%', flexGrow: 1 },
   tile: {
+    // Lado a lado, os dois ficam da altura do maior.
+    flexGrow: 1,
     minHeight: 76,
     justifyContent: 'center',
     gap: t.spacing(1),

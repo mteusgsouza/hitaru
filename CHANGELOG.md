@@ -2,6 +2,13 @@
 
 O que mudou em cada versão do Hitaru, da mais nova para a mais antiga.
 
+## Próxima versão
+
+### Correções
+
+- No celular, o botão "Estudar agora" cobria a tela Hoje quando havia cards para estudar. O microfone do modo Falar e o
+  botão "Entrar ou criar conta" tinham o mesmo problema.
+
 ## 1.1.0 (27/12/2026)
 
 ### Novidades

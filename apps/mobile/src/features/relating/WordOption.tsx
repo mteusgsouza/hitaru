@@ -64,6 +64,8 @@ const useStyles = makeStyles((t) => ({
   // Duas por linha, com espaço para a leitura e o significado.
   cell: { flexGrow: 1, flexBasis: '45%' },
   face: {
+    // Lado a lado, as duas ficam da altura da maior.
+    flexGrow: 1,
     minHeight: 76,
     padding: t.spacing(3),
     gap: t.spacing(0.5),

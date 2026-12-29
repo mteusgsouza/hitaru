@@ -7,7 +7,10 @@ export interface PressableScaleProps extends Omit<PressableProps, 'style' | 'chi
   children: ReactNode;
   /** O lugar na tela (tamanho, `flex`, alinhamento): é a área de toque, que não encolhe. */
   style?: StyleProp<ViewStyle>;
-  /** A aparência (fundo, borda, espaços), que encolhe junto com o conteúdo. */
+  /**
+   * A aparência (fundo, borda, espaços), que encolhe junto com o conteúdo.
+   * `flexGrow: 1` só quando `style` define a largura do lugar: sem ela, no Android e no iOS a face estica até a altura da tela.
+   */
   faceStyle?: StyleProp<ViewStyle>;
 }
 
@@ -33,7 +36,6 @@ export const dimOnPress =
 
 const styles = StyleSheet.create({
   face: {
-    flexGrow: 1,
     transform: [{ scale: 1 }],
     transitionProperty: ['transform', 'backgroundColor', 'borderColor'],
     transitionDuration: [DURATIONS.press, DURATIONS.state, DURATIONS.state],
