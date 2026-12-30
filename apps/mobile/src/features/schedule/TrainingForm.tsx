@@ -1,14 +1,22 @@
-import type { Deck } from '@hitaru/core';
-import { Button, Chip, Surface, Text, TextField, makeStyles } from '@hitaru/ui';
+import type { Deck, TrainingPlan } from '@hitaru/core';
+import { Button, Chip, FieldNote, Surface, Text, TextField, makeStyles } from '@hitaru/ui';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
+import { ConfirmDelete } from '@/components/ConfirmDelete';
 import { WEEKDAY_SHORT, WEEK_ORDER } from '@/shared/labels';
-import { DURATIONS, emptyDraft, toggle, type PlanDraft } from './planDraft';
+import { LIMITS, roomFor } from '@/shared/limits';
+import { DURATIONS, draftOf, emptyDraft, toggle, type PlanDraft } from './planDraft';
 
 interface TrainingFormProps {
+  /** O treino que está sendo mudado; sem ele, é um novo. */
+  plan?: TrainingPlan;
   decks: Deck[];
+  busy: boolean;
+  error: string | null;
   /** Devolve true quando salvou. */
   onSave: (draft: PlanDraft) => Promise<boolean>;
+  /** Devolve true quando apagou. */
+  onRemove?: () => Promise<boolean>;
   onClose: () => void;
 }
 
@@ -17,22 +25,31 @@ interface FieldProps {
   patch: (p: Partial<PlanDraft>) => void;
 }
 
-export function TrainingForm({ decks, onSave, onClose }: TrainingFormProps) {
+export function TrainingForm({ plan, decks, busy, error, onSave, onRemove, onClose }: TrainingFormProps) {
   const styles = useStyles();
-  const [draft, setDraft] = useState(emptyDraft);
+  const [draft, setDraft] = useState(plan ? draftOf(plan) : emptyDraft);
   const patch = (p: Partial<PlanDraft>) => setDraft((d) => ({ ...d, ...p }));
   const save = async () => {
     if (await onSave(draft)) onClose();
   };
+  const remove = async () => {
+    if (await onRemove?.()) onClose();
+  };
 
   return (
     <Surface style={styles.form}>
-      <TextField label="Nome do treino" placeholder="Kanji N5" value={draft.name} onChangeText={(name) => patch({ name })} />
-      <TextField label="Horário (HH:mm)" value={draft.time} onChangeText={(time) => patch({ time })} />
+      <TextField label="Nome do treino" placeholder="Kanji N5" value={draft.name}
+        maxLength={roomFor(draft.name, LIMITS.trainingName)} onChangeText={(name) => patch({ name })} />
+      <TextField label="Horário" placeholder="19:30" value={draft.time} onChangeText={(time) => patch({ time })} />
       <Schedule draft={draft} patch={patch} />
       {decks.length > 0 ? <DeckChoices draft={draft} patch={patch} decks={decks} /> : null}
-      <Button title="Salvar treino" variant="accent" onPress={save} />
+      <FieldNote error={error} />
+      <Button title="Salvar treino" variant="accent" loading={busy} onPress={save} />
       <Button title="Cancelar" variant="ghost" onPress={onClose} />
+      {onRemove ? (
+        <ConfirmDelete title="Apagar treino" question="Apagar este treino?" busy={busy} onConfirm={remove}
+          consequence="Ele sai da agenda, junto com os lembretes." />
+      ) : null}
     </Surface>
   );
 }

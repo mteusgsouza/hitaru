@@ -5,7 +5,7 @@ import type { Note } from '../cards/Note';
 import type { Deck } from '../decks/Deck';
 import type { DeckRepository } from '../decks/DeckRepository';
 import type { ReviewLog, ReviewLogRepository } from '../review/ReviewLog';
-import type { CardId, DeckId, NoteId } from '../shared/ids';
+import type { CardId, DeckId, NoteId, TrainingPlanId } from '../shared/ids';
 import type { TrainingPlanRepository } from '../training/ReminderScheduler';
 import type { TrainingPlan } from '../training/TrainingPlan';
 import { Store } from './Store';
@@ -64,4 +64,5 @@ export class InMemoryReviewLogRepository implements ReviewLogRepository {
 export class InMemoryTrainingPlanRepository extends Store<TrainingPlan> implements TrainingPlanRepository {
   findAll = () => this.all();
   save = (plan: TrainingPlan) => this.put(plan);
+  delete = (id: TrainingPlanId) => this.remove(id);
 }

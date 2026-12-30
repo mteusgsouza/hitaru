@@ -1,11 +1,11 @@
 import type { RecentEntry } from '@hitaru/core';
 import { Card, KanjiTile, Text, makeStyles } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { View } from 'react-native';
+import { openScreen } from '@/navigation/openScreen';
 import { plural } from '@/shared/format';
 import { entryMeta, KIND_GLYPHS } from '@/shared/immersionLabels';
 
-export const openEntry = (id: string) => router.push({ pathname: '/entry/[id]', params: { id } });
+export const openEntry = (id: string) => openScreen({ pathname: '/entry/[id]', params: { id } });
 
 export function EntryRow({ item, now }: { item: RecentEntry; now: Date }) {
   const styles = useStyles();
@@ -14,7 +14,9 @@ export function EntryRow({ item, now }: { item: RecentEntry; now: Date }) {
     <Card onPress={() => openEntry(entry.id)} padding={10} style={styles.row}>
       <KanjiTile {...KIND_GLYPHS[entry.kind]} />
       <View style={styles.body}>
-        <Text weight="semibold">{entry.title}</Text>
+        <Text weight="semibold" numberOfLines={2}>
+          {entry.title}
+        </Text>
         <Text variant="caption" color="textMuted">
           {entryMeta(entry, now)}
         </Text>

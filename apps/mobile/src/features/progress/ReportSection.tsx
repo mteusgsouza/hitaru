@@ -1,7 +1,8 @@
 import { Button, Surface, Text, makeStyles } from '@hitaru/ui';
-import { router, type Href } from 'expo-router';
+import { type Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { openScreen } from '@/navigation/openScreen';
 
 interface ReportSectionProps {
   title: string;
@@ -48,7 +49,7 @@ export function SectionEmpty({ message, action, href }: SectionEmptyProps) {
   return (
     <>
       <Text color="textMuted">{message}</Text>
-      <Button title={action} variant="secondary" onPress={() => router.push(href)} />
+      <Button title={action} variant="secondary" onPress={() => openScreen(href)} />
     </>
   );
 }

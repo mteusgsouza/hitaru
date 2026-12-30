@@ -2,6 +2,7 @@ import { MAX_AUTHOR_NAME, type PublishPreview } from '@hitaru/core';
 import { Button, Text, TextField } from '@hitaru/ui';
 import { goBack } from '@/components/Headers';
 import { plural } from '@/shared/format';
+import { LIMITS } from '@/shared/limits';
 import type { PublishState } from './usePublish';
 
 const keptText = (kept: number) =>
@@ -19,8 +20,8 @@ export function PublishForm({ state, preview }: { state: PublishState; preview: 
         Seu progresso e seu e-mail não aparecem.
       </Text>
       {preview.kept > 0 ? <Text color="textMuted">{keptText(preview.kept)}</Text> : null}
-      <TextField label="Título" value={draft.title} onChangeText={(title) => edit({ title })} maxLength={120} />
-      <TextField label="Descrição" value={draft.description} onChangeText={(description) => edit({ description })} maxLength={1000} />
+      <TextField label="Título" value={draft.title} onChangeText={(title) => edit({ title })} maxLength={LIMITS.title} />
+      <TextField label="Descrição" value={draft.description} onChangeText={(description) => edit({ description })} maxLength={LIMITS.description} />
       <TextField label="Seu nome de autor" placeholder="como você quer aparecer" value={draft.authorName}
         onChangeText={(authorName) => edit({ authorName })} maxLength={MAX_AUTHOR_NAME} autoCorrect={false} />
     </>

@@ -1,5 +1,5 @@
 import type { DeckCategory, DeckId } from '@hitaru/core';
-import { Button, Text, TextField } from '@hitaru/ui';
+import { Button, FieldNote, Text, TextField } from '@hitaru/ui';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChipGroup } from '@/components/ChipGroup';
 import { ConfirmDelete } from '@/components/ConfirmDelete';
@@ -8,6 +8,7 @@ import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
 import { useDeckForm } from '@/features/editing/useDeckForm';
 import { CATEGORY_LABELS } from '@/shared/labels';
+import { LIMITS } from '@/shared/limits';
 
 const CATEGORIES = (Object.keys(CATEGORY_LABELS) as DeckCategory[]).map((value) => ({ value, label: CATEGORY_LABELS[value] }));
 
@@ -26,7 +27,10 @@ export default function DeckFormScreen() {
     if (await form.remove()) router.dismissTo('/decks');
   };
   const footer = (
-    <Button title={id ? 'Salvar' : 'Criar deck'} variant="accent" size="lg" loading={form.busy} onPress={save} />
+    <>
+      <FieldNote error={form.error} />
+      <Button title={id ? 'Salvar' : 'Criar deck'} variant="accent" size="lg" loading={form.busy} onPress={save} />
+    </>
   );
 
   return (
@@ -35,11 +39,10 @@ export default function DeckFormScreen() {
       <Text variant="title" accessibilityRole="header">
         {id ? 'Editar deck' : 'Novo deck'}
       </Text>
-      {form.error ? <Text color="accent">{form.error}</Text> : null}
       {draft ? (
         <>
-          <TextField label="Título" value={draft.title} onChangeText={(title) => patch({ title })} maxLength={120} />
-          <TextField label="Descrição (opcional)" value={draft.description} maxLength={1000}
+          <TextField label="Título" value={draft.title} onChangeText={(title) => patch({ title })} maxLength={LIMITS.title} />
+          <TextField label="Descrição (opcional)" value={draft.description} maxLength={LIMITS.description}
             onChangeText={(description) => patch({ description })} />
           <ChipGroup label="Tipo de conteúdo" options={CATEGORIES} value={draft.category}
             onChange={(category) => patch({ category })} />
@@ -49,7 +52,7 @@ export default function DeckFormScreen() {
           ) : null}
         </>
       ) : (
-        <ScreenStatus />
+        <ScreenStatus error={form.error} />
       )}
     </Screen>
   );

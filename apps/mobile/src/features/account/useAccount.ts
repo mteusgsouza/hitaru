@@ -16,12 +16,16 @@ export function useAccount() {
   const [doing, setDoing] = useState<'sync' | 'leave' | 'remove' | null>(null);
   const recheckAccess = useRecheckAccess();
 
-  const act = async (name: NonNullable<typeof doing>, work: () => Promise<unknown>) => {
-    setDoing(name);
-    await action.run(work);
-    await reload();
-    setDoing(null);
-  };
+  const act = (name: NonNullable<typeof doing>, work: () => Promise<unknown>) =>
+    action.run(async () => {
+      setDoing(name);
+      try {
+        await work();
+      } finally {
+        await reload();
+        setDoing(null);
+      }
+    });
 
   return {
     status,

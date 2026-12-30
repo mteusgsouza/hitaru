@@ -1,4 +1,4 @@
-import { Button, Chip, Surface, Text, makeStyles } from '@hitaru/ui';
+import { Button, Chip, FieldNote, Surface, Text, makeStyles } from '@hitaru/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { openDeck } from '@/components/DeckRow';
@@ -34,7 +34,9 @@ export function DeckTarget({ state }: { state: EntryState }) {
           <Text variant="caption" color="textMuted">
             Salvar no deck
           </Text>
-          <Text weight="semibold">{options.find((o) => o.id === target)?.label}</Text>
+          <Text weight="semibold" numberOfLines={1}>
+            {options.find((o) => o.id === target)?.label}
+          </Text>
         </View>
         {options.length > 1 ? (
           <Button title="Trocar" variant="ghost" fullWidth={false} onPress={() => setChoosing(!choosing)} />
@@ -48,6 +50,7 @@ export function DeckTarget({ state }: { state: EntryState }) {
           ))}
         </View>
       ) : null}
+      <FieldNote error={state.error} />
       <Button title={ctaTitle(selected.length, target === NEW_DECK)} variant="accent" size="lg" loading={busy}
         disabled={selected.length === 0} onPress={create} />
     </>

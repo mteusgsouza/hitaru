@@ -1,5 +1,5 @@
 import { Button, Text } from '@hitaru/ui';
-import { router } from 'expo-router';
+import { openScreen } from '@/navigation/openScreen';
 
 /** Publicar, denunciar e exportar relatórios pedem conta; explorar e adicionar, não. Ao entrar, a pessoa volta para cá. */
 export function SignInPrompt({ reason }: { reason: string }) {
@@ -7,7 +7,7 @@ export function SignInPrompt({ reason }: { reason: string }) {
     <>
       <Text color="textMuted">{reason}</Text>
       <Button title="Entrar ou criar conta" size="compact" trailingIcon="arrowRight"
-        onPress={() => router.push({ pathname: '/account', params: { back: '1' } })} />
+        onPress={() => openScreen({ pathname: '/account', params: { back: '1' } })} />
     </>
   );
 }

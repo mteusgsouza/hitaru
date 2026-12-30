@@ -1,3 +1,4 @@
+import type { TrainingPlanId } from '../shared/ids';
 import type { TrainingPlan } from './TrainingPlan';
 
 export type ReminderKind = 'training' | 'streak' | 'challenge';
@@ -41,4 +42,5 @@ export interface ReminderSettingsRepository {
 export interface TrainingPlanRepository {
   findAll(): Promise<TrainingPlan[]>;
   save(plan: TrainingPlan): Promise<void>;
+  delete(id: TrainingPlanId): Promise<void>;
 }

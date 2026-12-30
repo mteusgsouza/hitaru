@@ -1,6 +1,6 @@
 import { IconButton, KanjiTile, Text, makeStyles } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { View } from 'react-native';
+import { openScreen } from '@/navigation/openScreen';
 import { formatMonthYear, plural } from '@/shared/format';
 
 interface ProfileHeaderProps {
@@ -23,7 +23,7 @@ export function ProfileHeader({ since, streak }: ProfileHeaderProps) {
           {started + days}
         </Text>
       </View>
-      <IconButton icon="settings" label="Configurações" onPress={() => router.push('/settings')} />
+      <IconButton icon="settings" label="Configurações" onPress={() => openScreen('/settings')} />
     </View>
   );
 }

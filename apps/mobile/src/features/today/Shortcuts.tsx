@@ -1,11 +1,11 @@
 import type { NextTraining } from '@hitaru/core';
 import { Card, Icon, ListItem, Text, makeStyles, type IconName } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { View } from 'react-native';
+import { openScreen } from '@/navigation/openScreen';
 import { formatDay } from '@/shared/format';
 
-const write = () => router.push({ pathname: '/study', params: { mode: 'writing' } });
-const explore = () => router.push('/explore');
+const write = () => openScreen({ pathname: '/study', params: { mode: 'writing' } });
+const explore = () => openScreen('/explore');
 
 /** `canWrite`: algum deck já usa o modo de escrita. */
 export function Shortcuts({ canWrite }: { canWrite: boolean }) {
@@ -14,10 +14,10 @@ export function Shortcuts({ canWrite }: { canWrite: boolean }) {
     <>
       <View style={styles.row}>
         <Shortcut icon="pencil" title="Escrever kanji" hint={canWrite ? 'Traço a traço' : 'Escolha um deck'} onPress={canWrite ? write : explore} />
-        <Shortcut icon="immersion" title="Registrar imersão" hint="O que você viu hoje" onPress={() => router.push('/entry/form')} />
+        <Shortcut icon="immersion" title="Registrar imersão" hint="O que você viu hoje" onPress={() => openScreen('/entry/form')} />
       </View>
-      <ListItem glyph="辞" title="Dicionário" meta="Busque em japonês ou em português" onPress={() => router.push('/dictionary')} />
-      <ListItem glyph="試" title="JLPT" meta="Seu preparo, plano do dia e simulado" onPress={() => router.push('/jlpt')} />
+      <ListItem glyph="辞" title="Dicionário" meta="Busque em japonês ou em português" onPress={() => openScreen('/dictionary')} />
+      <ListItem glyph="試" title="JLPT" meta="Seu preparo, plano do dia e simulado" onPress={() => openScreen('/jlpt')} />
     </>
   );
 }
@@ -53,7 +53,7 @@ function whenLabel(at: Date, now: Date): string {
 export function NextTrainingCard({ next, now }: { next: NextTraining | null; now: Date }) {
   const styles = useStyles();
   return (
-    <Card onPress={() => router.push('/schedule')} padding={14} style={styles.next}>
+    <Card onPress={() => openScreen('/schedule')} padding={14} style={styles.next}>
       <Icon name="bell" size={20} color="textMuted" />
       <Text style={styles.nextText}>
         {next ? `Próximo treino: ${whenLabel(next.at, now)} · ${next.plan.name}` : 'Planeje seus treinos na agenda'}

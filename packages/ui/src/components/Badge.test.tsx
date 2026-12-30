@@ -9,4 +9,11 @@ describe('Badge', () => {
 
     expect(screen.getByText('24')).toHaveStyle({ color: lightTheme.colors.onPrimarySoft });
   });
+
+  it('um texto comprido é cortado numa linha, sem passar da tela', async () => {
+    await renderWithTheme(<Badge label="Um título de deck bem comprido" />);
+
+    expect(screen.getByText(/^Um título/).props.numberOfLines).toBe(1);
+    expect(screen.toJSON()).toHaveStyle({ maxWidth: '100%' });
+  });
 });

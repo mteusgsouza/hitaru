@@ -1,13 +1,14 @@
 import type { CardTemplate, Deck, DeckId } from '@hitaru/core';
-import { Button, Text, makeStyles } from '@hitaru/ui';
+import { Button, FieldNote, Text, makeStyles } from '@hitaru/ui';
 import { router } from 'expo-router';
 import { LOCAL_USER_ID } from '@/di/currentUser';
 import { openNoteForm } from '@/features/editing/openNoteForm';
+import { openScreen } from '@/navigation/openScreen';
 import type { useDeckDetail } from './useDeckDetail';
 
 type DeckState = ReturnType<typeof useDeckDetail>;
 
-const study = (deckId: DeckId, mode: CardTemplate) => router.push({ pathname: '/study', params: { deckId, mode } });
+const study = (deckId: DeckId, mode: CardTemplate) => openScreen({ pathname: '/study', params: { deckId, mode } });
 
 /** Botões fixos do detalhe: adicionar/estudar e criar minha versão. */
 export function DeckActions({ state }: { state: DeckState }) {
@@ -27,6 +28,7 @@ export function DeckActions({ state }: { state: DeckState }) {
 
   return (
     <>
+      <FieldNote error={state.error} />
       {overview ? (
         <StartButton deck={deck} mode={studyMode} />
       ) : (

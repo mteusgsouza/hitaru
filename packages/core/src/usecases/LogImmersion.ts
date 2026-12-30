@@ -18,14 +18,19 @@ export interface LogImmersionInput {
 }
 
 const MAX_MINUTES = 24 * 60;
+/** Cabe a série mais longa: acima disso foi engano de digitação. */
+const MAX_EPISODE = 99_999;
 
 function validate({ title, minutes, episode }: LogImmersionInput): void {
   if (!title.trim()) throw new DomainError('title_required', 'Dê um título ao registro.');
-  if (!Number.isInteger(minutes) || minutes <= 0 || minutes > MAX_MINUTES) {
-    throw new DomainError('invalid_minutes', 'Informe quantos minutos foram (número inteiro).');
+  if (!Number.isInteger(minutes) || minutes <= 0) {
+    throw new DomainError('invalid_minutes', 'Informe quantos minutos foram, em número inteiro.');
   }
-  if (episode != null && (!Number.isInteger(episode) || episode < 0)) {
-    throw new DomainError('invalid_episode', 'O episódio precisa ser um número.');
+  if (minutes > MAX_MINUTES) {
+    throw new DomainError('invalid_minutes', `Um registro vai até 24 horas (${MAX_MINUTES} minutos).`);
+  }
+  if (episode != null && (!Number.isInteger(episode) || episode < 0 || episode > MAX_EPISODE)) {
+    throw new DomainError('invalid_episode', 'O episódio precisa ser um número inteiro, de até 5 algarismos.');
   }
 }
 

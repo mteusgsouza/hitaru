@@ -1,3 +1,5 @@
+import { halfWidth } from '@hitaru/core';
+
 /** Tamanho de "04/07/2027". */
 export const DAY_LENGTH = 10;
 
@@ -8,7 +10,7 @@ const WHOLE_SHAPE = /^\d{0,2}\/\d{0,2}\/\d{0,4}$/;
  * o texto fica como está, senão as barras voltariam a cada tecla.
  */
 export function maskDay(typed: string, before: string): string {
-  const text = typed.replace(/[.\-\s]/g, '/').replace(/[^\d/]/g, '');
+  const text = halfWidth(typed).replace(/[.\-\s]/g, '/').replace(/[^\d/]/g, '');
   if (text.length < before.length) return text;
   // Uma barra depois de um algarismo só: o dia ou o mês acabou ali.
   const closed = text

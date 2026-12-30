@@ -1,10 +1,10 @@
 import type { DictionaryEntry } from '@hitaru/core';
 import { Cascade, EmptyState, Reveal, Text, TextField, TextLink } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { BackHeader } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
 import { Section } from '@/components/Section';
+import { openScreen } from '@/navigation/openScreen';
 import { EntryCard } from './EntryCard';
 import { useDictionary } from './useDictionary';
 
@@ -94,7 +94,7 @@ function Source() {
       <Text variant="caption" color="textMuted">
         Inclui palavras do dicionário JMdict (EDRDG), Creative Commons BY-SA 4.0. Busca na internet: Jisho.org.
       </Text>
-      <TextLink title="Ver créditos" onPress={() => router.push('/credits')} />
+      <TextLink title="Ver créditos" onPress={() => openScreen('/credits')} />
     </Reveal>
   );
 }

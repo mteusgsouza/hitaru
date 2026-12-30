@@ -14,7 +14,8 @@ type Requirement = (fields: NoteFields, handwriting: HandwritingLibrary) => bool
 
 const REQUIREMENTS: Record<CardTemplate, Requirement> = {
   recognition: () => true,
-  recall: () => true,
+  // A frente do card é o significado: sem ele, apareceria em branco.
+  recall: ({ meaning }) => meaning.trim() !== '',
   writing: ({ expression }, handwriting) =>
     !isPattern(expression) && [...expression].length <= MAX_WRITING_CHARS && handwriting.canWrite(expression),
   // Kana solto tem a leitura em romaji e é curto demais para o reconhecimento.

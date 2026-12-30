@@ -11,6 +11,7 @@ describe('maskDay', () => {
     ['com pontos', '4.7.2027'],
     ['com letras no meio', '04a07b2027'],
     ['números demais', '040720279'],
+    ['no teclado japonês', '０４０７２０２７'],
   ])('põe as barras: %s', (_, keys) => {
     expect(typing(keys)).toBe('04/07/2027');
   });

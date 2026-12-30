@@ -1,8 +1,8 @@
 import { JLPT_LEVELS, type JlptDashboard, type JlptLevel } from '@hitaru/core';
 import { PressableScale, Text, makeStyles } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { View } from 'react-native';
 import { SectionHeader } from '@/components/Headers';
+import { openScreen } from '@/navigation/openScreen';
 import { plural } from '@/shared/format';
 import { formatNumericDay } from '@/shared/reportText';
 
@@ -13,7 +13,7 @@ export function JlptHeader({ view }: { view: JlptDashboard }) {
       <Text variant="caption" color="textMuted">
         {exam ? `Sua prova: ${formatNumericDay(exam.date)} · ${countdown(exam.daysLeft)}` : `Sem data de prova para o ${view.level}`}
       </Text>
-      <SectionHeader title="JLPT" actionLabel={exam ? 'Alterar data' : 'Definir data'} onAction={() => router.push('/goals')} />
+      <SectionHeader title="JLPT" actionLabel={exam ? 'Alterar data' : 'Definir data'} onAction={() => openScreen('/goals')} />
     </View>
   );
 }

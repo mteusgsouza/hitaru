@@ -15,13 +15,14 @@ export function Badge({ label, tone = 'accent' }: BadgeProps) {
     <View
       style={{
         alignSelf: 'flex-start',
+        maxWidth: '100%',
         backgroundColor: theme.colors[background],
         borderRadius: theme.radii.pill,
         paddingHorizontal: theme.spacing(2.5),
         paddingVertical: theme.spacing(1),
       }}
     >
-      <Text variant="caption" weight="bold" color={foreground}>
+      <Text variant="caption" weight="bold" color={foreground} numberOfLines={1}>
         {label}
       </Text>
     </View>

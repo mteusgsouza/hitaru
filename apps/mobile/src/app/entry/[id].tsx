@@ -1,6 +1,6 @@
 import type { ImmersionEntryId } from '@hitaru/core';
 import { Button, Text } from '@hitaru/ui';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { BackHeader, SectionHeader } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
@@ -9,6 +9,7 @@ import { ChipGroup } from '@/components/ChipGroup';
 import { DeckTarget } from '@/features/entry/DeckTarget';
 import { PhraseRow } from '@/features/entry/PhraseRow';
 import { useEntry, type EntryState } from '@/features/entry/useEntry';
+import { openScreen } from '@/navigation/openScreen';
 import { plural } from '@/shared/format';
 import { COMPREHENSION_OPTIONS, entryMeta } from '@/shared/immersionLabels';
 
@@ -16,14 +17,12 @@ export default function EntryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const state = useEntry(id as ImmersionEntryId);
   const { detail, error } = state;
-  const edit = () => router.push({ pathname: '/entry/form', params: { id } });
+  const edit = () => openScreen({ pathname: '/entry/form', params: { id } });
 
   return (
     <Screen edges={['top', 'bottom']} footer={detail ? <DeckTarget state={state} /> : null}>
-      <BackHeader trailing={<Button title="Editar" variant="secondary" fullWidth={false} onPress={edit} />} />
-      {error ? <Text color="accent">{error}</Text> : null}
-      {!detail && !error ? <ScreenStatus /> : null}
-      {detail ? <Content state={state} detail={detail} /> : null}
+      <BackHeader trailing={detail ? <Button title="Editar" variant="secondary" fullWidth={false} onPress={edit} /> : null} />
+      {detail ? <Content state={state} detail={detail} /> : <ScreenStatus error={error} />}
     </Screen>
   );
 }

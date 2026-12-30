@@ -10,7 +10,7 @@ export function useReminders() {
   const { getReminderStatus, setReminderSettings } = useServices();
   const load = useCallback(() => getReminderStatus.execute(), [getReminderStatus]);
   const { data: status, reload } = useAsyncData(load);
-  const { run, error } = useAction();
+  const { run, error } = useAction({ overlap: true });
 
   // A pessoa pode voltar dos ajustes do sistema com a permissão trocada.
   useEffect(() => {

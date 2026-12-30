@@ -1,9 +1,10 @@
 import type { ReminderKind } from '@hitaru/core';
-import { router, type Href } from 'expo-router';
+import { type Href } from 'expo-router';
 import { useContext, useEffect } from 'react';
 import { AppState } from 'react-native';
 import { onReminderOpened } from '@/di/reminders';
 import { useServices } from '@/di/ServicesProvider';
+import { openScreen } from '@/navigation/openScreen';
 import { DataVersionContext } from '@/shared/dataVersion';
 
 const SCREENS: Record<ReminderKind, Href> = { training: '/schedule', streak: '/', challenge: '/challenge' };
@@ -25,6 +26,6 @@ export function RemindersKeeper() {
     // `version` só dispara de novo.
   }, [refreshReminders, version]);
 
-  useEffect(() => onReminderOpened((kind) => router.push(SCREENS[kind])), []);
+  useEffect(() => onReminderOpened((kind) => openScreen(SCREENS[kind])), []);
   return null;
 }

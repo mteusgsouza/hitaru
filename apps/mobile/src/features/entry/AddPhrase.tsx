@@ -1,6 +1,7 @@
 import { Button, Text, TextField, makeStyles } from '@hitaru/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { LIMITS } from '@/shared/limits';
 
 interface AddPhraseProps {
   onAdd: (text: string, timestamp: string) => Promise<boolean>;
@@ -20,7 +21,7 @@ export function AddPhrase({ onAdd }: AddPhraseProps) {
     <View style={styles.form}>
       <View style={styles.row}>
         <View style={styles.text}>
-          <TextField label="Frase ou palavra" placeholder="em japonês"
+          <TextField label="Frase ou palavra" placeholder="em japonês" maxLength={LIMITS.expression}
             value={text} onChangeText={setText} onSubmitEditing={add} />
         </View>
         <View style={styles.time}>

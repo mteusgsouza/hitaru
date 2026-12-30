@@ -1,7 +1,7 @@
 import type { ModeSummary } from '@hitaru/core';
 import { Button, ProgressBar, Surface, Text, makeStyles } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { View } from 'react-native';
+import { openScreen } from '@/navigation/openScreen';
 import { plural } from '@/shared/format';
 import { MODE_LABELS } from '@/shared/labels';
 
@@ -37,7 +37,7 @@ export function StudyCard({ mode }: { mode: ModeSummary }) {
           size="compact"
           variant="secondary"
           trailingIcon="arrowRight"
-          onPress={() => router.push({ pathname: '/study', params: { mode: mode.template } })}
+          onPress={() => openScreen({ pathname: '/study', params: { mode: mode.template } })}
         />
       ) : null}
     </Surface>

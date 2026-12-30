@@ -8,7 +8,7 @@ import type { TrainingPlan } from '../training/TrainingPlan';
 import { GetWeeklyChallenge } from './GetWeeklyChallenge';
 import { LogImmersion } from './LogImmersion';
 import { GetReminderStatus, RefreshReminders, SetReminderSettings } from './RefreshReminders';
-import { ScheduleTrainingReminders } from './ScheduleTrainingReminders';
+import { DeleteTraining, ScheduleTrainingReminders } from './ScheduleTrainingReminders';
 
 // O contexto de teste começa em 20/12/2026 (domingo), 10:00.
 const plan: TrainingPlan = {
@@ -26,7 +26,7 @@ function setup() {
   const refresh = new RefreshReminders({ ...ctx, challenge: new GetWeeklyChallenge(ctx) });
   const deps = { ...ctx, refresh };
   const times = (kind: ReminderKind) => ctx.reminders.scheduled.filter((r) => r.kind === kind).map((r) => r.fireAt);
-  return { ctx, refresh, times, save: new ScheduleTrainingReminders(deps), set: new SetReminderSettings(deps) };
+  return { ctx, refresh, times, save: new ScheduleTrainingReminders(deps), remove: new DeleteTraining(deps), set: new SetReminderSettings(deps) };
 }
 
 const studied = (ctx: TestContext, ...dates: Date[]) =>
@@ -53,6 +53,14 @@ describe('lembretes de treino', () => {
     await save.execute({ ...plan, weekdays: [1] }, { ...plan, id: 'plan-2' as TrainingPlanId, remindBeforeMinutes: null });
     expect(times('training')).toHaveLength(14);
     expect(times('training').every((d) => d.getDay() === 1)).toBe(true);
+  });
+
+  it('apagar o treino cancela os avisos dele', async () => {
+    const { ctx, save, remove, times } = setup();
+    await save.execute(plan, { ...plan, id: 'plan-2' as TrainingPlanId, weekdays: [2] });
+    await remove.execute(plan.id);
+    expect(await ctx.plans.findAll()).toMatchObject([{ id: 'plan-2' }]);
+    expect(times('training').every((d) => d.getDay() === 2)).toBe(true);
   });
 
   it('um aviso que já passou não é agendado', async () => {

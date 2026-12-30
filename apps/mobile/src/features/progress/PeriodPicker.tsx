@@ -1,8 +1,9 @@
-import { addDays, elapsed, type ReportPeriod } from '@hitaru/core';
+import { addDays, elapsed, startOfDay, type ReportPeriod } from '@hitaru/core';
 import { Button, SegmentedControl, Text, TextField, makeStyles } from '@hitaru/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Stepper } from '@/components/Stepper';
+import { maskDay } from '@/shared/dayInput';
 import { formatDates, formatNumericDay, parseDay, spanTitle } from '@/shared/reportText';
 import type { ReportState } from './useReport';
 
@@ -29,6 +30,9 @@ export function PeriodPicker({ state }: { state: ReportState }) {
   );
 }
 
+/** Antes disso não há registro de estudo, nem trazido do Anki. */
+const FIRST_YEAR = 2000;
+
 function DateFields({ state }: { state: ReportState }) {
   const styles = useStyles();
   const [from, setFrom] = useState(formatNumericDay(state.span.start));
@@ -38,19 +42,23 @@ function DateFields({ state }: { state: ReportState }) {
   const apply = () => {
     const [first, last] = [parseDay(from), parseDay(to)];
     if (!first || !last) return setError('Escreva as datas como DD/MM/AAAA.');
+    if (first.getFullYear() < FIRST_YEAR) return setError(`Escolha um começo a partir do ano ${FIRST_YEAR}.`);
     if (last < first) return setError('O fim do período vem antes do começo.');
     if (first > state.now) return setError('O período ainda não começou.');
     setError(null);
-    state.pickDates(first, last);
+    // Um fim lá na frente só somaria dias vazios.
+    state.pickDates(first, last > state.now ? startOfDay(state.now) : last);
   };
   return (
     <View style={styles.root}>
       <View style={styles.fields}>
         <View style={styles.field}>
-          <TextField label="De" value={from} onChangeText={setFrom} placeholder="DD/MM/AAAA" onSubmitEditing={apply} />
+          <TextField label="De" value={from} onChangeText={(typed) => setFrom(maskDay(typed, from))} placeholder="DD/MM/AAAA"
+            keyboardType="number-pad" onSubmitEditing={apply} />
         </View>
         <View style={styles.field}>
-          <TextField label="Até" value={to} onChangeText={setTo} placeholder="DD/MM/AAAA" onSubmitEditing={apply} />
+          <TextField label="Até" value={to} onChangeText={(typed) => setTo(maskDay(typed, to))} placeholder="DD/MM/AAAA"
+            keyboardType="number-pad" onSubmitEditing={apply} />
         </View>
       </View>
       {error ? <Text color="accent">{error}</Text> : null}

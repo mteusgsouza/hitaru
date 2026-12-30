@@ -8,7 +8,7 @@ import { useReminders } from './useReminders';
 interface RemindersSectionProps {
   /** Lembrete dos treinos: faz parte de cada treino, e vale em todos os aparelhos. null = ainda não há treinos. */
   remind: boolean | null;
-  onRemind: (on: boolean) => Promise<void>;
+  onRemind: (on: boolean) => Promise<unknown>;
   /** Com os desafios desligados, não há do que avisar. */
   challenges: boolean;
 }

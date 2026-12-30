@@ -1,4 +1,4 @@
-import { addDays, type Comprehension, type ImmersionEntry, type ImmersionKind, type LogImmersionInput } from '@hitaru/core';
+import { addDays, wholeNumber, type Comprehension, type ImmersionEntry, type ImmersionKind, type LogImmersionInput } from '@hitaru/core';
 
 export type DayChoice = 'today' | 'yesterday' | 'keep';
 
@@ -42,7 +42,7 @@ export function toInput(draft: EntryDraft, now: Date): LogImmersionInput {
   return {
     ...rest,
     consumedAt,
-    episode: episode.trim() ? Number(episode) : null,
-    minutes: Number(minutes),
+    episode: episode.trim() ? wholeNumber(episode) : null,
+    minutes: wholeNumber(minutes),
   };
 }

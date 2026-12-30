@@ -17,6 +17,8 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Um título de deck comprido não pode sair da tela.
+  place: { maxWidth: '100%' },
   idle: { backgroundColor: t.colors.surface, borderColor: t.colors.border },
   selected: { backgroundColor: t.colors.primary, borderColor: t.colors.primary },
 }));
@@ -29,10 +31,11 @@ export function Chip({ label, selected = false, ...rest }: ChipProps) {
       accessibilityRole="button"
       accessibilityState={{ selected }}
       hitSlop={4}
+      style={styles.place}
       faceStyle={[styles.base, selected ? styles.selected : styles.idle]}
       {...rest}
     >
-      <Text variant="caption" color={selected ? 'onPrimary' : 'text'} weight="semibold">
+      <Text variant="caption" color={selected ? 'onPrimary' : 'text'} weight="semibold" numberOfLines={1}>
         {label}
       </Text>
     </PressableScale>

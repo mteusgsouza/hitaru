@@ -1,4 +1,4 @@
-import { INTERESTS, startOfDay, type Goal, type Interest, type JlptLevel } from '@hitaru/core';
+import { INTERESTS, halfWidth, startOfDay, type Goal, type Interest, type JlptLevel } from '@hitaru/core';
 import { DAY_LENGTH } from '@/shared/dayInput';
 import { formatNumericDay, parseDay } from '@/shared/reportText';
 
@@ -42,7 +42,7 @@ export function examDateProblem(text: string, now: Date): string | null {
 const KANJI_DIGITS = 4;
 
 /** É uma quantidade: letras e kanji digitados por engano não entram. */
-export const maskCount = (text: string) => text.replace(/\D/g, '').slice(0, KANJI_DIGITS);
+export const maskCount = (text: string) => halfWidth(text).replace(/\D/g, '').slice(0, KANJI_DIGITS);
 
 export function goalsOf({ jlpt, examDate, kanjiTarget, interests }: GoalsDraft): Goal[] {
   const goals: Goal[] = [];

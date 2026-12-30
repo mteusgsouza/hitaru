@@ -1,11 +1,11 @@
 import type { Deck, DictionaryEntry } from '@hitaru/core';
 import { Button, Chip, Text, makeStyles } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useServices } from '@/di/ServicesProvider';
 import { ownDecks } from '@/features/decks/ownDecks';
 import { openNoteForm } from '@/features/editing/openNoteForm';
+import { openScreen } from '@/navigation/openScreen';
 import { useAction } from '@/shared/useAction';
 import { useAsyncData } from '@/shared/useAsyncData';
 
@@ -51,7 +51,7 @@ function DeckChoice({ load, onChoose }: { load: () => Promise<Deck[]>; onChoose:
       </Text>
       <View style={styles.decks}>
         {decks.map((deck) => <Chip key={deck.id} label={deck.title} onPress={() => onChoose(deck)} />)}
-        <Chip label="Novo deck" onPress={() => router.push('/deck/form')} />
+        <Chip label="Novo deck" onPress={() => openScreen('/deck/form')} />
       </View>
     </>
   );

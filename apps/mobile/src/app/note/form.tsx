@@ -1,5 +1,5 @@
 import type { DeckId, NoteId } from '@hitaru/core';
-import { Button, Text } from '@hitaru/ui';
+import { Button, FieldNote, Text } from '@hitaru/ui';
 import { useLocalSearchParams } from 'expo-router';
 import { ConfirmDelete } from '@/components/ConfirmDelete';
 import { FeedbackBox } from '@/components/FeedbackBox';
@@ -29,7 +29,10 @@ export default function NoteFormScreen() {
     if (await form.remove()) goBack();
   };
   const footer = (
-    <Button title={texts.submit} variant="accent" size="lg" loading={busy} onPress={save} />
+    <>
+      <FieldNote error={form.error} />
+      <Button title={texts.submit} variant="accent" size="lg" loading={busy} onPress={save} />
+    </>
   );
 
   return (
@@ -39,9 +42,8 @@ export default function NoteFormScreen() {
         {texts.title}
       </Text>
       {deck ? <Text color="textMuted">em {deck.title}</Text> : null}
-      {form.error ? <Text color="accent">{form.error}</Text> : null}
       {added > 0 && !form.error ? <FeedbackBox tone="success" title={plural(added, 'card adicionado', 'cards adicionados')} /> : null}
-      {draft ? <NoteFields draft={draft} patch={form.patch} onExpressionDone={form.fillFromDictionary} /> : <ScreenStatus />}
+      {draft ? <NoteFields draft={draft} patch={form.patch} onExpressionDone={form.fillFromDictionary} /> : <ScreenStatus error={form.error} />}
       {draft && noteId ? <ExistingNote fromAnki={form.fromAnki} busy={busy} onRemove={remove} /> : null}
     </Screen>
   );

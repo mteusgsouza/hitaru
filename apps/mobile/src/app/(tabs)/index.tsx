@@ -1,5 +1,4 @@
 import { Button, EmptyState, SegmentedControl } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { DeckRow } from '@/components/DeckRow';
 import { SectionHeader } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
@@ -8,6 +7,7 @@ import { NextTrainingCard, Shortcuts } from '@/features/today/Shortcuts';
 import { StudyCard } from '@/features/today/StudyCard';
 import { TodayHeader } from '@/features/today/TodayHeader';
 import { useTodaySummary } from '@/features/today/useTodaySummary';
+import { openScreen } from '@/navigation/openScreen';
 import { MODE_LABELS } from '@/shared/labels';
 
 export default function TodayScreen() {
@@ -38,13 +38,13 @@ export default function TodayScreen() {
           glyph="浸"
           title="Comece escolhendo um deck"
           message="Seus cards do dia aparecem aqui."
-          action={<Button title="Explorar decks" variant="accent" onPress={() => router.push('/explore')} />}
+          action={<Button title="Explorar decks" variant="accent" onPress={() => openScreen('/explore')} />}
         />
       )}
       <Shortcuts canWrite={summary.modes.some((m) => m.template === 'writing')} />
       {summary.decks.length > 0 ? (
         <>
-          <SectionHeader title="Seus decks" actionLabel="Ver todos" onAction={() => router.push('/decks')} />
+          <SectionHeader title="Seus decks" actionLabel="Ver todos" onAction={() => openScreen('/decks')} />
           {summary.decks.slice(0, 3).map((overview) => (
             <DeckRow key={overview.deck.id} overview={overview} />
           ))}

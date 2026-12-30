@@ -22,6 +22,19 @@ describe('registro do diário', () => {
     expect(input).toMatchObject({ episode: null, minutes: 0, consumedAt: new Date(2026, 11, 19) });
   });
 
+  it('números do teclado japonês valem; "1e2" não é cem', () => {
+    const numbers = (episode: string, minutes: string) => toInput({ ...emptyDraft, episode, minutes }, new Date(2026, 11, 20));
+    expect(numbers('１', '２０')).toMatchObject({ episode: 1, minutes: 20 });
+    expect(numbers('1.5', '1e2')).toMatchObject({ episode: Number.NaN, minutes: Number.NaN });
+  });
+
+  it('dois toques em Adicionar guardam a frase uma vez', async () => {
+    const { ctx, result } = await open();
+    const { addPhrase } = result.current;
+    await act(async () => void (await Promise.all([addPhrase('魔法', ''), addPhrase('魔法', '')])));
+    expect(await ctx.phrases.findByEntry(result.current.detail!.entry.id)).toHaveLength(1);
+  });
+
   it('captura uma frase, cria o deck e passa a sugerir o mesmo deck', async () => {
     const { ctx, result } = await open();
     expect(result.current.target).toBe(NEW_DECK);

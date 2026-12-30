@@ -2,6 +2,7 @@ import {
   CheckDeckUpdate,
   ConfirmSignUp,
   DeleteAccount,
+  DeleteTraining,
   GetAccess,
   GetAccountStatus,
   GetPublishPreview,
@@ -34,6 +35,7 @@ export function reminderServices(deps: Deps, challenge: GetWeeklyChallenge) {
   return {
     refreshReminders: refresh,
     scheduleTraining: new ScheduleTrainingReminders({ ...deps, refresh }),
+    deleteTraining: new DeleteTraining({ ...deps, refresh }),
     getReminderStatus: new GetReminderStatus(deps),
     setReminderSettings: new SetReminderSettings({ ...deps, refresh }),
   };

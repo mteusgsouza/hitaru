@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { CardTemplate } from '../cards/Card';
 import type { DeckId, UserId } from '../shared/ids';
 import { makeTestContext } from '../testing/context';
 import { anOfficialDeck } from '../testing/fixtures';
@@ -8,6 +9,7 @@ import { GetEntryDetail } from './GetEntryDetail';
 import { GetStudyQueue } from './GetStudyQueue';
 import { GetWeeklyImmersion } from './GetWeeklyImmersion';
 import { LogImmersion } from './LogImmersion';
+import { SaveNote } from './SaveNote';
 import { SetImmersionSettings } from './SetImmersionSettings';
 
 const me = 'local' as UserId;
@@ -34,6 +36,8 @@ describe('registrar e capturar', () => {
     await expect(log.execute({ ...anime, title: ' ' })).rejects.toThrow('título');
     await expect(log.execute({ ...anime, minutes: 0 })).rejects.toThrow('minutos');
     await expect(log.execute({ ...anime, episode: 1.5 })).rejects.toThrow('episódio');
+    await expect(log.execute({ ...anime, minutes: 2000 })).rejects.toThrow('24 horas');
+    await expect(log.execute({ ...anime, episode: 1e20 })).rejects.toThrow('5 algarismos');
   });
 
   it('guarda o chat só em lives e descarta o que o tipo novo não tem', async () => {
@@ -57,6 +61,21 @@ describe('registrar e capturar', () => {
   });
 });
 
+describe('minuto da cena', () => {
+  const at = async (timestamp: string) => {
+    const { capture, entry } = await withPhrases();
+    return (await capture.execute({ entryId: entry.id, text: '水', timestamp })).timestamp;
+  };
+
+  it('aceita minutos, com ou sem segundos e horas', async () => {
+    expect(await Promise.all(['12', '6:12', '75:30', '1:02:03', '１２：３４'].map(at))).toEqual(['12:00', '6:12', '75:30', '1:02:03', '12:34']);
+  });
+
+  it.each(['banana', '99:99', '1:75:00', '-3'])('recusa "%s"', async (text) => {
+    await expect(at(text)).rejects.toThrow('minuto da cena');
+  });
+});
+
 describe('criar deck a partir do registro', () => {
   it('cria um deck privado que já pode ser estudado e reaproveita depois', async () => {
     const { ctx, entry, known, unknown } = await withPhrases();
@@ -74,6 +93,17 @@ describe('criar deck a partir do registro', () => {
     await create.execute({ entryId: entry.id, phraseIds: [unknown.id], userId: me, deckId: deck.id });
     expect(await ctx.notes.findByDeck(deck.id)).toHaveLength(2);
     expect(await ctx.cards.findByDeck(deck.id)).toHaveLength(4);
+  });
+
+  it('sem significado, o card de Lembrar espera até alguém escrever um', async () => {
+    const { ctx, entry, unknown } = await withPhrases();
+    const deck = await new CreateDeckFromEntry(ctx).execute({ entryId: entry.id, phraseIds: [unknown.id], userId: me });
+    const fresh = async (mode: CardTemplate) => (await new GetStudyQueue(ctx).execute([deck.id], undefined, mode)).newCards.length;
+    expect([await fresh('recognition'), await fresh('recall')]).toEqual([1, 0]);
+
+    const [note] = await ctx.notes.findByDeck(deck.id);
+    await new SaveNote(ctx).execute({ id: note!.id, deckId: deck.id, userId: me, expression: '猫舌', reading: '', meaning: 'língua de gato' });
+    expect([await fresh('recognition'), await fresh('recall')]).toEqual([1, 1]);
   });
 
   it('exige frases e não escreve em deck alheio', async () => {

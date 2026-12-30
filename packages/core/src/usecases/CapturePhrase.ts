@@ -4,6 +4,7 @@ import type { PhraseRepository } from '../immersion/repositories';
 import type { Clock } from '../shared/clock';
 import { DomainError, NotFoundError } from '../shared/errors';
 import type { CapturedPhraseId, IdGenerator, ImmersionEntryId } from '../shared/ids';
+import { halfWidth } from '../shared/typed';
 
 export interface CapturePhraseInput {
   /** Informado ao ajustar uma frase já capturada. */
@@ -23,6 +24,17 @@ export interface CapturePhraseDeps {
   clock: Clock;
 }
 
+/** "12:34" ou "1:02:03". */
+const SCENE_TIME = /^(\d{1,3}|\d{1,2}:[0-5]\d):[0-5]\d$/;
+
+/** Só os minutos também servem: "12" vira "12:00". */
+function sceneTime(typed: string): string {
+  const text = halfWidth(typed).trim();
+  const time = /^\d{1,3}$/.test(text) ? `${text}:00` : text;
+  if (!SCENE_TIME.test(time)) throw new DomainError('invalid_timestamp', 'Escreva o minuto da cena como 12:34.');
+  return time;
+}
+
 export class CapturePhrase {
   constructor(private readonly deps: CapturePhraseDeps) {}
 
@@ -35,7 +47,7 @@ export class CapturePhrase {
       text,
       reading: input.reading?.trim() ?? base.reading,
       meaning: input.meaning?.trim() ?? base.meaning,
-      timestamp: input.timestamp ?? base.timestamp,
+      timestamp: input.timestamp ? sceneTime(input.timestamp) : base.timestamp,
     };
     await this.deps.phrases.saveMany([phrase]);
     return phrase;
@@ -51,7 +63,7 @@ export class CapturePhrase {
 
   private async find(id: CapturedPhraseId): Promise<CapturedPhrase> {
     const phrase = await this.deps.phrases.findById(id);
-    if (!phrase) throw new NotFoundError('Frase', id);
+    if (!phrase) throw new NotFoundError('Frase', id, 'encontrada');
     return phrase;
   }
 }

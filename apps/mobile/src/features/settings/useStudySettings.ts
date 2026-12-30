@@ -8,7 +8,7 @@ export function useStudySettings() {
   const { getStudySettings, setStudySettings } = useServices();
   const load = useCallback(() => getStudySettings.execute(), [getStudySettings]);
   const { data: settings, error, reload } = useAsyncData(load);
-  const action = useAction();
+  const action = useAction({ overlap: true });
 
   const configure = (patch: Partial<StudySettings>) =>
     action.run(async () => {

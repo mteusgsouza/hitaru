@@ -1,16 +1,16 @@
 import { JLPT_MODE, type JlptDashboard, type PlanStep } from '@hitaru/core';
 import { ListItem } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { SectionHeader } from '@/components/Headers';
 import { FeedbackBox } from '@/components/FeedbackBox';
+import { openScreen } from '@/navigation/openScreen';
 import { plural } from '@/shared/format';
 import { SECTION_LABELS } from '@/shared/jlptLabels';
 
 const GLYPHS = { language: '語', grammar: '文', reading: '読', listening: '聴' } as const;
 
 function openStep(step: PlanStep) {
-  if (step.kind === 'immersion') return router.push('/entry/form');
-  router.push({ pathname: '/study', params: { mode: JLPT_MODE, deckId: step.deckId } });
+  if (step.kind === 'immersion') return openScreen('/entry/form');
+  openScreen({ pathname: '/study', params: { mode: JLPT_MODE, deckId: step.deckId } });
 }
 
 const titleOf = (step: PlanStep) => {

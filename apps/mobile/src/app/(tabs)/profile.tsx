@@ -1,5 +1,4 @@
 import { SegmentedControl, Text } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { LinkRow } from '@/components/LinkRow';
 import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
@@ -8,6 +7,7 @@ import { GoalList } from '@/features/profile/GoalList';
 import { LevelCard } from '@/features/profile/LevelCard';
 import { ProfileHeader } from '@/features/profile/ProfileHeader';
 import { useProfile } from '@/features/profile/useProfile';
+import { openScreen } from '@/navigation/openScreen';
 import { MODE_LABELS } from '@/shared/labels';
 
 export default function ProfileScreen() {
@@ -36,7 +36,7 @@ export default function ProfileScreen() {
       {error ? <Text color="accent">{error}</Text> : null}
       <LevelCard readiness={summary.readiness} />
       <EvolutionCard evolution={evolution} period={period} onPeriod={pickPeriod} />
-      <LinkRow icon="chart" title="Relatórios" meta="Horas, calendário e notas" onPress={() => router.push('/progress')} />
+      <LinkRow icon="chart" title="Relatórios" meta="Horas, calendário e notas" onPress={() => openScreen('/progress')} />
       <GoalList summary={summary} />
     </Screen>
   );

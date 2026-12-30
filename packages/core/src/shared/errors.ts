@@ -9,8 +9,12 @@ export class DomainError extends Error {
 }
 
 export class NotFoundError extends DomainError {
-  constructor(entity: string, id: string) {
-    super('not_found', `${entity} "${id}" não encontrado.`);
+  constructor(
+    entity: string,
+    readonly id: string,
+    found: 'encontrado' | 'encontrada' = 'encontrado',
+  ) {
+    super('not_found', `${entity} não ${found}.`);
   }
 }
 

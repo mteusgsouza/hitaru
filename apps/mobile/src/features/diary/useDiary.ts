@@ -10,7 +10,7 @@ export function useDiary() {
     return { week, challenge, now: clock.now() };
   }, [getWeeklyImmersion, getWeeklyChallenge, clock]);
   const { data, error, reload } = useAsyncData(load);
-  const action = useAction();
+  const action = useAction({ overlap: true });
 
   const setGoal = (weeklyGoalMinutes: number) =>
     action.run(async () => {

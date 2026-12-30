@@ -4,10 +4,24 @@ O que mudou em cada versão do Hitaru, da mais nova para a mais antiga.
 
 ## Próxima versão
 
+### Novidades
+
+- Agenda: tocar num treino abre a edição, onde também dá para apagar.
+
 ### Correções
 
 - No celular, o botão "Estudar agora" cobria a tela Hoje quando havia cards para estudar. O microfone do modo Falar e o
   botão "Entrar ou criar conta" tinham o mesmo problema.
+- Tocar várias vezes seguidas num botão não salva mais o mesmo registro, frase, card, deck ou treino repetido, nem abre a
+  mesma tela duas vezes.
+- Cards sem significado não aparecem mais em branco no modo Lembrar. Os novos só entram nesse modo depois que alguém
+  escreve o significado.
+- Números digitados no teclado japonês são aceitos, e o horário do treino pode ser escrito como 7:00 ou 19h30.
+- O minuto da cena, o episódio e os minutos do registro são conferidos, com avisos que dizem o que corrigir.
+- O aviso de erro dos formulários fica ao lado do botão de salvar, sempre à vista.
+- Títulos compridos não passam mais da tela.
+- Em Progresso, datas de séculos atrás ou muito à frente não bagunçam mais o período.
+- Um link que não existe mostra uma página em português, com um botão para Hoje.
 
 ## 1.1.0 (27/12/2026)
 

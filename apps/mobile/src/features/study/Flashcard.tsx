@@ -8,10 +8,13 @@ interface FlashcardProps {
   onReveal: () => void;
 }
 
+/** Lembrar parte do significado. Sem ele, o card mostra o japonês, como em Reconhecer, em vez de aparecer em branco. */
+const startsFromMeaning = ({ card, note }: StudyItem) => card.template === 'recall' && note.fields.meaning.trim() !== '';
+
 /** Frente depende do modo: japonês (reconhecer) ou significado (lembrar). */
 export function Flashcard({ item, revealed, onReveal }: FlashcardProps) {
   const styles = useStyles();
-  const recall = item.card.template === 'recall';
+  const recall = startsFromMeaning(item);
   const { expression, meaning } = item.note.fields;
 
   return (
@@ -43,8 +46,8 @@ export function Expression({ text }: { text: string }) {
 
 export function Answer({ item }: { item: StudyItem }) {
   const styles = useStyles();
-  const recall = item.card.template === 'recall';
-  const hidden = item.card.template !== 'recognition';
+  const recall = startsFromMeaning(item);
+  const hidden = recall || !['recognition', 'recall'].includes(item.card.template);
   const { expression, reading, meaning, extra } = item.note.fields;
 
   return (
@@ -53,11 +56,7 @@ export function Answer({ item }: { item: StudyItem }) {
       <Text variant="glyph" color="textMuted" style={styles.center}>
         {reading}
       </Text>
-      {recall ? null : (
-        <Text variant="title" style={styles.center}>
-          {meaning}
-        </Text>
-      )}
+      {recall ? null : <Meaning text={meaning} />}
       {extra.example ? (
         <View style={styles.example}>
           <Text variant="glyph" style={styles.center}>
@@ -69,6 +68,22 @@ export function Answer({ item }: { item: StudyItem }) {
         </View>
       ) : null}
     </Reveal>
+  );
+}
+
+function Meaning({ text }: { text: string }) {
+  const styles = useStyles();
+  if (text.trim()) {
+    return (
+      <Text variant="title" style={styles.center}>
+        {text}
+      </Text>
+    );
+  }
+  return (
+    <Text color="textMuted" style={styles.center}>
+      Sem significado. Para escrever um, abra o deck e toque em Ver e editar cards.
+    </Text>
   );
 }
 

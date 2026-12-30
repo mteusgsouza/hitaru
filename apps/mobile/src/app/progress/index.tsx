@@ -1,5 +1,4 @@
 import { Button, Icon, Text, makeStyles } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { BackHeader } from '@/components/Headers';
@@ -12,6 +11,7 @@ import { PeriodPicker } from '@/features/progress/PeriodPicker';
 import { ReportSections } from '@/features/progress/ReportSections';
 import { SummaryCard } from '@/features/progress/SummaryCard';
 import { useReport, type ReportState } from '@/features/progress/useReport';
+import { openScreen } from '@/navigation/openScreen';
 import { dayParam } from '@/shared/reportText';
 import { useWideLayout } from '@/shared/useWideLayout';
 
@@ -51,7 +51,7 @@ export default function ProgressScreen() {
   );
 }
 
-const openDay = (date: Date) => router.push({ pathname: '/progress/[date]', params: { date: dayParam(date) } });
+const openDay = (date: Date) => openScreen({ pathname: '/progress/[date]', params: { date: dayParam(date) } });
 
 function CalendarWithDay({ state }: { state: ReportState }) {
   const styles = useStyles();

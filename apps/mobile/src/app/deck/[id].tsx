@@ -1,5 +1,4 @@
 import type { DeckId } from '@hitaru/core';
-import { Text } from '@hitaru/ui';
 import { useLocalSearchParams } from 'expo-router';
 import { BackHeader } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
@@ -21,8 +20,6 @@ export default function DeckScreen() {
   return (
     <Screen edges={['top', 'bottom']} footer={detail ? <DeckActions state={state} /> : null}>
       <BackHeader />
-      {error ? <Text color="accent">{error}</Text> : null}
-      {!detail && !error ? <ScreenStatus /> : null}
       {detail ? (
         <>
           <DeckTitle detail={detail} />
@@ -33,7 +30,9 @@ export default function DeckScreen() {
           {detail.overview && detail.noteCount > 0 ? <AnkiSection deckId={detail.deck.id} onSynced={state.reload} /> : null}
           <CommunitySection deck={detail.deck} />
         </>
-      ) : null}
+      ) : (
+        <ScreenStatus error={error} />
+      )}
     </Screen>
   );
 }

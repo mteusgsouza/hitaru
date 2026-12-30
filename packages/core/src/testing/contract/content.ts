@@ -76,7 +76,7 @@ function noteContract(make: MakeRepositories): void {
 
 function planContract(make: MakeRepositories): void {
   describe('planos de treino', () => {
-    it('salva e atualiza', async () => {
+    it('salva, atualiza e apaga', async () => {
       const { plans } = await make();
       const plan: TrainingPlan = {
         id: 'p1' as TrainingPlanId,
@@ -91,6 +91,8 @@ function planContract(make: MakeRepositories): void {
       await plans.save({ ...plan, remindBeforeMinutes: null, deckIds: [] });
 
       expect(await plans.findAll()).toEqual([{ ...plan, remindBeforeMinutes: null, deckIds: [] }]);
+      await plans.delete(plan.id);
+      expect(await plans.findAll()).toEqual([]);
     });
   });
 }

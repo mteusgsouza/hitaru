@@ -1,4 +1,4 @@
-import type { TrainingPlan, TrainingPlanRepository } from '@hitaru/core';
+import type { TrainingPlan, TrainingPlanId, TrainingPlanRepository } from '@hitaru/core';
 import type { SqlDatabase } from '../database';
 import { trainingPlanFromRow, trainingPlanToRow, type TrainingPlanRow } from '../mappers/trainingPlan';
 import { upsert } from '../sql';
@@ -12,4 +12,6 @@ export class SqliteTrainingPlanRepository implements TrainingPlanRepository {
   }
 
   save = (plan: TrainingPlan) => upsert(this.db, 'training_plans', [trainingPlanToRow(plan)]);
+
+  delete = (id: TrainingPlanId) => this.db.run('DELETE FROM training_plans WHERE id = ?', [id]);
 }

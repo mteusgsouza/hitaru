@@ -56,5 +56,6 @@ export function WeekCard({ week, now, onGoal }: WeekCardProps) {
 const useStyles = makeStyles((t) => ({
   root: { gap: t.spacing(2) },
   card: { gap: t.spacing(3) },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
+  // Com a letra do sistema aumentada os dois textos não cabem lado a lado.
+  top: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', columnGap: t.spacing(3) },
 }));

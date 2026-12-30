@@ -31,6 +31,13 @@ export default tseslint.config(
     },
   },
   {
+    files: ['apps/mobile/src/**/*.{ts,tsx}'],
+    ignores: ['apps/mobile/src/navigation/openScreen.ts', '**/*.test.*'],
+    rules: {
+      'no-restricted-properties': ['error', { object: 'router', property: 'push', message: 'Use openScreen: dois toques abririam a tela duas vezes.' }],
+    },
+  },
+  {
     files: ['**/*.test.ts', '**/*.test.tsx'],
     rules: { 'max-lines-per-function': 'off' },
   },

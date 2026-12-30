@@ -1,11 +1,12 @@
 import type { DeckId } from '@hitaru/core';
 import { Button, EmptyState, ListItem, Text, TextField } from '@hitaru/ui';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { BackHeader } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
 import { openNoteForm } from '@/features/editing/openNoteForm';
 import { useDeckNotes } from '@/features/editing/useDeckNotes';
+import { openScreen } from '@/navigation/openScreen';
 import { plural } from '@/shared/format';
 
 export default function DeckNotesScreen() {
@@ -14,11 +15,11 @@ export default function DeckNotesScreen() {
   const state = useDeckNotes(deckId);
   const { deck, notes, total, hidden, query } = state;
   const footer = <Button title="Adicionar card" variant="accent" size="lg" onPress={() => openNoteForm({ deckId })} />;
-  const editDeck = () => router.push({ pathname: '/deck/form', params: { id } });
+  const editDeck = () => openScreen({ pathname: '/deck/form', params: { id } });
 
   return (
     <Screen edges={['top', 'bottom']} footer={deck ? footer : null}>
-      <BackHeader trailing={<Button title="Editar deck" variant="secondary" fullWidth={false} onPress={editDeck} />} />
+      <BackHeader trailing={deck ? <Button title="Editar deck" variant="secondary" fullWidth={false} onPress={editDeck} /> : null} />
       {deck ? (
         <>
           <Text variant="title" accessibilityRole="header">

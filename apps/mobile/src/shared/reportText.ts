@@ -72,7 +72,8 @@ export function parseDay(text: string): Date | null {
   if (!match) return null;
   const [day, month, year] = [Number(match[1]), Number(match[2]), Number(match[3])];
   const date = new Date(year, month - 1, day);
-  return date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+  // O Date lê os anos de 0 a 99 como 1900 a 1999.
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
 }
 
 export const formatNumericDay = (d: Date) =>

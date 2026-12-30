@@ -21,8 +21,8 @@ export default function ChallengeScreen() {
       <Text variant="caption" color="textMuted">
         Desafios novos toda segunda
       </Text>
-      {error ? <Text color="accent">{error}</Text> : null}
-      {!view ? <ScreenStatus /> : null}
+      {view && error ? <Text color="accent">{error}</Text> : null}
+      {view ? null : <ScreenStatus error={error} />}
       {view && writing ? <WordsCard view={view} /> : null}
       {view?.items.map((item) => (
         <ChallengeBlock key={item.challenge.position} state={state} view={view} item={item} />

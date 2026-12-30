@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { openScreen } from '@/navigation/openScreen';
 import type { NoteTarget } from './useNoteForm';
 
-export const openNoteForm = (target: NoteTarget) => router.push({ pathname: '/note/form', params: { ...target } });
+export const openNoteForm = (target: NoteTarget) => openScreen({ pathname: '/note/form', params: { ...target } });

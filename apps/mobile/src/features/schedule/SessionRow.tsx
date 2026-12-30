@@ -1,5 +1,5 @@
 import type { AgendaSession, SessionStatus } from '@hitaru/core';
-import { Badge, Surface, Text, makeStyles, type Tone } from '@hitaru/ui';
+import { Badge, Card, Text, makeStyles, type Tone } from '@hitaru/ui';
 import { View } from 'react-native';
 
 const STATUS: Record<SessionStatus, { label: string; tone: Tone }> = {
@@ -8,11 +8,12 @@ const STATUS: Record<SessionStatus, { label: string; tone: Tone }> = {
   missed: { label: 'Não feito', tone: 'neutral' },
 };
 
-export function SessionRow({ session }: { session: AgendaSession }) {
+/** Tocar abre o treino para mudar ou apagar. */
+export function SessionRow({ session, onPress }: { session: AgendaSession; onPress: () => void }) {
   const styles = useStyles();
   const { plan, status } = session;
   return (
-    <Surface padding={14} style={styles.row}>
+    <Card onPress={onPress} padding={14} style={styles.row}>
       <View style={styles.time}>
         <Text variant="heading">{plan.time}</Text>
         <Text variant="caption" color="textMuted">
@@ -25,7 +26,7 @@ export function SessionRow({ session }: { session: AgendaSession }) {
       <View>
         <Badge {...STATUS[status]} />
       </View>
-    </Surface>
+    </Card>
   );
 }
 

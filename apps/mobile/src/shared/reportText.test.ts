@@ -50,6 +50,7 @@ describe('textos dos relatórios', () => {
   it('lê só datas que existem', () => {
     expect(parseDay('1/12/2026')).toEqual(d(2026, 12, 1));
     expect(parseDay('31/02/2026')).toBeNull();
+    expect(parseDay('01/01/0001')).toBeNull();
     expect(parseDay('dezembro')).toBeNull();
     expect(dayOfParam(dayParam(d(2026, 2, 3)))).toEqual(d(2026, 2, 3));
   });

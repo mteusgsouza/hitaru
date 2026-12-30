@@ -55,7 +55,7 @@ export function CodeField({ label, value, onChange, onSubmit, error, autoFocus }
         {/* Sem `maxLength`: ele cortaria um código colado com espaços. */}
         <TextInput accessibilityLabel={label} value={value} keyboardType="number-pad" autoComplete="one-time-code"
           textContentType="oneTimeCode" caretHidden autoFocus={autoFocus} style={styles.input}
-          onChangeText={(text) => onChange(text.replace(/\D/g, '').slice(0, CODE_LENGTH))}
+          onChangeText={(text) => onChange(text.normalize('NFKC').replace(/\D/g, '').slice(0, CODE_LENGTH))}
           onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onSubmitEditing={onSubmit} />
       </View>
       <FieldNote error={error} />

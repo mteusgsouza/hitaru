@@ -2,6 +2,7 @@ import { hasEpisodes } from '@hitaru/core';
 import { TextField } from '@hitaru/ui';
 import { ChipGroup } from '@/components/ChipGroup';
 import { COMPREHENSION_OPTIONS, KIND_LABELS, KINDS } from '@/shared/immersionLabels';
+import { LIMITS, roomFor } from '@/shared/limits';
 import type { EntryDraft } from './entryDraft';
 
 const KIND_OPTIONS = KINDS.map((value) => ({ value, label: KIND_LABELS[value] }));
@@ -26,7 +27,7 @@ export function EntryFields({ draft, patch, editing }: FieldsProps & { editing: 
     <>
       <ChipGroup label="Tipo" options={KIND_OPTIONS} value={draft.kind} onChange={(kind) => patch({ kind })} />
       <TextField label={hasEpisodes(draft.kind) ? 'Título' : 'Título ou canal'} value={draft.title}
-        onChangeText={(title) => patch({ title })} />
+        maxLength={roomFor(draft.title, LIMITS.title)} onChangeText={(title) => patch({ title })} />
       <KindDetail draft={draft} patch={patch} />
       <TextField label="Minutos" keyboardType="number-pad" value={draft.minutes}
         onChangeText={(minutes) => patch({ minutes })} />

@@ -28,6 +28,6 @@ describe('goalsDraft', () => {
   });
 
   it('a quantidade de kanji só aceita números', () => {
-    expect([maskCount('300'), maskCount('水 e 火'), maskCount('30a0')]).toEqual(['300', '', '300']);
+    expect([maskCount('300'), maskCount('水 e 火'), maskCount('30a0'), maskCount('３００')]).toEqual(['300', '', '300', '300']);
   });
 });

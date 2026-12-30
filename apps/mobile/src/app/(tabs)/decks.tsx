@@ -1,10 +1,10 @@
 import { Button, EmptyState, SegmentedControl, Text } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { DeckRow } from '@/components/DeckRow';
 import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
 import { QuickCard } from '@/features/decks/QuickCard';
 import { useMyDecks } from '@/features/decks/useMyDecks';
+import { openScreen } from '@/navigation/openScreen';
 
 const TABS = [
   { value: 'studying', label: 'Estudando' },
@@ -26,13 +26,13 @@ export default function MyDecksScreen() {
           glyph="札"
           title={mine ? 'Nenhum deck seu ainda' : 'Nenhum deck por aqui'}
           message={mine ? 'Crie um do zero ou use "Criar minha versão" num deck pronto.' : 'Adicione um deck no Explorar.'}
-          action={<Button title="Explorar decks" variant="accent" onPress={() => router.push('/explore')} />}
+          action={<Button title="Explorar decks" variant="accent" onPress={() => openScreen('/explore')} />}
         />
       ) : null}
       {decks?.map((overview) => <DeckRow key={overview.deck.id} overview={overview} />)}
       {mine && latestMine ? <QuickCard deck={latestMine} /> : null}
-      <Button title="Novo deck" variant="secondary" onPress={() => router.push('/deck/form')} />
-      <Button title="Importar do Anki" variant="secondary" onPress={() => router.push('/anki-import')} />
+      <Button title="Novo deck" variant="secondary" onPress={() => openScreen('/deck/form')} />
+      <Button title="Importar do Anki" variant="secondary" onPress={() => openScreen('/anki-import')} />
     </Screen>
   );
 }

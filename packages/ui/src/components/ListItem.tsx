@@ -30,7 +30,9 @@ export function ListItem({ title, meta, glyph, trailing, action, onPress }: List
     <>
       {glyph ? <KanjiTile glyph={glyph} /> : null}
       <View style={styles.body}>
-        <Text weight="semibold">{title}</Text>
+        <Text weight="semibold" numberOfLines={2}>
+          {title}
+        </Text>
         {meta ? (
           <Text variant="caption" color="textMuted">
             {meta}

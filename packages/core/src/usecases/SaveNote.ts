@@ -35,7 +35,7 @@ const compact = (text: string) => text.replace(/[\s|。！？!?]/g, '');
 
 /** Mudar as peças invalida as outras respostas e as peças que sobram, feitas para a frase antiga. */
 function withSegments(extra: Record<string, string>, segments: string | undefined): Record<string, string> {
-  const clean = segments?.split('|').map((s) => s.trim()).filter(Boolean).join('|');
+  const clean = segments?.split(/[|｜]/).map((s) => s.trim()).filter(Boolean).join('|');
   if (clean === undefined || clean === (extra[SENTENCE_FIELDS.segments] ?? '')) return extra;
   const mine = new Set<string>(Object.values(SENTENCE_FIELDS));
   const rest = Object.fromEntries(Object.entries(extra).filter(([name]) => !mine.has(name)));

@@ -1,17 +1,18 @@
-import { weekOf } from '@hitaru/core';
+import { weekOf, type TrainingPlanId } from '@hitaru/core';
 import { useCallback, useState } from 'react';
 import { useServices } from '@/di/ServicesProvider';
-import { errorMessage, useAsyncData } from '@/shared/useAsyncData';
+import { useAction } from '@/shared/useAction';
+import { useAsyncData } from '@/shared/useAsyncData';
 import { planFromDraft, remindsOf, withReminder, type PlanDraft } from './planDraft';
 
 /** O que a tela mostra enquanto carrega. */
 const LOADING = { agenda: { plans: [], sessions: null }, decks: [], challenges: false };
 
 export function useAgenda() {
-  const { getAgenda, getDeckOverviews, getWeeklyChallenge, scheduleTraining, ids, clock } = useServices();
+  const { getAgenda, getDeckOverviews, getWeeklyChallenge, scheduleTraining, deleteTraining, ids, clock } = useServices();
   const [day, setDay] = useState(() => clock.now());
   const [remindChoice, setRemindChoice] = useState(true);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const action = useAction();
 
   const load = useCallback(async () => {
     const [agenda, overviews, { settings }] = await Promise.all([
@@ -27,22 +28,21 @@ export function useAgenda() {
   const plans = agenda.plans;
   const remind = plans.length > 0 ? remindsOf(plans) : remindChoice;
 
-  const addPlan = async (draft: PlanDraft) => {
-    try {
-      await scheduleTraining.execute(planFromDraft(draft, ids.next(), remind));
-      setSaveError(null);
+  /** Devolve true quando deu certo, já com a tela atualizada. */
+  const change = async (work: () => Promise<void>) =>
+    (await action.run(async () => {
+      await work();
       await reload();
       return true;
-    } catch (e) {
-      setSaveError(errorMessage(e));
-      return false;
-    }
-  };
+    })) ?? false;
 
-  const setRemind = async (on: boolean) => {
+  /** Treino novo ou, com `id`, mudança num que já existe. */
+  const savePlan = (draft: PlanDraft, id: string = ids.next()) =>
+    change(async () => scheduleTraining.execute(planFromDraft(draft, id, remind)));
+
+  const setRemind = (on: boolean) => {
     setRemindChoice(on);
-    await scheduleTraining.execute(...withReminder(plans, on));
-    await reload();
+    return change(() => scheduleTraining.execute(...withReminder(plans, on)));
   };
 
   return {
@@ -55,7 +55,10 @@ export function useAgenda() {
     remind,
     setRemind,
     challenges,
-    addPlan,
-    error: saveError ?? error,
+    savePlan,
+    removePlan: (id: TrainingPlanId) => change(() => deleteTraining.execute(id)),
+    busy: action.busy,
+    error: action.error ?? error,
+    clearError: action.clearError,
   };
 }

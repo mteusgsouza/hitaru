@@ -74,7 +74,11 @@ describe('tela de relatórios', () => {
     await fireEvent.changeText(await screen.findByLabelText('De'), '31/02/2026');
     await fireEvent.press(screen.getByRole('button', { name: 'Mostrar período' }));
     expect(screen.getByText('Escreva as datas como DD/MM/AAAA.')).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText('De'), '01/01/1900');
+    await fireEvent.press(screen.getByRole('button', { name: 'Mostrar período' }));
+    expect(screen.getByText('Escolha um começo a partir do ano 2000.')).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText('De'), '20/12/2026');
+    await fireEvent.changeText(screen.getByLabelText('Até'), '31/12/9999');
     await fireEvent.press(screen.getByRole('button', { name: 'Mostrar período' }));
     expect(await screen.findByText('20 de dezembro')).toBeOnTheScreen();
   });

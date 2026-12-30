@@ -3,6 +3,7 @@ export * from './shared/ids';
 export * from './shared/clock';
 export * from './shared/week';
 export * from './shared/errors';
+export * from './shared/typed';
 export type * from './shared/UnitOfWork';
 
 // Domínio

@@ -2,6 +2,7 @@ import type { CapturedPhrase } from '@hitaru/core';
 import { Button, Icon, IconButton, Surface, Text, TextField, dimOnPress, makeStyles } from '@hitaru/ui';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { LIMITS, roomFor } from '@/shared/limits';
 import type { PhraseChange } from './useEntry';
 
 interface PhraseRowProps {
@@ -72,8 +73,8 @@ function PhraseEditor({ phrase, onEdit, onClose }: Pick<PhraseRowProps, 'phrase'
   };
   return (
     <>
-      <TextField label="Leitura" value={reading} onChangeText={setReading} />
-      <TextField label="Significado" value={meaning} onChangeText={setMeaning} />
+      <TextField label="Leitura" value={reading} maxLength={roomFor(reading, LIMITS.reading)} onChangeText={setReading} />
+      <TextField label="Significado" value={meaning} maxLength={roomFor(meaning, LIMITS.meaning)} onChangeText={setMeaning} />
       <Button title="Salvar ajuste" variant="secondary" onPress={save} />
     </>
   );

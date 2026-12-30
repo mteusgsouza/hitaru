@@ -1,15 +1,15 @@
 import type { ChallengeView } from '@hitaru/core';
 import { Card, Icon, KanjiTile, Text, makeStyles } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { View } from 'react-native';
 import { challengeTitle, weekProgress } from '@/features/challenge/prompts';
+import { openScreen } from '@/navigation/openScreen';
 
 /** Atalho para os desafios (extra, à parte da meta); também é por onde se religa. */
 export function ChallengeCard({ view }: { view: ChallengeView }) {
   const styles = useStyles();
   const next = view.items.find((i) => !i.completed) ?? view.items[0];
   return (
-    <Card onPress={() => router.push('/challenge')} padding={12} style={styles.card}>
+    <Card onPress={() => openScreen('/challenge')} padding={12} style={styles.card}>
       <KanjiTile glyph="書" tone={next ? 'accent' : 'neutral'} />
       <View style={styles.body}>
         <Text variant="caption" weight="semibold" color={next ? 'onAccentSoft' : 'textMuted'}>

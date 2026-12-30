@@ -113,6 +113,7 @@ describe('modesFor', () => {
 
   it('oferece só o que o conteúdo permite', () => {
     expect(modes({})).toEqual(['recognition', 'recall', 'writing', 'speaking', 'listening']);
+    expect(modes({ meaning: ' ' })).toEqual(['recognition', 'writing', 'speaking', 'listening']);
     expect(modes({ expression: 'あ', reading: 'a' })).toEqual(['recognition', 'recall', 'writing', 'listening']);
     expect(modes({ expression: '〜ながら', reading: 'ながら' })).toEqual(['recognition', 'recall']);
     expect(modes({ expression: '朝パンを食べます', extra })).toEqual(['recognition', 'recall', 'speaking', 'building', 'listening']);

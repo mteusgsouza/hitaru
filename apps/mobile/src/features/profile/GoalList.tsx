@@ -1,13 +1,13 @@
 import type { GoalProgress, ProfileSummary } from '@hitaru/core';
 import { Text } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { SectionHeader } from '@/components/Headers';
+import { openScreen } from '@/navigation/openScreen';
 import { formatMonthYear } from '@/shared/format';
 import { formatMinutes } from '@/shared/immersionLabels';
 import { GOAL_CHOICES, INTEREST_LABELS } from '@/shared/profileLabels';
 import { GoalRow, type GoalRowProps } from './GoalRow';
 
-const edit = () => router.push('/goals');
+const edit = () => openScreen('/goals');
 
 const choice = (value: string) => GOAL_CHOICES.find((c) => c.value === value)!;
 
@@ -32,12 +32,12 @@ export function GoalList({ summary }: { summary: ProfileSummary }) {
       <SectionHeader title="Meta da semana" />
       <GoalRow glyph="浸" tone="primary" title={`${formatMinutes(week.goalMinutes)} de imersão por semana`}
         meta={formatMinutes(week.totalMinutes)} progress={week.totalMinutes / week.goalMinutes}
-        onPress={() => router.push('/diary')} />
+        onPress={() => openScreen('/diary')} />
       <SectionHeader title="Objetivos" actionLabel={goals.length > 0 ? 'Editar' : '+ Novo'} onAction={edit} />
       {goals.length === 0 ? <Text color="textMuted">Nenhum objetivo ainda.</Text> : null}
       {goals.map((item) => (
         <GoalRow key={item.goal.kind === 'interest' ? item.goal.interest : item.goal.kind} {...rowOf(item)}
-          onPress={item.goal.kind === 'jlpt' ? () => router.push('/jlpt') : edit} />
+          onPress={item.goal.kind === 'jlpt' ? () => openScreen('/jlpt') : edit} />
       ))}
     </>
   );

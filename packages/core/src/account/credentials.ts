@@ -1,4 +1,5 @@
 import { DomainError } from '../shared/errors';
+import { halfWidth } from '../shared/typed';
 import type { Credentials } from './AuthGateway';
 
 export const MIN_PASSWORD_LENGTH = 8;
@@ -20,7 +21,7 @@ export function normalizeCredentials({ email, password }: Credentials): Credenti
 
 /** O código do e-mail, com ou sem espaços. */
 export function normalizeCode(code: string): string {
-  const digits = code.replace(/\s/g, '');
+  const digits = halfWidth(code).replace(/\s/g, '');
   if (!digits) throw new DomainError('missing_code', 'Digite o código que enviamos.');
   return digits;
 }

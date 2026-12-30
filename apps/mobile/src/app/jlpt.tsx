@@ -1,6 +1,5 @@
 import { examScore, type JlptDashboard } from '@hitaru/core';
 import { Button, Text } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { BackHeader } from '@/components/Headers';
 import { Screen } from '@/components/Screen';
 import { ScreenStatus } from '@/components/ScreenStatus';
@@ -8,6 +7,7 @@ import { JlptHeader, LevelPicker } from '@/features/jlpt/JlptHeader';
 import { PlanSection } from '@/features/jlpt/PlanSection';
 import { ReadinessCard } from '@/features/jlpt/ReadinessCard';
 import { useJlpt } from '@/features/jlpt/useJlpt';
+import { openScreen } from '@/navigation/openScreen';
 import { formatDay, percent } from '@/shared/format';
 
 export default function JlptScreen() {
@@ -39,7 +39,7 @@ function ExamAction({ view }: { view: JlptDashboard }) {
         title={examAvailable ? `Fazer simulado ${level}` : `Simulado ${level} em breve`}
         size="lg"
         disabled={!examAvailable}
-        onPress={() => router.push({ pathname: '/exam', params: { level } })}
+        onPress={() => openScreen({ pathname: '/exam', params: { level } })}
       />
       {last ? (
         <Text variant="caption" color="textMuted">

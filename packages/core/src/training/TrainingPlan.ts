@@ -1,4 +1,5 @@
 import type { DeckId, TrainingPlanId } from '../shared/ids';
+import { halfWidth } from '../shared/typed';
 
 /** 0 = domingo ... 6 = sábado (igual a Date#getDay). */
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -18,8 +19,16 @@ export interface TrainingPlan {
 
 export function parseTime(time: string): { hours: number; minutes: number } {
   const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
-  if (!match) throw new RangeError(`Horário inválido: "${time}" (use HH:mm).`);
+  if (!match) throw new RangeError('Horário inválido. Escreva como 19:30.');
   return { hours: Number(match[1]), minutes: Number(match[2]) };
+}
+
+/** O horário como a pessoa digita ("7:00", "19h30", "１９：００") no formato HH:mm. */
+export function normalizeTime(typed: string): string {
+  const time = halfWidth(typed).trim().replace(/^(\d{1,2})h(\d{2})?$/i, (_, hours: string, minutes = '00') => `${hours}:${minutes}`);
+  const padded = time.replace(/^(\d):/, '0$1:');
+  parseTime(padded);
+  return padded;
 }
 
 /** Próximas `count` ocorrências do plano a partir de `from` (exclusivo). */

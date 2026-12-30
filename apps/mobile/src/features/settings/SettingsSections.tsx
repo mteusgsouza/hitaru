@@ -1,6 +1,5 @@
 import type { ImmersionSettings, StudySettings } from '@hitaru/core';
 import { SegmentedControl, useThemePreference } from '@hitaru/ui';
-import { router } from 'expo-router';
 import { LinkRow } from '@/components/LinkRow';
 import { Section } from '@/components/Section';
 import { useServices } from '@/di/ServicesProvider';
@@ -8,6 +7,7 @@ import { ChallengeSettings } from '@/features/challenge/ChallengeSettings';
 import { WeeklyGoalPicker } from '@/features/diary/WeeklyGoalPicker';
 import { RemindersSection } from '@/features/reminders/RemindersSection';
 import { useTrainingReminder } from '@/features/schedule/useTrainingReminder';
+import { openScreen } from '@/navigation/openScreen';
 import { THEME_OPTIONS } from '@/theme/themePreference';
 import { AboutSection } from './AboutSection';
 import { AccountSection } from './AccountSection';
@@ -33,7 +33,7 @@ export function SettingsSections({ settings, onChange, study, onStudyChange }: S
       </Section>
       <Section title="Meta e objetivos">
         <WeeklyGoalPicker value={settings.weeklyGoalMinutes} onChange={(weeklyGoalMinutes) => onChange({ weeklyGoalMinutes })} />
-        <LinkRow icon="target" title="Objetivos" meta="JLPT, kanji e interesses" onPress={() => router.push('/goals')} />
+        <LinkRow icon="target" title="Objetivos" meta="JLPT, kanji e interesses" onPress={() => openScreen('/goals')} />
       </Section>
       <StudySection settings={study} onChange={onStudyChange} />
       <Section title="Desafios">
